@@ -1,6 +1,6 @@
 # Testes
 
-Nenhum caso foi executado em jogo.
+Houve partidas de observação em single player (7 e 22 anos, em versões anteriores) e uma olhada no primeiro dia da versão atual. Os casos abaixo não foram executados um a um, e nada foi testado em multiplayer.
 
 | Caso | Procedimento | Aceitação |
 |---|---|---|
@@ -34,5 +34,6 @@ Registrar: commit, versão do jogo, DLCs, data de início, tempos, resultado e l
 | T21 | Criança suspeita de ser troca-peles, passar 5 anos | No máximo um animal por ano, sem vários avisos no mesmo dia |
 | T22 | Abrir a tela de sociedades e a lista de decisões de dragão | Sem a loja de Hyrkoon, sem erro no error.log; o texto dos dragões cabe na tela |
 | T23 | Ver uma IA com espada valiriana e mais de 200 de ouro por alguns anos | Pode reforjar; não repete antes de 10 anos |
+| T25 | Século de Sangue: aba Relations de Aenar e Elaena, com o jogo pausado no dia 0 e depois a cada dia | Anotar em que dia Terrax e Balerion aparecem (no dia 0 não apareceram) |
 | T24 | Chamar o evento 250281 pelo console com 2.600 de ouro: examinar e comprar | Cobra 50 e depois 2.500, sem dívida |
 | T11 | Partida em rede do zero até o dia 5, sem salvar, em duas datas | Sem desync. Se houver, copiar logs e OOS de cada pessoa antes de reabrir o jogo |

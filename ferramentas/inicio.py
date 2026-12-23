@@ -19,7 +19,7 @@ def main():
     fila=[(i,0,i,'cada personagem que recebe on_startup') for i in raiz]; visto={}; 
     while fila:
         i,dia,r,lc=fila.pop(0)
-        if i in visto or i not in ev or dia>3: continue
+        if i in visto or i not in ev or dia>10: continue
         f,n=ev[i]; c=collections.Counter()
         for x,cd in nos(n,set()):
             if x.k in ('random','random_list') : c['sorteio']+=1
@@ -36,7 +36,7 @@ def main():
     with open(os.path.join(L.REPO,'auditoria','primeiro_dia.csv'),'w',newline='',encoding='utf-8-sig') as h:
         w=csv.writer(h,delimiter=';'); w.writerow(['evento','arquivo','linha','dia','origem_on_startup','laco_da_primeira_chamada','cria_ou_altera','sorteios','varreduras_globais','conteudo'])
         for i,(f,l,d,r,c,lc) in visto.items(): w.writerow([i,f,l,d,r,lc,sum(c[k] for k in ('create_character','spawn_unit','create_bloodline','create_title','transfer_artifact','add_artifact')),c['sorteio']+sum(v for k,v in c.items() if k=='random_*')+c['atraso sorteado'],sum(v for k,v in c.items() if k.startswith('global')),', '.join('%s x%d'%z for z in c.most_common())])
-    print('on_startup',len(raiz),'inexistentes',[i for i in raiz if i not in ev],'cadeia ate dia 3',len(visto))
+    print('on_startup',len(raiz),'inexistentes',[i for i in raiz if i not in ev],'cadeia ate dia 10',len(visto))
     for i,(f,l,d,r,c,lc) in sorted(visto.items(),key=lambda z:-sum(v for k,v in z[1][4].items() if k.startswith(('global','sorteio','random_*'))))[:32]: print(i,f+':'+str(l),'dia',d,'via',lc[:90],dict(c.most_common(9)))
     nt=[(i,f,n) for i,(f,n) in ev.items() if not(n.g('is_triggered_only') and n.g('is_triggered_only').v=='yes') and not n.g('mean_time_to_happen')]
     print('sem MTTH',len(nt),[(i,f.split('/')[1]+':'+str(n.l)) for i,f,n in nt])

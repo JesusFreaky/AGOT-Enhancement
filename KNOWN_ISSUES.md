@@ -1,6 +1,6 @@
 # Problemas conhecidos
 
-Lista da auditoria estática de 22/12/2026 ([AUDITORIA.md](AUDITORIA.md)), atualizada depois das etapas 1 a 3. Nada foi reproduzido nem testado em jogo.
+Lista da auditoria estática de 22/12/2026 ([AUDITORIA.md](AUDITORIA.md)), atualizada depois das etapas 1 a 3. A lista veio da análise dos arquivos; em jogo houve só partidas de observação em single player.
 
 ## Corrigidos em develop (falta testar em jogo)
 
@@ -15,6 +15,8 @@ AG-001 a AG-009 (IDs repetidos, donos mortos, avisos de dragão, `ambition.600`,
 | AG-011 | Eventos inúteis e pesados: remoções e filtros aplicados; faltam as trocas de frequência e os duvidosos | `auditoria/EVENTOS.md` |
 | AG-014 | Influência na sociedade de 0,3 e 0,5 nos eventos de banco: talvez o jogo só aceite número inteiro | `auditoria/validator/CONFERENCIA.md` |
 | AG-013 | Desync do primeiro dia (não corrigido, só proposta) | `auditoria/DESYNC.md` |
+| AG-015 | Com o jogo pausado no primeiro dia, os vínculos entre dragões e donos não aparecem e o bosque de Winterwood (Winterfell) aparece incompleto. Acerta quando o tempo começa a andar. Causa não encontrada | `auditoria/INICIO.md` |
+| AG-016 | Nada foi testado em multiplayer | - |
 
 ## Escolhas de jogabilidade
 

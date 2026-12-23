@@ -62,6 +62,17 @@
 - **Loja de guerreiros de Hyrkoon** removida.
 - **Preço do aço valiriano:** mercador e ferreiro em viagem 2.500, forja com dragão 1.500, sempre exigindo o ouro.
 - **Início:** sai o aviso de checksum do dia 1 e a regra de jogo dele; era só texto.
+- **Rebelião Greyjoy:** Robert, Ned e Jon Arryn não recebem mais o texto de vitória da guerra de cinco anos antes.
+- **Doenças:** saem 12 regiões que já não existem no mapa, que enchiam o registro de erros.
+- **Homenagens por data real:** não acontecem mais em multiplayer, porque dependem do relógio de cada computador. Em single player continuam iguais.
+- **Dragões:** o vínculo entre cada dragão e o dono é pedido já no dia 0, em todas as datas. Em jogo, ele aparece quando o tempo começa a andar, não com o jogo pausado no primeiro dia. Vale para campanha nova.
+- **Funeral de Brandon Stark:** um Stark escondido de 437 anos, que o AGOT guarda só para um evento, morria no dia 4 do Século de Sangue e abria a janela de funeral. A janela não abre mais. Os outros funerais continuam.
+- **Registro de erros:** o jogo procurava todo mês, para cada endividado, um modificador que o AGOT tinha apagado (5.411 linhas em 7 anos). Ele voltou, vazio e escondido; nada muda no jogo.
+- **Padres convidados pela IA:** a IA só convida um padre se não houver outro apto na corte. Antes ela convidava sem parar, e os padres se acumulavam. Vale para todas as fés.
+- **Padres convidados pela IA (limpeza):** deixam de ser imunes à limpeza automática do jogo. Os que o jogador convida continuam imunes.
+- **Cobranças a cortesãos:** o chá da lua, a mesada roubada e dois eventos de corte só cobram de quem tem o ouro. Quem não tem não paga nem fica devendo.
+- **Início do jogo no history.** 58 marcas fixas de guerra civil dos títulos saem do evento do dia 0 e passam para o history. O mesmo vale para 49 construções dos bosques sagrados e para o traço de coroa de 9 fundadores mortos. O resultado calculado por script é o mesmo.
+- **Outros.** A opção canônica passa a ser o padrão da regra: a invasão só pode começar a partir de 8290, e nesse período começa no primeiro inverno rigoroso. As outras três opções continuam. Cenários a partir de 8300 já começam com a invasão ativa e não mudam; em 8289 e 8299 ela passa a vir quase logo.
 
 ## 0.1.0 (22/12/2026)
 

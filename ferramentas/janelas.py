@@ -1,4 +1,4 @@
-"""Janelas visiveis do comeco (ate o dia 5) a partir de on_startup: condicao, efeitos na abertura e na opcao, sorteio, criacao."""
+"""Janelas visiveis do comeco (ate o dia 10) a partir de on_startup: condicao, efeitos na abertura e na opcao, sorteio, criacao."""
 import re,inicio as I,ck2lib as L,collections,csv,os
 def main():
     ef,D=L.scripts('efetivo'); ev={}
@@ -9,7 +9,7 @@ def main():
     oa=D['common/on_actions/00_on_actions.txt'][0]; fila=[(x.v,0,'on_startup','') for x in oa.g('on_startup').g('events').v]; vis={}
     while fila:
         fila.sort(key=lambda z:z[1]); i,d,de,c=fila.pop(0)
-        if i in vis or i not in ev or d>5: continue
+        if i in vis or i not in ev or d>10: continue
         vis[i]=(d,de,c); n=ev[i][1]
         for x,cd in n.anda():
             if x.k in I.EVT and x.b() and x.g('id') and not x.g('id').b():
