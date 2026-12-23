@@ -1,0 +1,82 @@
+namespace = far_east
+
+### Far East Events ###
+# by blackninja9939
+
+###Contents
+##Asshai
+#far_east.1-5		Shadowlander tribe raids you
+#far_east.6-8		Strong ruler of duke asshai attacks shadowlanders
+#far_east.9			Fully conquered Asshai, proclaim self King?
+#far_east.10		Yellow Emperor asks for aid against Yi Ti
+##To do Yi Ti
+
+#Shadowlander tribe raids you
+#The raiders return and are stopped by your defences
+#Ruler attacks the camp
+#Results from attack
+#Marshal outcome event
+
+#Strong ruler of asshai decides unite shadowlanders
+#Next war against the shadowlanders
+character_event = {
+	id = far_east.7
+	desc = EVTDESCfar_east.7
+	#picture = ABC
+
+	is_triggered_only = yes
+
+	option = { #All of Asshai is mine!
+		name = EVTOPTCfar_east.7
+		trigger = { always = yes }
+		prestige = 300
+		hidden_tooltip = {
+			any_realm_province = {
+				limit = { has_province_flag = former_shadowlander_province }
+				clr_province_flag = former_shadowlander_province
+			}
+		}
+	}
+}
+#Former shadowlander province reverts to tribals
+province_event = {
+	id = far_east.8
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		clr_province_flag = former_shadowlander_province
+		if = { #If already a shadowlander then make independent
+			limit = { owner = { culture = shadowlander } }
+			owner = { 
+				set_defacto_liege = THIS
+				break = yes
+			}
+		}
+		#Else create a new ruler and make them independent
+		create_character = {
+			random_traits = yes	
+			female = no
+			culture = shadowlander
+			dynasty = none
+		}
+		new_character = {
+			ROOT = { 
+				any_de_jure_vassal_title = {
+					limit = {
+						is_capital = no
+						tier = BARON
+						holder_scope = { NOT = { culture = shadowlander } }
+					}
+					gain_title = PREVPREV
+				}
+				gain_title = PREV
+			}
+			set_defacto_liege = THIS
+		}
+	}
+}
+
+#You control all of Asshai, establish a monarchy?
+
+#Yellow Emperor descendants invade Yi Ti and ask for support from Asshai

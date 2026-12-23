@@ -1,0 +1,726 @@
+
+# Written by Emil Tisander and Alexander Oltner
+
+###########################################
+#                                         #
+# Sky Burial events 					  #
+# by Emil Tisander                        #
+# ID HL.8000-HL.8050      	              #
+#                                         #
+###########################################
+
+namespace = HL
+
+# Sky Burial trigger event
+
+# # Clear event
+# character_event = {
+	# id = HL.8002
+	# hide_window = yes
+
+	# is_triggered_only = yes
+
+	# immediate = {
+		# clr_character_flag = sky_burial
+		# clr_character_flag = sky_burial_tomb
+		# clr_character_flag = sky_burial_father
+		# clr_character_flag = sky_burial_brother
+		# clr_character_flag = sky_burial_mother
+		# clr_character_flag = sky_burial_sister
+	# }
+# }
+
+# Decide on Burial
+
+# Sky Burial - Bad weather
+
+# Sky Burial - Hermit encountered
+
+# Perform Sky Burial
+
+# Followed by a Vulture
+
+# Begin construction on Golden Tomb
+
+# Golden Tomb Completed
+
+# # On the way to olgoi-khorkhoi (Mongolian death worm)
+# character_event = {
+	# id = HL.8030
+	# title = EVTNAME_HL_8030
+	# desc = EVTDESC_HL_8030
+	# picture = GFX_evt_sand_desert
+	
+	# is_triggered_only = yes
+	
+	# option = { # Continue
+		# name = EVTOPTA_HL_8030
+		# prestige = -100
+		# piety = 100
+		# random_list = {
+			# 15 = {
+				# death = {
+					# death_reason = death_accident
+				# }
+			# }
+			# 85 = {
+				# character_event = { id = HL.8032 days = 10 }
+			# }
+		# }
+	# }
+	# option = { # Go back
+		# name = EVTOPTB_HL_8030
+		# prestige = -100
+
+		# random_list = {
+			# 5 = {
+				# death = {
+					# death_reason = death_accident
+				# }
+			# }
+			# 95 = { custom_tooltip = { text = EVTOPTA_HL_8032_custom_tooltip } }
+		# }
+	# }
+# }
+
+# # Sacrifice to olgoi-khorkhoi (Mongolian death worm)
+# character_event = {
+	# id = HL.8032
+	# title = EVTNAME_HL_8032
+	# desc = EVTDESC_HL_8032
+	# picture = GFX_evt_sand_desert
+	
+	# is_triggered_only = yes
+
+	# option = { # Return home
+		# name = EVTOPTA_HL_8032
+		# trigger = {
+			# NOT = { is_weak_trigger = yes }
+			# NOT = { is_ill = yes }
+			# NOT = { trait = wounded }
+			# NOT = { trait = maimed }
+		# }
+		# prestige = -100
+		# piety = 100
+		# random_list = {
+			# 40 = {
+				# death = {
+					# death_reason = death_accident
+				# }
+			# }
+			# 60 = {
+				# custom_tooltip = { text = EVTOPTA_HL_8032_custom_tooltip }
+				# hidden_tooltip = {
+					# character_event = { id = HL.8035 days = 10 }
+				# }
+			# }
+		# }
+	# }
+	# option = { # Rest
+		# name = EVTOPTB_HL_8032
+		# trigger = {
+			# OR = {
+				# is_weak_trigger = yes
+				# is_ill = yes
+				# trait = wounded
+				# trait = maimed
+			# }
+		# }
+		# death = {
+			# death_reason = death_accident
+		# }
+	# }
+# }
+
+# # You return home from the desert
+# character_event = {
+	# id = HL.8035
+	# title = EVTNAME_HL_8035
+	# desc = EVTDESC_HL_8035
+	# picture = GFX_evt_tengri_throneroom_oldgods
+	
+	# is_triggered_only = yes
+	
+	# option = {
+		# name = EVTOPTA_HL_8035
+		# prestige = 150
+		# if = {
+			# limit = { NOT = { is_strong_trigger = yes } }
+		# }
+		# add_trait = strong
+	# }
+# }
+
+###########################################
+#                                         #
+# Mongol wrestling events				  #
+# by Alexander Oltner                     #
+# ID HL.9000-HL.9050      	              #
+#                                         #
+###########################################
+
+character_event = {
+	id = HL.9000
+	desc =  EVTDESC_HL_9000
+	picture = GFX_evt_steppe_mercenaries
+	border = GFX_event_normal_frame_war
+		
+	min_age =  16
+	only_men = yes
+	capable_only = yes
+	prisoner = no
+	only_playable = yes
+	has_dlc = "Horse Lords"
+	war = no
+	
+	culture = ibbenese
+	trigger = {	
+		culture = ibbenese		
+		NOT = { has_character_modifier = manly_skill_wrestling }
+		NOT = { has_character_modifier = denied_wrestling }
+	}
+	
+	mean_time_to_happen = {
+		months = 360
+		
+		modifier = {
+			factor = 0.7
+			has_focus = focus_war
+		}
+		
+		modifier = {
+			factor = 0.8
+			has_focus = focus_hunting
+		}
+		
+	}
+	
+	option = {
+		name = EVTOPTA_HL_9000
+		character_event = { id = HL.9001 tooltip = EVTTOOLTIP_HL_9000A }
+	}
+	
+	option = {
+		name = EVTOPTB_HL_9000
+		
+		trigger = {
+			NOT = { trait = slothful }
+		}
+		
+		if = {
+			limit = {
+				NOT = { trait = diligent }
+				NOT = { personality_traits = 6 }
+			}
+			random = {
+				add_trait = diligent
+				chance = 35
+				hidden_tooltip = { character_event = { id = 38256 } } # notify diligent
+			}
+		}
+		add_character_modifier = {
+			modifier = denied_wrestling
+			years = 1
+		}
+	}
+	
+	option = {
+		name = EVTOPTD_HL_9000
+		
+		trigger = {
+			NOT = { trait = proud }
+		}
+		
+		prestige = -20
+	}
+	
+	option = {
+		name = EVTOPTD_HL_9000
+		
+		trigger = {
+			trait = proud
+		}
+		ai_chance = { factor = 0 }
+		
+		prestige = -20
+		remove_trait = proud
+	}
+}
+
+character_event = {
+	id = HL.9001 # Wrestling Event
+	desc =  EVTDESC_HL_9001
+	picture = GFX_evt_steppe_mercenaries
+	border = GFX_event_normal_frame_war
+	
+	is_triggered_only = yes
+	
+	immediate = {
+		random_realm_character = {
+			limit = {
+				is_female = no
+				is_adult = yes
+				ai = yes
+				prisoner = no
+				culture = ROOT
+				OR = {
+					trait = trained_warrior
+					trait = skilled_warrior
+					trait = master_warrior
+				}
+				NOR = {
+					character = ROOT 
+					trait = incapable
+					trait = infirm
+					is_ill = yes
+					has_severe_disability_trigger = yes
+					trait = craven
+				}
+			}
+			save_event_target_as = wrestling_opponent
+		}
+	}
+	
+	option = {
+		name = EVTOPTA_HL_9001
+		
+		event_target:wrestling_opponent = {
+			character_event = {	id = HL.9002 tooltip = EVTTOOLTIP_HL_9001A }
+		}
+	}
+	
+	option = {
+		name = EVTOPTD_HL_9001
+		tooltip_info = lunatic
+		
+		trigger = {
+			trait = lunatic
+		}
+		
+		prestige = -50
+		random_list = {
+			29 = {
+				add_trait_silently_wounded_effect = yes
+				hidden_tooltip = { character_event = { id = 38280 } }
+			}
+			45 = {
+				add_maimed_trait_effect = yes
+			}
+			25 = {
+				red_god_resurrect_effect = yes #check for rhllor resurrection
+				death = { death_reason = death_accident }
+			}
+			1 = {
+				custom_tooltip = { text = wrestling_win_vs_horse }
+				hidden_tooltip = { 
+					add_character_modifier = {
+					modifier = manly_skill_wrestling
+					years = 5
+					}
+				}
+			}
+		}
+	}
+	
+	option = {
+		name = EVTOPTB_HL_9001
+		
+		trigger = {
+			NOT = { trait = arbitrary }
+			NOT = { trait = just }
+		}
+		
+		prestige = 50
+		if = {
+			limit = { NOT = { personality_traits = 6 } }
+			add_trait = arbitrary
+			hidden_tooltip = { character_event = { id = 38266 } } # notify arbitrary
+		}	
+		
+	}
+	
+	option = {
+		name = EVTOPTB_HL_9001
+		tooltip_info = arbitrary
+		
+		trigger = {
+			trait = arbitrary
+			NOT = { trait = proud }
+		}
+		
+		prestige = 50
+		
+		if = {
+			limit = { 
+				NOT = { personality_traits = 6 } 
+				NOT = { trait = humble }
+			}
+			add_trait = proud
+			hidden_tooltip = { character_event = { id = 38261 } } # notify proud
+		}	
+	}
+	
+	option = {
+		name = EVTOPTB_HL_9001
+		
+		trigger = {
+			trait = arbitrary
+			trait = proud
+		}
+		
+		prestige = 75
+	}
+	
+	option = {
+		name = EVTOPTC_HL_9001
+		trigger = { NOT = { trait = brave } NOT = { trait = berserker } }
+		prestige = -10
+		if = {
+			limit = {
+				NOT = { trait = craven }
+				NOT = { personality_traits = 6 } 
+			}
+			add_trait = craven
+			hidden_tooltip = { character_event = { id = 38257 } } # notify craven
+		}
+	}
+
+}
+
+character_event = {
+	id = HL.9002 # Wrestling Resolver
+
+	hide_window = yes
+	
+	is_triggered_only = yes
+	
+	immediate = {
+		random_list = {
+			50 = {
+				modifier = {
+					factor = 2
+					FROM = { trait = poor_warrior }
+				}
+				modifier = {
+					factor = 4
+					FROM = { trait = trained_warrior }
+				}
+				modifier = {
+					factor = 8
+					FROM = { trait = skilled_warrior }
+				}
+				modifier = {
+					factor = 16
+					FROM = { trait = master_warrior }
+				}
+				modifier = {
+					factor = 4
+					FROM = { is_strong_trigger = yes }
+				}
+				modifier = {
+					factor = 0.25
+					FROM = { is_weak_trigger = yes }
+				}
+				modifier = {
+					factor = 2
+					FROM = { trait = genius }
+				}
+				modifier = {
+					factor = 1.5
+					FROM = { is_smart_trigger = yes }
+				}
+				modifier = {
+					factor = 0.5
+					FROM= { trait = imbecile }
+				}
+				modifier = {
+					factor = 0.66
+					FROM = { is_dumb_trigger = yes }
+				}
+				modifier = {
+					factor = 2
+					FROM = { trait = brave }
+				}
+				modifier = {
+					factor = 0.5
+					FROM = { trait = craven }
+				}
+				modifier = {
+					factor = 4
+					FROM = { trait = tall }
+				}
+				modifier = {
+					factor = 0.25
+					FROM = { trait = hunchback }
+				}
+				modifier = {
+					factor = 0.25
+					FROM = { trait = dwarf }
+				}
+				modifier = {
+					factor = 0.25
+					FROM = { trait = clubfooted }
+				}
+				FROM = {
+					long_character_event = { id = HL.9003 } # Win
+				}
+			}
+			50 = {
+				modifier = {
+					factor = 2
+					trait = poor_warrior
+				}
+				modifier = {
+					factor = 4
+					trait = trained_warrior
+				}
+				modifier = {
+					factor = 8
+					trait = skilled_warrior
+				}
+				modifier = {
+					factor = 16
+					trait = master_warrior
+				}
+				modifier = {
+					factor = 4
+					is_strong_trigger = yes
+				}
+				modifier = {
+					factor = 0.25
+					is_weak_trigger = yes
+				}
+				modifier = {
+					factor = 2
+					trait = genius
+				}
+				modifier = {
+					factor = 1.5
+					is_smart_trigger = yes
+				}
+				modifier = {
+					factor = 0.5
+					trait = imbecile
+				}
+				modifier = {
+					factor = 0.66
+					is_dumb_trigger = yes
+				}
+				modifier = {
+					factor = 2
+					trait = brave
+				}
+				modifier = {
+					factor = 0.5
+					trait = craven
+				}
+				modifier = {
+					factor = 4
+					trait = tall
+				}
+				modifier = {
+					factor = 0.25
+					trait = hunchback
+				}
+				modifier = {
+					factor = 0.25
+					trait = dwarf
+				}
+				modifier = {
+					factor = 0.25
+					trait = clubfooted
+				}
+				FROM = {
+					long_character_event = { id = HL.9004 } # Lose
+				}
+			}
+		}
+	}
+}
+
+long_character_event = {
+	id = HL.9003 # Win Wrestling
+	desc =  EVTDESC_HL_9003
+	picture = GFX_evt_tengri_throneroom_oldgods
+	border = GFX_event_long_frame_war
+	
+	is_triggered_only = yes
+	
+	option = {
+		name = EVTOPTA_HL_9003
+		tooltip_info = proud
+		
+		trigger = {
+			trait = proud
+		}
+		
+		prestige = 100
+		if = {
+			limit = {
+				NOT = { is_rival = FROM }
+			}
+			add_rival = FROM
+		}
+		add_character_modifier = {
+			modifier = manly_skill_wrestling
+			years = 5
+		}
+	}
+	
+	option = {
+		name = EVTOPTB_HL_9003
+		
+		prestige = 50
+		add_character_modifier = {
+			modifier = manly_skill_wrestling
+			years = 5
+		}
+	}
+	
+	option = {
+		name = EVTOPTC_HL_9003
+		tooltip_info = kind
+		
+		trigger = {
+			trait = kind
+			NOT = { is_friend = FROM }
+		}
+		
+		prestige = 25
+		add_friend = FROM
+		add_character_modifier = {
+			modifier = manly_skill_wrestling
+			years = 5
+		}
+	}
+	
+	option = {
+		name = EVTOPTC_HL_9003
+		tooltip_info = gregarious
+		
+		trigger = {
+			trait = gregarious
+			NOT = { trait = kind }
+			NOT = { is_friend = FROM }
+		}
+		
+		prestige = 25
+		add_friend = FROM
+		add_character_modifier = {
+			modifier = manly_skill_wrestling
+			years = 5
+		}
+	}
+	
+	option = {
+		name = EVTOPTD_HL_9003
+		tooltip_info = homosexual
+		
+		trigger = {
+			trait = homosexual
+			FROM = { trait = homosexual }
+			FROM = { NOT = { is_close_relative = ROOT } }
+			NOT = { is_lover = FROM }
+			NOT = { is_former_lover = FROM }
+		}
+		
+		prestige = 50
+		add_lover = FROM
+		add_character_modifier = {
+			modifier = manly_skill_wrestling
+			years = 5
+		}
+	}
+}
+
+long_character_event = {
+	id = HL.9004 # Lose Wrestling
+	desc =  EVTDESC_HL_9004
+	picture = GFX_evt_mongols
+	border = GFX_event_long_frame_war
+	
+	is_triggered_only = yes
+	
+	option = {
+		name = EVTOPTB_HL_9004
+		tooltip_info = gregarious
+		
+		trigger = {
+			trait = gregarious
+		}
+		
+		FROM = { prestige = 25 }
+		prestige = -25
+		if = {
+			limit = {
+				NOT = { is_friend = FROM }
+			}
+			add_friend = FROM
+		}
+	}
+	
+	option = {
+		name = EVTOPTA_HL_9004
+		
+		FROM = { prestige = 50 }
+		prestige = -50
+	}
+	
+	option = {
+		name = EVTOPTC_HL_9004
+		tooltip_info = wroth
+		
+		trigger = {
+			trait = wroth
+			FROM = { 
+				NOT = { is_ill = yes } 
+				has_severe_disability_trigger = no
+			}
+			NOT = { trait = kind }
+		}
+		
+		FROM = { prestige = 75 }
+		prestige = -75
+		FROM = { 
+			random_list = {
+				90 = {
+					add_trait_silently_wounded_effect = yes
+				}
+				10 = {
+					add_maimed_trait_effect = yes
+				}
+			} 
+		}
+		if = {
+			limit = {
+				NOT = { is_rival = FROM }
+			}
+			add_rival = FROM
+		}
+		if = {
+			limit = {
+				NOT = { trait = cruel }
+				NOT = { personality_traits = 6 }
+			}
+			add_trait = cruel
+			hidden_tooltip = { character_event = { id = 38259 } } # notify cruel
+		}
+	}
+	
+	option = {
+		name = EVTOPTD_HL_9004
+		tooltip_info = homosexual
+		
+		trigger = {
+			trait = homosexual
+			FROM = { trait = homosexual }
+			FROM = { NOT = { is_close_relative = ROOT } }
+			NOT = { is_lover = FROM }
+			NOT = { is_former_lover = FROM }
+		}
+		
+		FROM = { prestige = 50 }
+		prestige = -50
+		add_lover = FROM
+	}
+}

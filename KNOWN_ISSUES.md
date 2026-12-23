@@ -1,0 +1,31 @@
+# Problemas conhecidos
+
+Lista da auditoria estática de 22/12/2026 ([AUDITORIA.md](AUDITORIA.md)), atualizada depois das etapas 1 a 3. Nada foi reproduzido nem testado em jogo.
+
+## Corrigidos em develop (falta testar em jogo)
+
+AG-001 a AG-009 (IDs repetidos, donos mortos, avisos de dragão, `ambition.600`, `rhoynish_wars`, personagens de cenário, opiniões, `expelled_from_citadel`, cadeias cortadas) e a parte visível de AG-010 (textos). Exceções abaixo.
+
+## Abertos
+
+| ID | Problema | Onde |
+|---|---|---|
+| AG-002 | Dois títulos com dono morto em 8300: `c_brave_companions` (80012560) e `b_great_sept_of_baelor` (77903, morre no próprio dia 8300.3.1) | `history/titles/` |
+| AG-010 | 18 itens que a auditoria ainda aponta e não são defeito: 11 frases escritas direto no evento ("Ok.", "Damn."), 4 ovos de dragão que nascem depois da mãe e 3 alarmes falsos do controle de impostos | `auditoria/depois/erros.csv` |
+| AG-011 | Eventos inúteis e pesados: remoções e filtros aplicados; faltam as trocas de frequência e os duvidosos | `auditoria/EVENTOS.md` |
+| AG-014 | Influência na sociedade de 0,3 e 0,5 nos eventos de banco: talvez o jogo só aceite número inteiro | `auditoria/validator/CONFERENCIA.md` |
+| AG-013 | Desync do primeiro dia (não corrigido, só proposta) | `auditoria/DESYNC.md` |
+
+## Escolhas de jogabilidade
+
+- **Vassalos cobram recompensa após conquista:** decidido em 22/12/2026, fica sem. Não resta chamada, texto nem marca de `ambition.600`.
+- **Dragão que faz toca numa província (`dragon.22`):** as opções de capturar o dragão comparam o dono com a província e parecem nunca aparecer. Ligar mudaria o que a IA faz.
+- **Visões da gravidez e dos herméticos:** recriar para Westeros ou deixar sem.
+- **Alto Septão pede a deposição de um rival:** precisaria de um motivo de guerra novo.
+- **Invasão ândala e visões do hermetismo:** o mod chamava eventos que nunca existiram (`andal.2`, `.6`, `.7`, `.59`, `MNM.1213`). As chamadas saíram; escrever os eventos é escolha.
+- **Expulsão da Cidadela:** a marca existe, mas não tem penalidade.
+
+## Logs e desync
+
+- O jogo grava os logs em `Crusader Kings II\logs`, comum a todos os mods, e apaga os anteriores ao abrir. Copiar antes de abrir de novo.
+- O desync do primeiro dia não foi corrigido. Ver `auditoria/DESYNC.md`.

@@ -1,0 +1,477 @@
+namespace = sothoryos
+
+###The Red Death###
+#Red Death appears in a province
+#Inform province characters (also triggered from 00_disease)
+character_event = {
+	id = sothoryos.2
+	desc = "EVTDESCsothoryos.2"
+	picture = GFX_evt_pale_rider
+
+	is_triggered_only = yes
+
+	option = {
+		name = "EVTOPTAothoryos.2"
+		if = {
+			limit = { NOT = { has_dlc = "Reapers" } }
+			tooltip = {
+				FROM = {
+					add_province_modifier = {
+						name = red_death
+						duration = 365
+					}
+				}
+			}
+		}	
+	}
+}
+
+#Colony is dissolved (also triggered from 00_disease)
+province_event = {
+	id = sothoryos.3
+	desc = "EVTDESCsothoryos.3"
+	picture = "GFX_evt_siege"
+	
+	is_triggered_only = yes
+	
+	trigger = {		
+		OR = { #can happen in sothoryos/goggosos even if not colony
+			AND = {
+				has_province_flag = ruined_province
+				has_province_flag = colony_province
+			}	
+		}
+	}
+	
+	option = {
+		name = "EVTOPTAsothoryos.3" #Yes
+		owner = { prestige = -150 }
+		make_province_ruin_effect = yes	
+	}
+}	
+
+#Catch Red Death (Non-DLC)
+character_event = {
+	id = sothoryos.4
+	desc = EVTDESCsothoryos.4
+	picture = GFX_evt_illness
+	border = GFX_event_normal_frame_religion
+	
+	lacks_dlc = "Reapers"
+	hide_window = yes
+	
+	trigger = {
+		location = { has_province_modifier = red_death }
+		has_epidemic = no
+		NOT_mythical_creature_trigger = yes
+		NOT = { has_character_flag = immune_red_death }
+	}
+	
+	mean_time_to_happen = {
+		months = 3
+		
+		modifier = {
+			factor = 4
+			resistant_to_illness_trigger = yes
+		}
+		modifier = {
+			factor = 0.5
+			is_ill = yes
+		}
+		modifier = {
+			factor = 0.2
+			prisoner = yes
+			has_character_modifier = the_oubliette
+		}
+		modifier = {
+			factor = 0.4
+			prisoner = yes
+			has_character_modifier = the_dungeon
+		}
+		modifier = {
+			factor = 5
+			culture = brindlemen
+		}	
+		modifier = {
+			factor = 1.5
+			base_health = 6
+		}
+		modifier = {
+			factor = 2.0
+			base_health = 7
+		}
+		modifier = {
+			factor = 2.0
+			base_health = 8
+		}
+	}
+	
+	immediate = { character_event = { id = sothoryos.7 } }
+	
+	option = {
+		name = EVTOPTAsothoryos.4
+		#add_trait = has_red_death
+	}
+}
+
+#Remove Red Death
+character_event = {
+	id = sothoryos.5
+	desc = EVTDESCsothoryos.5
+	picture = GFX_evt_recovery
+	border = GFX_event_normal_frame_religion
+	
+	is_sick = yes
+	
+	trigger = {
+		trait = has_red_death
+	}
+	
+	mean_time_to_happen = {
+		months = 4
+		
+		modifier = {
+			factor = 0.5
+			resistant_to_illness_trigger = yes
+		}
+		modifier = {
+			factor = 5
+			location = { 
+				OR = {
+					has_province_modifier = red_death 
+					disease = red_death
+				}	
+			}
+		}
+		modifier = {
+			factor = 2.0
+			trait = depressed
+		}
+		modifier = {
+			factor = 2.0
+			trait = stressed
+		}
+		modifier = {
+			factor = 4.0
+			has_character_modifier = the_oubliette
+		}
+		modifier = {
+			factor = 2.0
+			has_character_modifier = the_dungeon
+		}		
+		modifier = {
+			factor = 0.2
+			base_health = 5
+		}
+		modifier = {
+			factor = 0.5
+			base_health = 6
+		}
+		modifier = {
+			factor = 0.5
+			base_health = 7
+		}
+	}
+	
+	option = {
+		name = EVTOPTAsothoryos.5
+		remove_trait = has_red_death
+		if = {
+			limit = { has_dlc = "Reapers" }	
+			clear_disease_level_effect = yes
+			clr_character_flag = developing_illness
+			clr_character_flag = got_red_death
+			hidden_tooltip = {
+				remove_treatment_modifiers_effect = yes
+			}
+		}			
+		#clr_character_flag = manifest_red_death
+		set_character_flag = immune_red_death		
+	}
+}
+#Reapers DLC symptoms: cough diarrhea fever malaise vomiting
+character_event = { 
+	id = sothoryos.6
+	
+	hide_window = yes
+	is_triggered_only = yes
+	
+	immediate = {
+		if = { #Optimisation: If not important, skip symptoms
+			limit = {
+				NOR = {
+					ai = no
+					father_even_if_dead = { ai = no }
+					mother_even_if_dead = { ai = no }
+					higher_tier_than = DUKE
+					liege = {					
+						OR = {
+							ai = no
+							higher_tier_than = DUKE
+						}
+					}
+				}
+			}
+			character_event = { id = sothoryos.7 } #Disease develops
+			break = yes
+		}
+		random_list = {
+			100 = {
+				modifier = {
+					factor = 0
+					num_of_symptoms = 3
+				}
+				add_red_death_symptom_effect = yes #Disease effect
+			}
+			50 = {
+				modifier = {
+					factor = 0
+					NOR = {
+						trait = cough
+						trait = diarrhea
+						trait = fever
+						trait = malaise
+						trait = vomiting
+					}
+				}
+				character_event = { id = sothoryos.7 days = 20 random = 20 } #Disease develops
+			}
+		}
+	}
+}
+#Catch Red Death
+character_event = { 
+	id = sothoryos.7
+	desc = EVTDESCsothoryos.4
+	picture = GFX_evt_illness
+	border = GFX_event_normal_frame_religion
+	
+	is_triggered_only = yes
+	
+	option = {
+		name = EVTOPTAsothoryos.4
+		add_trait = has_red_death
+		#set_character_flag = manifest_red_death
+		if = {
+			limit = { has_dlc = "Reapers" }			
+			add_disease_level_effect = yes
+			blessing_removes_disease_effect = yes
+			deaths_gift_removes_disease_effect = yes
+			clr_character_flag = developing_illness
+			clr_character_flag = got_red_death
+		}	
+		if = {
+			limit = {
+				trait = fever
+			}
+			remove_trait = fever
+		}
+		if = {
+			limit = {
+				trait = cramps
+			}
+			remove_trait = cramps
+		}
+		if = {
+			limit = {
+				trait = malaise
+			}
+			remove_trait = malaise
+		}
+		if = {
+			limit = {
+				trait = cough
+			}
+			remove_trait = cough
+		}
+		if = {
+			limit = {
+				trait = chest_pain
+			}
+			remove_trait = chest_pain
+		}
+		if = {
+			limit = {
+				trait = fatigue
+			}
+			remove_trait = fatigue
+		}
+		hidden_tooltip = {
+			if = {
+				limit = { has_dlc = "Reapers" }
+				seek_treatment_from_physician_effect = yes
+			}	
+			father = {
+				if = {
+					limit = { ai = no }
+					set_character_flag = announce_red_death
+					character_event = { id = RIP.5060 }
+				}
+			}
+			mother = {
+				if = {
+					limit = { ai = no }
+					set_character_flag = announce_red_death
+					character_event = { id = RIP.5060 }
+				}
+			}
+			any_spouse = {
+				limit = { 
+					ai = no 
+					NOT = { has_character_flag = announce_red_death }
+				}
+				set_character_flag = announce_red_death
+				character_event = { id = RIP.5060 }
+			}
+			any_child = {
+				limit = { 
+					ai = no 
+					NOT = { has_character_flag = announce_red_death }
+				}
+				set_character_flag = announce_red_death
+				character_event = { id = RIP.5060 }
+			}
+			any_sibling = {
+				limit = { 
+					ai = no 
+					NOT = { has_character_flag = announce_red_death }
+				}
+				set_character_flag = announce_red_death
+				character_event = { id = RIP.5060 }
+			}
+			any_liege = {
+				if = {
+					limit = { 
+						current_heir = { character = ROOT } 
+						NOT = { has_character_flag = announce_red_death }
+					}
+					set_character_flag = announce_red_death
+					character_event = { id = RIP.5060 }
+				}	
+			}
+		}
+	}
+}
+###Misc Sothoryos Dangers###
+###Wyvern Attack!###
+character_event = {
+	id = sothoryos.15
+	picture = GFX_wyvern
+	
+	is_triggered_only = yes
+	capable_only = yes
+	prisoner = no
+	in_command = yes
+	
+	desc = {
+		text = EVTDESCsothoryos.15A #Brindled wyverns
+	}
+	desc = {
+		text = EVTDESCsothoryos.15B #Brownbelly Pack
+	}
+	desc = {
+		text = EVTDESCsothoryos.15C #Shadow-wing
+	}
+	
+	trigger = {
+		OR = {
+			has_character_flag = wikid_sothoryos_trigger
+		}		
+		NOT = { culture_group = unoccupied_group }
+		NOT = { in_battle = yes }
+	}
+	
+	fail_trigger_effect = { clr_character_flag = wikid_sothoryos_trigger }
+	
+	weight_multiplier = {
+		factor = 1
+		modifier = {
+			factor = 0.2
+			culture = brindlemen
+		}
+	}	
+	
+	immediate = { clr_character_flag = wikid_sothoryos_trigger }
+	
+	option = {
+		name = OPTAsothoryos.15
+		random_list = {
+			1 = {
+				modifier = {
+					factor = 2.3
+					trait = poor_warrior
+				}
+				modifier = {
+					factor = 6
+					trait = trained_warrior
+				}
+				modifier = {
+					factor = 18
+					trait = skilled_warrior
+				}
+				modifier = {
+					factor = 50
+					trait = master_warrior
+				}
+				character_event = { id = sothoryos.16 tooltip = TOOLTIPsothoryos.16 }
+			}
+			9 = {
+				character_event = { id = sothoryos.17 tooltip = TOOLTIPsothoryos.17 }
+			}
+		}
+	}
+}
+#Wyvern Slayed
+character_event = {
+	id = sothoryos.16
+	desc = "EVTDESCsothoryos.16"
+	picture = GFX_wyvern
+
+	is_triggered_only = yes
+
+	option = {
+		name = "EVTOPTAothoryos.16"
+		prestige = 200
+		if = {
+			limit = { has_nickname = no }
+			give_nickname = nick_wyvernsbane
+		}
+	}
+}
+#Wyvern mauls you
+character_event = {
+	id = sothoryos.17
+	desc = "EVTDESCsothoryos.17"
+	picture = GFX_wyvern
+
+	is_triggered_only = yes
+
+	option = {
+		name = "EVTOPTAothoryos.17"
+		random_list = {
+			50 = {
+				if = {
+					limit = { 
+						NOT = { is_maimed_trigger = yes } 
+						NOT = { trait = wounded } 
+					}
+					add_trait_silently_wounded_effect = yes
+					hidden_tooltip = { character_event = { id = 38280 } }
+				}
+			}
+			30 = {
+				if = {
+					limit = { NOT = { is_maimed_trigger = yes } }
+					add_maimed_trait_effect = yes
+				}
+			}
+			20 = {
+				red_god_resurrect_effect = yes #check for rhllor resurrection
+				death = { death_reason = death_accident_wyvern }
+			}
+		}
+	}
+}
+###Find valuable Items###
+###Yeen###
+#Everyone in colony dies
