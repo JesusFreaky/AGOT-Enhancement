@@ -1,0 +1,195 @@
+# Casamento Vermelho (AGOT Enhancement). ROOT = Robb, menos em rw_clear_effect.
+rw_clear_effect = { # apaga as marcas de um participante
+	clr_character_flag = rw_walder
+	clr_character_flag = rw_trap
+	clr_character_flag = rw_tywin
+	clr_character_flag = rw_roose
+	clr_character_flag = rw_won
+	clr_character_flag = rw_lost
+	clr_character_flag = rw_refused
+	clr_character_flag = rw_left
+	clr_character_flag = rw_happy
+}
+rw_couple_marries_effect = {
+	if = {
+		limit = {
+			event_target:rw_groom = { is_alive = yes is_married = no prisoner = no }
+			event_target:rw_bride = { is_alive = yes is_married = no prisoner = no }
+		}
+		event_target:rw_groom = { add_spouse = event_target:rw_bride }
+	}
+}
+rw_guest_right_effect = { # quem quebrou o direito de hospede paga na honra e na opiniao do reino
+	d_thecrossing = {
+		holder_scope = {
+			change_variable = { which = "dishonorable" value = 30 }
+			character_event = { id = maintenance.3 }
+			save_event_target_as = rw_host
+		}
+	}
+	any_realm_lord = {
+		limit = {
+			NOT = { tier = BARON }
+			NOT = { has_character_flag = rw_walder }
+			NOT = { has_character_flag = rw_roose }
+		}
+		opinion = { who = event_target:rw_host modifier = opinion_broke_guest_right }
+	}
+	any_dynasty_member = {
+		limit = { is_alive = yes }
+		opinion = { who = event_target:rw_host modifier = opinion_vengeance }
+	}
+	opinion = { who = event_target:rw_host modifier = opinion_vengeance }
+	if = {
+		limit = { d_dreadfort = { holder_scope = { has_character_flag = rw_roose } } }
+		d_dreadfort = {
+			holder_scope = {
+				change_variable = { which = "dishonorable" value = 20 }
+				character_event = { id = maintenance.3 }
+				save_event_target_as = rw_leech
+			}
+		}
+		any_realm_lord = {
+			limit = {
+				NOT = { tier = BARON }
+				NOT = { has_character_flag = rw_walder }
+				NOT = { has_character_flag = rw_roose }
+			}
+			opinion = { who = event_target:rw_leech modifier = opinion_broke_guest_right }
+		}
+		any_dynasty_member = {
+			limit = { is_alive = yes }
+			opinion = { who = event_target:rw_leech modifier = opinion_vengeance }
+		}
+		opinion = { who = event_target:rw_leech modifier = opinion_vengeance }
+	}
+}
+rw_guests_die_effect = { # Catelyn, Smalljon e Dacey: morrem se a IA os controla, senao viram refens
+	c_1059 = { rw_guest_fate_effect = yes }
+	c_4093 = { rw_guest_fate_effect = yes }
+	c_3102 = { rw_guest_fate_effect = yes }
+	c_3093 = { rw_guest_hostage_effect = yes } # Greatjon, refem como nos livros
+	event_target:rw_groom = { rw_guest_hostage_effect = yes }
+}
+rw_guest_fate_effect = {
+	if = {
+		limit = { rw_guest_trigger = yes ai = no }
+		imprison = event_target:rw_host
+	}
+	if = {
+		limit = { rw_guest_trigger = yes ai = yes }
+		death = { death_reason = death_murder killer = event_target:rw_host }
+	}
+}
+rw_guest_hostage_effect = {
+	if = {
+		limit = {
+			rw_guest_trigger = yes
+			NOT = { character = 2059 }
+			NOT = { higher_tier_than = DUKE }
+		}
+		imprison = event_target:rw_host
+	}
+}
+rw_end_war_effect = { # o Trono vence pela mesma saida que a guerra ja tem
+	any_war = {
+		limit = {
+			using_cb = bid_for_independence_ACOK
+			attacker = { character = 2059 }
+			defender = { has_landed_title = e_iron_throne }
+		}
+		end_war = reverse_demand
+	}
+}
+rw_sides_with_throne_effect = { # Frey e Bolton passam para o Trono
+	e_iron_throne = {
+		holder_scope = {
+			event_target:rw_host = {
+				clr_character_flag = neutral
+				clr_character_flag = against_king
+				set_character_flag = supporting_king
+				set_defacto_liege = PREV
+				opinion = { who = PREV modifier = opinion_with_king years = 100 }
+			}
+			opinion = { who = event_target:rw_host modifier = opinion_loyal_to_crown years = 5 }
+		}
+	}
+	if = {
+		limit = { d_dreadfort = { holder_scope = { has_character_flag = rw_roose } } }
+		e_iron_throne = {
+			holder_scope = {
+				event_target:rw_leech = {
+					clr_character_flag = neutral
+					clr_character_flag = against_king
+					set_character_flag = supporting_king
+					set_defacto_liege = PREV
+				}
+				opinion = { who = event_target:rw_leech modifier = opinion_loyal_to_crown years = 5 }
+			}
+		}
+	}
+}
+rw_news_won_effect = {
+	rw_sides_with_throne_effect = yes
+	event_target:rw_host = { wealth = 300 set_character_flag = rw_won character_event = { id = clash_of_kings.85 days = 1 } }
+	k_westerlands = {
+		holder_scope = {
+			if = {
+				limit = { has_character_flag = rw_tywin }
+				set_character_flag = rw_won
+				character_event = { id = clash_of_kings.85 days = 1 }
+			}
+		}
+	}
+	d_dreadfort = {
+		holder_scope = {
+			if = {
+				limit = { has_character_flag = rw_roose }
+				set_character_flag = rw_won
+				character_event = { id = clash_of_kings.85 days = 1 }
+				character_event = { id = clash_of_kings.86 days = 5 } # depois das punicoes do Trono
+			}
+		}
+	}
+}
+rw_news_lost_effect = {
+	rw_sides_with_throne_effect = yes
+	event_target:rw_host = { set_character_flag = rw_lost character_event = { id = clash_of_kings.85 days = 1 } }
+	k_westerlands = {
+		holder_scope = {
+			if = {
+				limit = { has_character_flag = rw_tywin }
+				set_character_flag = rw_lost
+				character_event = { id = clash_of_kings.85 days = 1 }
+			}
+		}
+	}
+	d_dreadfort = {
+		holder_scope = {
+			if = {
+				limit = { has_character_flag = rw_roose }
+				set_character_flag = rw_lost
+				character_event = { id = clash_of_kings.85 days = 1 }
+			}
+		}
+	}
+}
+rw_robb_escapes_effect = {
+	rw_guest_right_effect = yes
+	rw_guests_die_effect = yes
+	random = { chance = 40 add_trait = wounded }
+	rw_news_lost_effect = yes
+}
+rw_robb_falls_effect = {
+	rw_guest_right_effect = yes
+	rw_guests_die_effect = yes
+	rw_end_war_effect = yes
+	rw_news_won_effect = yes
+	death = { death_reason = death_murder killer = event_target:rw_host }
+}
+rw_robb_yields_effect = { # vivo, preso pelo Trono; a guerra acaba
+	rw_guest_right_effect = yes
+	rw_guests_die_effect = yes
+	rw_end_war_effect = yes
+	rw_news_won_effect = yes
+}

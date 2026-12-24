@@ -30,6 +30,11 @@ character_event = {
 	immediate = { 
 		set_global_flag = scenario_initialised 
 		#set_global_flag = maintenance_pulse
+		#Leftovers of other bookmarks browsed in the menu
+		if = {
+			limit = { is_alternate_start = no }
+			ae_comeco_limpo_effect = yes
+		}
 		#Dragon/owner bonds from history, before anything that reads them
 		if = {
 			limit = {
@@ -74,234 +79,12 @@ character_event = {
 			#limit = { ai = no } 
 			#character_event = { id = seasons.1 } #Season length event
 		#}	
-		any_playable_ruler = {
-			limit = { 
-				ai = no 
-			}	
-			if = { #Employ Maester
-				limit = {
-					maester_culture_trigger = yes 
-					NOT = { has_landed_title = c_the_citadel }
-					NOT = { has_landed_title = d_kingsguard }
-					NAND = {
-						has_landed_title = e_iron_throne 
-						NOT = { has_global_flag = aegons_conquest }
-					}
-					NOT = { has_landed_title = k_the_most_devout }			
-					NOT = { 
-						any_courtier = { 
-							trait = maester 
-							NOT = { trait = incapable }
-							prisoner = no
-						} 
-					}
-				}
-				scaled_wealth = { value = -0.2 min = -10 max = -75 }
-				random_playable_ruler = { #This picks a random westerosi culture
-					limit = {
-						OR = {
-							culture_group = andal
-							#culture = ironborn
-							culture_group = dornish
-							#culture = high_valyrian
-							culture = western_valyrian
-							culture_group = first_men
-							#culture = skagosi
-						}
-						NOT = { culture = rhoynar }
-						NOT = { culture = old_andal }
-						NOT = { culture = moon_clansman }
-					}
-					create_random_priest = {
-						random_traits = yes
-						trait = maester
-						dynasty = none
-						female = no
-						culture = THIS
-						religion = THIS
-						historical = yes
-					}
-					new_character = {
-						move_character = PREVPREV
-						remove_trait = martial_cleric
-						remove_trait = scholarly_theologian
-						remove_trait = mastermind_theologian
-						remove_trait = detached_priest
-						random_list = {
-							40 = {
-								modifier = {
-									factor = 0.5
-									PREVPREV = { higher_tier_than = DUKE }
-								}
-								add_trait = detached_priest
-								while = {
-									limit = { NOT = { has_links_for_maester_rank_trigger = yes } }
-									add_random_maester_link_effect = yes
-								}
-							}
-							30 = {
-								modifier = {
-									factor = 0.75
-									PREVPREV = { higher_tier_than = DUKE }
-								}
-								add_trait = martial_cleric
-								while = {
-									limit = { NOT = { has_links_level_2_trigger = yes } }
-									add_random_maester_link_effect = yes
-								}
-							}
-							20 = {
-								add_trait = scholarly_theologian
-								add_random_maester_specialisation_effect = yes
-								while = {
-									limit = { NOT = { has_links_level_3_trigger = yes } }
-									add_random_maester_link_effect = yes
-								}
-							}
-							10 = {
-								add_trait = mastermind_theologian
-								add_random_maester_specialisation_effect = yes
-								while = {
-									limit = { NOT = { has_links_level_4_trigger = yes } }
-									add_random_maester_link_effect = yes
-								}
-							}
-						}
-						random_list = { # Is the Physician a Quack?
-							90 = {
-							}
-							10 = {
-								set_character_flag = physician_is_quack
-							}
-						}
-						if = { 	
-							limit = { PREVPREV = { trait = nightswatch } }
-							add_trait = nightswatch
-							set_character_flag = no_court_invites
-							remove_trait = wildling
-						}			
-						set_character_flag = serving_with_lord
-						remove_trait = imbecile
-						remove_trait = inbred
-						remove_trait = slow
-						remove_trait = infirm
-						remove_trait = incapable
-						remove_trait = leper
-						remove_trait = possessed
-						remove_trait = ill
-						remove_trait = pneumonic
-						remove_trait = maimed
-						set_special_character_title = title_maester
-						change_stewardship = 3
-						change_diplomacy = 3
-						change_intrigue = 3
-						give_job_title = job_physician
-						if = {
-							limit = { has_dlc = "Zeus" }
-							give_minor_title = title_teacher
-						}	
-						join_society = hermetics
-						while = {
-							limit = { NOT = { society_rank == 3 } }
-							society_rank_up = 1
-						}	
-						set_immune_to_pruning = yes
-						
-					}
-				}	
-			}
-			if = { #Employ Priest
-				limit = {
-					NOT = {
-						any_courtier = {
-							has_job_title = job_spiritual
-							NOT = { trait = incapable }
-						}
-					}
-				}
-				scaled_wealth = { value = -0.2 min = -10 max = -75 }
-				capital_scope = {
-					random_list = {
-						50 = {
-							trigger = { religion_allows_male_temple_holders = yes }
-							create_random_priest = {
-								random_traits = yes
-								dynasty = NONE
-								religion = PREV
-								culture = THIS
-							}	
-						}
-						50 = {
-							trigger = { religion_allows_female_temple_holders = yes }
-							create_random_priest = {
-								random_traits = yes
-								dynasty = NONE
-								religion = PREV
-								culture = THIS
-								female = yes
-							}	
-						}
-					}
-					new_character = {
-						set_immune_to_pruning = yes
-						add_priest_trait_effect = yes
-						remove_trait = slow
-						remove_trait = imbecile
-						remove_trait = dull
-						
-						remove_lifestyle_trait_effect = yes
-						
-						random_list = { # Flavor Randomization
-							35 = { 
-								# Nothing
-							}
-							15 = {
-								change_learning = 2
-							}
-							20 = {
-								add_trait = theologian
-							}
-							5 = {
-								add_trait = scholar
-							}
-							5 = {
-								add_trait = mystic
-							}
-							10 = {
-								change_learning = 4
-							}
-							5 = {
-								change_learning = 6
-							}
-							5 = {
-								trigger = { 
-									is_smart_incl_genius_trigger = no
-								}
-								add_trait = shrewd
-							}
-						}
-						if = {
-							limit = { 
-								culture_group = hyrkoon_group
-							}
-							add_trait = eunuch
-						}
-						if = {
-							limit = { 
-								ROOT = { trait = nightswatch }
-								is_female = no
-							}
-							add_trait = nightswatch
-						}
-						while = {
-							limit = { NOT = { learning = 10 } }
-							change_learning = 1
-						}
-						give_job_title = job_spiritual
-					}
-				}	
-			}		
-		}	
+		#Maester and priest of each player: day 0 in single player, day 1 in multiplayer
+		if = {
+			limit = { multiplayer = no }
+			character_event = { id = roberts_rebellion.161 }
+		}
+		else = { character_event = { id = roberts_rebellion.161 days = 1 } }	
 		#Pre-Doom Dejure titles/Holy Sites
 		if = { #Pre Ghiscari Wars
 			limit = { NOT = { year = 4000 } }
@@ -2528,89 +2311,96 @@ character_event = {
 			}
 			character_event = { id = maintenance.42 }
 		}
-		#Add ser title to all knights
+		#Titles of knights, maesters, septons and septas, one pass
 		any_character = {
 			limit = {
-				trait = knight
-				is_ruler = no
-				NOT = { has_minor_title = title_prince }
-				NOT = { has_minor_title = title_queen_mother }
-				NOT = { has_minor_title = title_ruler_consort }
+				OR = {
+					trait = knight
+					trait = maester
+					trait = septon
+					trait = septa
+				}
 			}
 			if = {
-				limit = { is_female = no } 
-				set_special_character_title = title_ser
-			}
-			if = {
-				limit = { is_female = yes }
-				set_special_character_title = title_lady	
-			}
-		}
-		#Add maester title to all maesters
-		any_character = {
-			limit = {
-				trait = maester
-			}
-			join_society = hermetics
-			while = {
-				limit = { NOT = { society_rank == 3 } }
-				society_rank_up = 1
-			}	
-			if = {
-				limit = { trait = mastermind_theologian }
+				limit = {
+					trait = knight
+					is_ruler = no
+					NOT = { has_minor_title = title_prince }
+					NOT = { has_minor_title = title_queen_mother }
+					NOT = { has_minor_title = title_ruler_consort }
+				}
 				if = {
-					limit = { NOT = { has_character_flag = choosing_hermetic_art } }
-					add_random_maester_specialisation_effect = yes					
-				}	
-				while = {
-					limit = { NOT = { has_links_level_4_trigger = yes } }
-					add_random_maester_link_effect = yes
+					limit = { is_female = no } 
+					set_special_character_title = title_ser
 				}
-			}
-			else_if = {
-				limit = { trait = scholarly_theologian }
 				if = {
-					limit = { NOT = { has_character_flag = choosing_hermetic_art } }
-					add_random_maester_specialisation_effect = yes					
+					limit = { is_female = yes }
+					set_special_character_title = title_lady	
+				}
+			}
+			if = {
+				limit = {
+					trait = maester
+				}
+				join_society = hermetics
+				while = {
+					limit = { NOT = { society_rank == 3 } }
+					society_rank_up = 1
 				}	
-				while = {
-					limit = { NOT = { has_links_level_3_trigger = yes } }
-					add_random_maester_link_effect = yes
+				if = {
+					limit = { trait = mastermind_theologian }
+					if = {
+						limit = { NOT = { has_character_flag = choosing_hermetic_art } }
+						add_random_maester_specialisation_effect = yes					
+					}	
+					while = {
+						limit = { NOT = { has_links_level_4_trigger = yes } }
+						add_random_maester_link_effect = yes
+					}
 				}
-			}
-			else_if = {
-				limit = { trait = martial_cleric }	
-				while = {
-					limit = { NOT = { has_links_level_2_trigger = yes } }
-					add_random_maester_link_effect = yes
+				else_if = {
+					limit = { trait = scholarly_theologian }
+					if = {
+						limit = { NOT = { has_character_flag = choosing_hermetic_art } }
+						add_random_maester_specialisation_effect = yes					
+					}	
+					while = {
+						limit = { NOT = { has_links_level_3_trigger = yes } }
+						add_random_maester_link_effect = yes
+					}
 				}
-			}
-			else = {
-				while = {
-					limit = { NOT = { has_links_for_maester_rank_trigger = yes } }
-					add_random_maester_link_effect = yes
+				else_if = {
+					limit = { trait = martial_cleric }	
+					while = {
+						limit = { NOT = { has_links_level_2_trigger = yes } }
+						add_random_maester_link_effect = yes
+					}
 				}
+				else = {
+					while = {
+						limit = { NOT = { has_links_for_maester_rank_trigger = yes } }
+						add_random_maester_link_effect = yes
+					}
+				}
+				set_special_character_title = title_maester
+				set_character_flag = no_court_invites
 			}
-			set_special_character_title = title_maester
-			set_character_flag = no_court_invites
-		}
-		#Add septon title to all septons
-		any_character = {
-			limit = {
-				trait = septon
-				lower_tier_than = KING
+			if = {
+				limit = {
+					trait = septon
+					lower_tier_than = KING
+				}
+				set_special_character_title = title_septon
+				set_character_flag = no_court_invites
 			}
-			set_special_character_title = title_septon
-			set_character_flag = no_court_invites
-		}
-		#Add septa title to all septas
-		any_character = {
-			limit = {
-				trait = septa
-				lower_tier_than = KING
+			if = {
+				limit = {
+					trait = septa
+					lower_tier_than = KING
+				}
+				set_special_character_title = title_septa
+				set_character_flag = no_court_invites
 			}
-			set_special_character_title = title_septa
-			set_character_flag = no_court_invites
 		}
 		#Distribute fighting/knight traits
 		any_playable_ruler = {
@@ -2622,7 +2412,7 @@ character_event = {
 			if = { #spread random seed
 				limit = { 
 					OR = {
-						ai = no
+						AND = { ai = no multiplayer = no }
 						NOT = { age = 16 }
 					}	
 				}
@@ -2632,7 +2422,7 @@ character_event = {
 				limit = {					
 					age = 16
 					NOT = { age = 32 } 
-					ai = yes
+					OR = { ai = yes multiplayer = yes }
 				}
 				character_event = { id = combat_trait.8 days = 1 }
 			}
@@ -2640,14 +2430,14 @@ character_event = {
 				limit = {					
 					age = 32
 					NOT = { age = 48 } 
-					ai = yes
+					OR = { ai = yes multiplayer = yes }
 				}
 				character_event = { id = combat_trait.8 days = 2 }
 			}
 			if = {
 				limit = {					
 					age = 48
-					ai = yes
+					OR = { ai = yes multiplayer = yes }
 				}
 				character_event = { id = combat_trait.8 days = 3 }
 			}				
@@ -2678,67 +2468,65 @@ character_event = {
 				# }
 			# }
 		# }
-		#AI job action control
-		any_playable_ruler = {
-			limit = { ai = yes }
-			character_event = { id = maintenance.49 days = 1 }
-		}
-		#Childhood trait removal
-		if = {
+		#Children and decay timers, one pass
+		any_character = {
 			limit = {
-				has_dlc = "Zeus"
-			}
-			any_character = {
-				limit = {
+				OR = {
 					is_adult = no
-					personality_traits = 3
+					check_variable = { which = "tyrant" value = 0.9 }
+					check_variable = { which = "dishonorable" value = 0.9 }
 				}
-				remove_trait = haughty
-				remove_trait = affectionate
-				remove_trait = timid
-				remove_trait = rowdy
-				remove_trait = willful
-				remove_trait = brooding
-				remove_trait = indolent
-				remove_trait = playful
-				remove_trait = conscientious
-				remove_trait = fussy
-				remove_trait = curious
-				remove_trait = idolizer
 			}
-		}	
-		#Tyranny/Dishonour decay
-		any_character = {
-			limit = { 
-				check_variable = { which = "tyrant" value = 0.9 } 
-				NOT = { has_character_flag = tyranny_decay_check }
-			}
-			set_character_flag = tyranny_decay_check
-			character_event = { id = maintenance.2 days = 1825 } #Tyranny decays every 5 years
-		}
-		any_character = {
-			limit = { 
-				check_variable = { which = "dishonorable" value = 0.9 }
-				NOT = { has_character_flag = dishonor_decay_check }
-			}
-			set_character_flag = dishonor_decay_check
-			character_event = { id = maintenance.4 days = 3650 } #Dishonor decays every 10 years
-		}
-		# Distribute level of education for conclave users
-		if = {
-			limit = { has_dlc = "Zeus" }
-			any_character = {
-				limit = {
-					age = 12
-					NOT = { age = 16 }
-					NOT = { has_character_modifier = maester_education }
-					NOT_mythical_creature_trigger = yes
-					NOT = { culture = dothraki } 
-					NOT = { culture = jogos_nhai }
+			if = { #Childhood traits and level of education, for Conclave
+				limit = { is_adult = no has_dlc = "Zeus" }
+				if = {
+					limit = {
+						is_adult = no
+						personality_traits = 3
+					}
+					remove_trait = haughty
+					remove_trait = affectionate
+					remove_trait = timid
+					remove_trait = rowdy
+					remove_trait = willful
+					remove_trait = brooding
+					remove_trait = indolent
+					remove_trait = playful
+					remove_trait = conscientious
+					remove_trait = fussy
+					remove_trait = curious
+					remove_trait = idolizer
 				}
-				character_event = { id = reeducation.22 }
+				if = {
+					limit = {
+						age = 12
+						NOT = { age = 16 }
+						NOT = { has_character_modifier = maester_education }
+						NOT_mythical_creature_trigger = yes
+						NOT = { culture = dothraki } 
+						NOT = { culture = jogos_nhai }
+					}
+					character_event = { id = reeducation.22 }
+				}
 			}
-		}	
+			#Tyranny decays every 5 years, dishonor every 10
+			if = {
+				limit = { 
+					check_variable = { which = "tyrant" value = 0.9 } 
+					NOT = { has_character_flag = tyranny_decay_check }
+				}
+				set_character_flag = tyranny_decay_check
+				character_event = { id = maintenance.2 days = 1825 } #Tyranny decays every 5 years
+			}
+			if = {
+				limit = { 
+					check_variable = { which = "dishonorable" value = 0.9 }
+					NOT = { has_character_flag = dishonor_decay_check }
+				}
+				set_character_flag = dishonor_decay_check
+				character_event = { id = maintenance.4 days = 3650 } #Dishonor decays every 10 years
+			}
+		}
 		# Fix Valyrian priests post Aegon's conversion
 		any_playable_ruler = {
 			limit = { 
@@ -2938,21 +2726,32 @@ character_event = {
 			}
 			set_province_flag = prohibited_nickname_location
 		}
-		if = { # Change AGOT disfigured into Reaper's Due disfigured
-			limit = { has_dlc = "Reapers" }
-			any_character = {
-				limit = { trait = disfigured_AGOT }
-				remove_trait = disfigured_AGOT
-				add_trait = disfigured
-			}
-		}
-		# Fix characters who somehow end up in court of unlanded/dead characters
+		#Disfigured trait, and characters who somehow end up in court of unlanded/dead characters, one pass
 		any_character = {
 			limit = {
-				is_ruler = no
-				liege = { is_ruler = no }
+				OR = {
+					trait = disfigured_AGOT
+					AND = {
+						is_ruler = no
+						liege = { is_ruler = no }
+					}
+				}
 			}
-			liege = { liege = { reverse_banish = PREVPREV } }
+			if = { # Change AGOT disfigured into Reaper's Due disfigured
+				limit = { has_dlc = "Reapers" }
+				if = {
+					limit = { trait = disfigured_AGOT }
+					remove_trait = disfigured_AGOT
+					add_trait = disfigured
+				}
+			}
+			if = {
+				limit = {
+					is_ruler = no
+					liege = { is_ruler = no }
+				}
+				liege = { liege = { reverse_banish = PREVPREV } }
+			}
 		}
 		# Add prosperity modifiers to provinces based on base values
 		if = {
@@ -2963,57 +2762,6 @@ character_event = {
 			}
 			startup_prosperity_effect = yes
 		}
-		#Fear calculation
-		any_playable_ruler = {
-			character_event = { id = faction_event_new.90 days = 1 }
-		}
-		#Cadet opinion
-		any_playable_ruler = {
-			character_event = { id = cadet.10 days = 1 }
-		}
-		#Royal Proclamations
-		any_independent_ruler = {
-			limit = { tier = EMPEROR ai = yes }
-			character_event = { id = royal_proclamations.998 }
-		}
-		#Nomadic marriage setup
-		any_independent_ruler = {
-			limit = { 
-				is_nomadic = yes 
-				ai = yes
-			}
-			any_vassal = {
-				limit = { 
-					is_nomadic = yes 
-					ai = yes
-				}
-				character_event = { id = dothraki.870 days = 2 random = 2 }
-			}
-			character_event = { id = dothraki.870 days = 2 random = 2 }
-		}
-		#Syncretic Faith
-		any_playable_ruler = {
-			limit = { 
-				ai = yes
-				OR = {
-					religion = moonsingers
-					religion = valyrian_rel
-					has_religion_feature = religion_syncretic
-					has_religion_feature = religion_feature_valyrian_rel
-					has_religion_feature = religion_feature_moonsingers
-					AND = {
-						NOT = { has_dlc = "Holy Fury" }
-						OR = {
-							religion = moonsingers_reformed
-							religion = valyrian_rel_reformed
-						}
-					}
-				}
-			}
-			character_event = { id = religious.65 days = 1 }
-		}
-		#Populate Alchemists Guild
-		character_event = { id = wildfire.40 }
 		#Check active regions
 		any_player = {
 			character_event = { id = maintenance.59 }
@@ -3022,7 +2770,7 @@ character_event = {
 		if = {
 			limit = { is_alternate_start = no }
 			any_playable_ruler = {
-				limit = {
+				limit = { NAND = { multiplayer = yes has_game_rule = { name = initial_families value = off } }
 					OR = {
 						is_patrician = yes
 						NOT = { tier = BARON }
@@ -3035,7 +2783,7 @@ character_event = {
 							age = 18
 							NOT = { dynasty = 0 }
 							NOT = { any_dynasty_member = { is_alive = yes NOT = { character = PREV } } }
-							ai = yes
+							ai = yes multiplayer = no
 						}	
 						any_child_even_if_dead = {
 							NOT = { trait = bastard }
@@ -3064,7 +2812,7 @@ character_event = {
 				character_event = { id = roberts_rebellion.150 }
 			}
 			any_playable_ruler = { #also check westerosi courtiers and landed knights
-				limit = {
+				limit = { OR = { multiplayer = no has_game_rule = { name = initial_families value = full } }
 					OR = {
 						is_patrician = yes
 						NOT = { tier = BARON }
@@ -3135,7 +2883,7 @@ character_event = {
 			}
 			#Auto Generate additional children/siblings
 			any_playable_ruler = {
-				limit = {
+				limit = { OR = { multiplayer = no has_game_rule = { name = initial_families value = full } AND = { has_game_rule = { name = initial_families value = reduced } NOT = { any_dynasty_member = { is_alive = yes NOT = { character = PREV } } } } } #reduced: only rulers alone in their house; off: nobody
 					OR = { 
 						NOT = { year = 8260 }
 						#Lore-info-radio-silence-zone
@@ -3168,7 +2916,7 @@ character_event = {
 				}
 				character_event = { id = roberts_rebellion.151 }
 				if = {
-					limit = {
+					limit = { OR = { multiplayer = no has_game_rule = { name = initial_families value = full } }
 						capital_scope = { region = world_westeros }
 					}
 					any_vassal = {
@@ -3379,18 +3127,18 @@ character_event = {
 					set_original_owner = PREVPREV
 				}
 			}
-			random_playable_ruler = {
+			any_playable_ruler = {
 				limit = { has_artifact = lions_tooth }
-				random_artifact = {
+				any_artifact = {
 					limit = { artifact_type = lions_tooth }
 					set_original_owner = PREVPREV
 				}
 			}
 		}
 		c_317 = {
-			random_playable_ruler = {
+			any_playable_ruler = {
 				limit = { has_artifact = roberts_hammer }
-				random_artifact = {
+				any_artifact = {
 					limit = { artifact_type = roberts_hammer }
 					set_original_owner = PREVPREV
 				}
@@ -3422,9 +3170,9 @@ character_event = {
 			}
 		}
 		c_77017 = {
-			random_playable_ruler = {
+			any_playable_ruler = {
 				limit = { has_artifact = baelors_crown }
-				random_artifact = {
+				any_artifact = {
 					limit = { artifact_type = baelors_crown }
 					set_original_owner = PREVPREV
 				}
@@ -3440,9 +3188,9 @@ character_event = {
 			}
 		}
 		c_77041 = {
-			random_playable_ruler = {
+			any_playable_ruler = {
 				limit = { has_artifact = daenerys_crown }
-				random_artifact = {
+				any_artifact = {
 					limit = { artifact_type = daenerys_crown }
 					set_original_owner = PREVPREV
 				}
@@ -3467,9 +3215,9 @@ character_event = {
 			}
 		}
 		c_88101254 = {
-			random_playable_ruler = {
+			any_playable_ruler = {
 				limit = { has_artifact = gardener_crown }
-				random_artifact = {
+				any_artifact = {
 					limit = { artifact_type = gardener_crown }
 					set_original_owner = PREVPREV
 				}
@@ -3494,18 +3242,18 @@ character_event = {
 			}
 		}
 		c_5317 = {
-			random_playable_ruler = {
+			any_playable_ruler = {
 				limit = { has_artifact = renlys_crown }
-				random_artifact = {
+				any_artifact = {
 					limit = { artifact_type = renlys_crown }
 					set_original_owner = PREVPREV
 				}
 			}
 		}
 		c_4317 = {
-			random_playable_ruler = {
+			any_playable_ruler = {
 				limit = { has_artifact = stannis_crown }
-				random_artifact = {
+				any_artifact = {
 					limit = { artifact_type = stannis_crown }
 					set_original_owner = PREVPREV
 				}
@@ -3693,12 +3441,25 @@ character_event = {
 						remove_from_bloodline = PREVPREV 
 					}
 				}
-				random_character = {
-					limit = { dynasty = 190 NOT = { trait = bastard } } #lannisters
-					remove_from_bloodline = PREV
-					any_dynasty_member_even_if_dead = { 
-						limit = { NOT = { trait = bastard } }
-						remove_from_bloodline = PREVPREV 
+				c_8003190 = { #fixed member of this house (lannisters), no random search
+					if = {
+						limit = { is_alternate_start = no dynasty = 190 }
+						remove_from_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							remove_from_bloodline = PREVPREV 
+						}
+					}
+				}
+				if = { #random world, or member missing
+					limit = { OR = { is_alternate_start = yes NOT = { c_8003190 = { dynasty = 190 } } } }
+					random_character = {
+						limit = { dynasty = 190 NOT = { trait = bastard } } #lannisters
+						remove_from_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							remove_from_bloodline = PREVPREV 
+						}
 					}
 				}
 				random_character = {
@@ -3771,60 +3532,151 @@ character_event = {
 						add_to_bloodline = PREVPREV 
 					}
 				}
-				random_character = {
-					limit = { dynasty = 281 NOT = { trait = bastard } } #Florent
-					add_to_bloodline = PREV
-					any_dynasty_member_even_if_dead = { 
-						limit = { NOT = { trait = bastard } }
-						add_to_bloodline = PREVPREV 
+				c_3004281 = { #fixed member of this house (Florent), no random search
+					if = {
+						limit = { is_alternate_start = no dynasty = 281 }
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
 					}
 				}
-				random_character = {
-					limit = { dynasty = 237 NOT = { trait = bastard } } #Oakheart
-					add_to_bloodline = PREV
-					any_dynasty_member_even_if_dead = { 
-						limit = { NOT = { trait = bastard } }
-						add_to_bloodline = PREVPREV 
+				if = { #random world, or member missing
+					limit = { OR = { is_alternate_start = yes NOT = { c_3004281 = { dynasty = 281 } } } }
+					random_character = {
+						limit = { dynasty = 281 NOT = { trait = bastard } } #Florent
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
 					}
 				}
-				random_character = {
-					limit = { dynasty = 288 NOT = { trait = bastard } } #Redwyne
-					add_to_bloodline = PREV
-					any_dynasty_member_even_if_dead = { 
-						limit = { NOT = { trait = bastard } }
-						add_to_bloodline = PREVPREV 
+				c_340237 = { #fixed member of this house (Oakheart), no random search
+					if = {
+						limit = { is_alternate_start = no dynasty = 237 }
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
 					}
 				}
-				random_character = {
-					limit = { dynasty = 260 NOT = { trait = bastard } } #Ball
-					add_to_bloodline = PREV
-					any_dynasty_member_even_if_dead = { 
-						limit = { NOT = { trait = bastard } }
-						add_to_bloodline = PREVPREV 
+				if = { #random world, or member missing
+					limit = { OR = { is_alternate_start = yes NOT = { c_340237 = { dynasty = 237 } } } }
+					random_character = {
+						limit = { dynasty = 237 NOT = { trait = bastard } } #Oakheart
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
 					}
 				}
-				random_character = {
-					limit = { dynasty = 298 NOT = { trait = bastard } } #Peake
-					add_to_bloodline = PREV
-					any_dynasty_member_even_if_dead = { 
-						limit = { NOT = { trait = bastard } }
-						add_to_bloodline = PREVPREV 
+				c_60110288 = { #fixed member of this house (Redwyne), no random search
+					if = {
+						limit = { is_alternate_start = no dynasty = 288 }
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
 					}
 				}
-				random_character = {
-					limit = { dynasty = 285 NOT = { trait = bastard } } #Hightower
-					add_to_bloodline = PREV
-					any_dynasty_member_even_if_dead = { 
-						limit = { NOT = { trait = bastard } }
-						add_to_bloodline = PREVPREV 
+				if = { #random world, or member missing
+					limit = { OR = { is_alternate_start = yes NOT = { c_60110288 = { dynasty = 288 } } } }
+					random_character = {
+						limit = { dynasty = 288 NOT = { trait = bastard } } #Redwyne
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
 					}
 				}
-				random_character = {
-					limit = { dynasty = 261 NOT = { trait = bastard } } #Fossoway of Cider Hall
-					add_to_bloodline = PREV
-					any_dynasty_member_even_if_dead = { 
-						limit = { NOT = { trait = bastard } }
-						add_to_bloodline = PREVPREV 
+				c_64000260 = { #fixed member of this house (Ball), no random search
+					if = {
+						limit = { is_alternate_start = no dynasty = 260 }
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+					}
+				}
+				if = { #random world, or member missing
+					limit = { OR = { is_alternate_start = yes NOT = { c_64000260 = { dynasty = 260 } } } }
+					random_character = {
+						limit = { dynasty = 260 NOT = { trait = bastard } } #Ball
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+					}
+				}
+				c_6400298 = { #fixed member of this house (Peake), no random search
+					if = {
+						limit = { is_alternate_start = no dynasty = 298 }
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+					}
+				}
+				if = { #random world, or member missing
+					limit = { OR = { is_alternate_start = yes NOT = { c_6400298 = { dynasty = 298 } } } }
+					random_character = {
+						limit = { dynasty = 298 NOT = { trait = bastard } } #Peake
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+					}
+				}
+				c_63200285 = { #fixed member of this house (Hightower), no random search
+					if = {
+						limit = { is_alternate_start = no dynasty = 285 }
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+					}
+				}
+				if = { #random world, or member missing
+					limit = { OR = { is_alternate_start = yes NOT = { c_63200285 = { dynasty = 285 } } } }
+					random_character = {
+						limit = { dynasty = 285 NOT = { trait = bastard } } #Hightower
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+					}
+				}
+				c_66000261 = { #fixed member of this house (Fossoway of Cider Hall), no random search
+					if = {
+						limit = { is_alternate_start = no dynasty = 261 }
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+					}
+				}
+				if = { #random world, or member missing
+					limit = { OR = { is_alternate_start = yes NOT = { c_66000261 = { dynasty = 261 } } } }
+					random_character = {
+						limit = { dynasty = 261 NOT = { trait = bastard } } #Fossoway of Cider Hall
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
 					}
 				}
 				random_character = {
@@ -3835,80 +3687,197 @@ character_event = {
 						add_to_bloodline = PREVPREV 
 					}
 				}
-				random_character = {
-					limit = { dynasty = 278 NOT = { trait = bastard } } #Hewett
-					add_to_bloodline = PREV
-					any_dynasty_member_even_if_dead = { 
-						limit = { NOT = { trait = bastard } }
-						add_to_bloodline = PREVPREV 
-					}
-				}
-				random_character = {
-					limit = { dynasty = 292 NOT = { trait = bastard } } #Hunt
-					add_to_bloodline = PREV
-					any_dynasty_member_even_if_dead = { 
-						limit = { NOT = { trait = bastard } }
-						add_to_bloodline = PREVPREV 
-					}
-				}
-				random_character = {
-					limit = { dynasty = 296 NOT = { trait = bastard } } #Tarly
-					add_to_bloodline = PREV
-					any_dynasty_member_even_if_dead = { 
-						limit = { NOT = { trait = bastard } }
-						add_to_bloodline = PREVPREV 
-					}
-				}
-				random_character = {
-					limit = { dynasty = 284 NOT = { trait = bastard } } #Bulwer
-					add_to_bloodline = PREV
-					any_dynasty_member_even_if_dead = { 
-						limit = { NOT = { trait = bastard } }
-						add_to_bloodline = PREVPREV 
-					}
-				}
-				random_character = {
-					limit = { dynasty = 234 NOT = { trait = bastard } } #Crane
-					add_to_bloodline = PREV
-					any_dynasty_member_even_if_dead = { 
-						limit = { NOT = { trait = bastard } }
-						add_to_bloodline = PREVPREV 
-					}
-				}
-				random_character = {
-					limit = { dynasty = 282 NOT = { trait = bastard } } #Beesbury
-					add_to_bloodline = PREV
-					any_dynasty_member_even_if_dead = { 
-						limit = { NOT = { trait = bastard } }
-						add_to_bloodline = PREVPREV 
-					}
-				}
-				random_character = {
-					limit = { dynasty = 250 NOT = { trait = bastard } } #Rowan
-					add_to_bloodline = PREV
-					any_dynasty_member_even_if_dead = { 
-						limit = { NOT = { trait = bastard } }
-						add_to_bloodline = PREVPREV 
-					}
-				}		
-				random_character = {
-					limit = { dynasty = 253 NOT = { trait = bastard } } #Tyrell
+				c_6200278 = { #fixed member of this house (Hewett), no random search
 					if = {
-						limit = { start_date = 7998.6.6 }
+						limit = { is_alternate_start = no dynasty = 278 }
 						add_to_bloodline = PREV
 						any_dynasty_member_even_if_dead = { 
 							limit = { NOT = { trait = bastard } }
 							add_to_bloodline = PREVPREV 
 						}
-					}	
+					}
+				}
+				if = { #random world, or member missing
+					limit = { OR = { is_alternate_start = yes NOT = { c_6200278 = { dynasty = 278 } } } }
+					random_character = {
+						limit = { dynasty = 278 NOT = { trait = bastard } } #Hewett
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+					}
+				}
+				c_6300292 = { #fixed member of this house (Hunt), no random search
 					if = {
-						limit = { NOT = { trait = strong_seed_block } }
-						set_graphical_culture = Tyrell_dyn
-					}	
-					any_dynasty_member_even_if_dead = { 
+						limit = { is_alternate_start = no dynasty = 292 }
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+					}
+				}
+				if = { #random world, or member missing
+					limit = { OR = { is_alternate_start = yes NOT = { c_6300292 = { dynasty = 292 } } } }
+					random_character = {
+						limit = { dynasty = 292 NOT = { trait = bastard } } #Hunt
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+					}
+				}
+				c_6300296 = { #fixed member of this house (Tarly), no random search
+					if = {
+						limit = { is_alternate_start = no dynasty = 296 }
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+					}
+				}
+				if = { #random world, or member missing
+					limit = { OR = { is_alternate_start = yes NOT = { c_6300296 = { dynasty = 296 } } } }
+					random_character = {
+						limit = { dynasty = 296 NOT = { trait = bastard } } #Tarly
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+					}
+				}
+				c_6200284 = { #fixed member of this house (Bulwer), no random search
+					if = {
+						limit = { is_alternate_start = no dynasty = 284 }
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+					}
+				}
+				if = { #random world, or member missing
+					limit = { OR = { is_alternate_start = yes NOT = { c_6200284 = { dynasty = 284 } } } }
+					random_character = {
+						limit = { dynasty = 284 NOT = { trait = bastard } } #Bulwer
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+					}
+				}
+				c_6300234 = { #fixed member of this house (Crane), no random search
+					if = {
+						limit = { is_alternate_start = no dynasty = 234 }
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+					}
+				}
+				if = { #random world, or member missing
+					limit = { OR = { is_alternate_start = yes NOT = { c_6300234 = { dynasty = 234 } } } }
+					random_character = {
+						limit = { dynasty = 234 NOT = { trait = bastard } } #Crane
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+					}
+				}
+				c_6200282 = { #fixed member of this house (Beesbury), no random search
+					if = {
+						limit = { is_alternate_start = no dynasty = 282 }
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+					}
+				}
+				if = { #random world, or member missing
+					limit = { OR = { is_alternate_start = yes NOT = { c_6200282 = { dynasty = 282 } } } }
+					random_character = {
+						limit = { dynasty = 282 NOT = { trait = bastard } } #Beesbury
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+					}
+				}
+				c_6200250 = { #fixed member of this house (Rowan), no random search
+					if = {
+						limit = { is_alternate_start = no dynasty = 250 }
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+					}
+				}
+				if = { #random world, or member missing
+					limit = { OR = { is_alternate_start = yes NOT = { c_6200250 = { dynasty = 250 } } } }
+					random_character = {
+						limit = { dynasty = 250 NOT = { trait = bastard } } #Rowan
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+					}
+				}		
+				c_340253 = { #fixed member of this house (Tyrell), no random search
+					if = {
+						limit = { is_alternate_start = no dynasty = 253 }
+						if = {
+							limit = { start_date = 7998.6.6 }
+							add_to_bloodline = PREV
+							any_dynasty_member_even_if_dead = { 
+								limit = { NOT = { trait = bastard } }
+								add_to_bloodline = PREVPREV 
+							}
+						}	
 						if = {
 							limit = { NOT = { trait = strong_seed_block } }
 							set_graphical_culture = Tyrell_dyn
+						}	
+						any_dynasty_member_even_if_dead = { 
+							if = {
+								limit = { NOT = { trait = strong_seed_block } }
+								set_graphical_culture = Tyrell_dyn
+							}
+						}
+					}
+				}
+				if = { #random world, or member missing
+					limit = { OR = { is_alternate_start = yes NOT = { c_340253 = { dynasty = 253 } } } }
+					random_character = {
+						limit = { dynasty = 253 NOT = { trait = bastard } } #Tyrell
+						if = {
+							limit = { start_date = 7998.6.6 }
+							add_to_bloodline = PREV
+							any_dynasty_member_even_if_dead = { 
+								limit = { NOT = { trait = bastard } }
+								add_to_bloodline = PREVPREV 
+							}
+						}	
+						if = {
+							limit = { NOT = { trait = strong_seed_block } }
+							set_graphical_culture = Tyrell_dyn
+						}	
+						any_dynasty_member_even_if_dead = { 
+							if = {
+								limit = { NOT = { trait = strong_seed_block } }
+								set_graphical_culture = Tyrell_dyn
+							}
 						}
 					}
 				}
@@ -3954,21 +3923,44 @@ character_event = {
 						}
 					}
 				}
-				random_character = {
-					limit = { dynasty = 89 NOT = { trait = bastard } } #Karstark
-					add_to_bloodline = PREV
-					any_dynasty_member_even_if_dead = { 
-						limit = { NOT = { trait = bastard } }
-						add_to_bloodline = PREVPREV 
-					}
+				c_115089 = { #fixed member of this house (Karstark), no random search
 					if = {
-						limit = { NOT = { trait = strong_seed_block } }
-						set_graphical_culture = Stark_dyn
-					}	
-					any_dynasty_member_even_if_dead = { 
+						limit = { is_alternate_start = no dynasty = 89 }
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
 						if = {
 							limit = { NOT = { trait = strong_seed_block } }
 							set_graphical_culture = Stark_dyn
+						}	
+						any_dynasty_member_even_if_dead = { 
+							if = {
+								limit = { NOT = { trait = strong_seed_block } }
+								set_graphical_culture = Stark_dyn
+							}
+						}
+					}
+				}
+				if = { #random world, or member missing
+					limit = { OR = { is_alternate_start = yes NOT = { c_115089 = { dynasty = 89 } } } }
+					random_character = {
+						limit = { dynasty = 89 NOT = { trait = bastard } } #Karstark
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+						if = {
+							limit = { NOT = { trait = strong_seed_block } }
+							set_graphical_culture = Stark_dyn
+						}	
+						any_dynasty_member_even_if_dead = { 
+							if = {
+								limit = { NOT = { trait = strong_seed_block } }
+								set_graphical_culture = Stark_dyn
+							}
 						}
 					}
 				}
@@ -4012,21 +4004,44 @@ character_event = {
 					clr_bloodline_flag = dynastic_claim_c_casterly_rock
 					clr_bloodline_flag = dynastic_claim_c_lannisport
 				}
-				random_character = {
-					limit = { dynasty = 190 NOT = { trait = bastard } }
-					add_to_bloodline = PREV
-					any_dynasty_member_even_if_dead = { 
-						limit = { NOT = { trait = bastard } }
-						add_to_bloodline = PREVPREV 
-					}
+				c_8003190 = { #fixed member of this house, no random search
 					if = {
-						limit = { NOT = { trait = strong_seed_block } }
-						set_graphical_culture = Lannister_dyn
-					}	
-					any_dynasty_member_even_if_dead = { 
+						limit = { is_alternate_start = no dynasty = 190 }
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
 						if = {
 							limit = { NOT = { trait = strong_seed_block } }
 							set_graphical_culture = Lannister_dyn
+						}	
+						any_dynasty_member_even_if_dead = { 
+							if = {
+								limit = { NOT = { trait = strong_seed_block } }
+								set_graphical_culture = Lannister_dyn
+							}
+						}
+					}
+				}
+				if = { #random world, or member missing
+					limit = { OR = { is_alternate_start = yes NOT = { c_8003190 = { dynasty = 190 } } } }
+					random_character = {
+						limit = { dynasty = 190 NOT = { trait = bastard } }
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+						if = {
+							limit = { NOT = { trait = strong_seed_block } }
+							set_graphical_culture = Lannister_dyn
+						}	
+						any_dynasty_member_even_if_dead = { 
+							if = {
+								limit = { NOT = { trait = strong_seed_block } }
+								set_graphical_culture = Lannister_dyn
+							}
 						}
 					}
 				}
@@ -4051,21 +4066,44 @@ character_event = {
 					clr_bloodline_flag = dynastic_claim_k_the_giants_lanceTK
 					clr_bloodline_flag = dynastic_claim_c_the_eyrie
 				}
-				random_character = {
-					limit = { dynasty = 178 NOT = { trait = bastard } }
-					add_to_bloodline = PREV
-					any_dynasty_member_even_if_dead = { 
-						limit = { NOT = { trait = bastard } }
-						add_to_bloodline = PREVPREV 
-					}
+				c_225178 = { #fixed member of this house, no random search
 					if = {
-						limit = { NOT = { trait = strong_seed_block } }
-						set_graphical_culture = Arryn_dyn
-					}	
-					any_dynasty_member_even_if_dead = { 
+						limit = { is_alternate_start = no dynasty = 178 }
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
 						if = {
 							limit = { NOT = { trait = strong_seed_block } }
 							set_graphical_culture = Arryn_dyn
+						}	
+						any_dynasty_member_even_if_dead = { 
+							if = {
+								limit = { NOT = { trait = strong_seed_block } }
+								set_graphical_culture = Arryn_dyn
+							}
+						}
+					}
+				}
+				if = { #random world, or member missing
+					limit = { OR = { is_alternate_start = yes NOT = { c_225178 = { dynasty = 178 } } } }
+					random_character = {
+						limit = { dynasty = 178 NOT = { trait = bastard } }
+						add_to_bloodline = PREV
+						any_dynasty_member_even_if_dead = { 
+							limit = { NOT = { trait = bastard } }
+							add_to_bloodline = PREVPREV 
+						}
+						if = {
+							limit = { NOT = { trait = strong_seed_block } }
+							set_graphical_culture = Arryn_dyn
+						}	
+						any_dynasty_member_even_if_dead = { 
+							if = {
+								limit = { NOT = { trait = strong_seed_block } }
+								set_graphical_culture = Arryn_dyn
+							}
 						}
 					}
 				}
@@ -4198,30 +4236,63 @@ character_event = {
 						clr_bloodline_flag = dynastic_claim_k_brokenarmTK
 						clr_bloodline_flag = dynastic_claim_c_sunspear				
 					}
-					random_character = {
-						limit = { dynasty = 1 NOT = { trait = bastard } }
-						add_to_bloodline = PREV	
-						any_dynasty_member_even_if_dead = { 
-							limit = { NOT = { trait = bastard } }
-							add_to_bloodline = PREVPREV 
-						}
+					c_6077001 = { #fixed member of this house, no random search
 						if = {
-							limit = { NOT = { trait = strong_seed_block } }
-							set_graphical_culture = Martell_dyn
-						}						
-						any_dynasty_member_even_if_dead = { 
+							limit = { is_alternate_start = no dynasty = 1 }
+							add_to_bloodline = PREV	
+							any_dynasty_member_even_if_dead = { 
+								limit = { NOT = { trait = bastard } }
+								add_to_bloodline = PREVPREV 
+							}
 							if = {
 								limit = { NOT = { trait = strong_seed_block } }
 								set_graphical_culture = Martell_dyn
+							}						
+							any_dynasty_member_even_if_dead = { 
+								if = {
+									limit = { NOT = { trait = strong_seed_block } }
+									set_graphical_culture = Martell_dyn
+								}
+							}
+						}
+					}
+					if = { #random world, or member missing
+						limit = { OR = { is_alternate_start = yes NOT = { c_6077001 = { dynasty = 1 } } } }
+						random_character = {
+							limit = { dynasty = 1 NOT = { trait = bastard } }
+							add_to_bloodline = PREV	
+							any_dynasty_member_even_if_dead = { 
+								limit = { NOT = { trait = bastard } }
+								add_to_bloodline = PREVPREV 
+							}
+							if = {
+								limit = { NOT = { trait = strong_seed_block } }
+								set_graphical_culture = Martell_dyn
+							}						
+							any_dynasty_member_even_if_dead = { 
+								if = {
+									limit = { NOT = { trait = strong_seed_block } }
+									set_graphical_culture = Martell_dyn
+								}
 							}
 						}
 					}
 					
 					#Make sure thse houses are not added
-					random_character = {
-						limit = { dynasty = 16 } # Dayne
-						remove_from_bloodline = PREV
-						any_dynasty_member_even_if_dead = { remove_from_bloodline = PREVPREV }
+					c_61116 = { #fixed member of this house (Dayne), no random search
+						if = {
+							limit = { is_alternate_start = no dynasty = 16 }
+							remove_from_bloodline = PREV
+							any_dynasty_member_even_if_dead = { remove_from_bloodline = PREVPREV }
+						}
+					}
+					if = { #random world, or member missing
+						limit = { OR = { is_alternate_start = yes NOT = { c_61116 = { dynasty = 16 } } } }
+						random_character = {
+							limit = { dynasty = 16 } # Dayne
+							remove_from_bloodline = PREV
+							any_dynasty_member_even_if_dead = { remove_from_bloodline = PREVPREV }
+						}
 					}
 					any_bloodline_member = {
 						character_event = { id = traditional_claims.199 days = 5 } #check for traditional dynastic claims
@@ -5265,6 +5336,7 @@ character_event = {
 		}
 
 		##
+		character_event = { id = roberts_rebellion.160 days = 1 } #Whatever depends on who is a player
 		character_event = { id = roberts_rebellion.2 days = 1 } #Day 2 Initialisation
 		##
 	}
@@ -5673,6 +5745,339 @@ character_event = {
 	}
 	after = {
 		clr_character_flag = trigger_startup_event
+	}
+}
+#Day 1: the parts of the setup that depend on who is a player or AI, and what nobody reads on day 0
+character_event = {
+	id = roberts_rebellion.160
+
+	is_triggered_only = yes
+	hide_window = yes
+
+	immediate = {
+		#Active regions, again
+		if = {
+			limit = { multiplayer = yes }
+			any_player = {
+				character_event = { id = maintenance.59 }
+			}
+		}
+		any_playable_ruler = {
+			character_event = { id = faction_event_new.90 } #Fear calculation
+			if = { #Cadet opinion
+				limit = {
+					OR = {
+						has_dynasty_flag = has_cadet_house
+						has_dynasty_flag = is_cadet_house
+					}
+				}
+				character_event = { id = cadet.10 }
+			}
+			if = {
+				limit = { ai = yes }
+				if = { #AI job action control
+					limit = { demesne_size = 1 }
+					character_event = { id = maintenance.49 }
+				}
+				if = { #Syncretic Faith
+					limit = {
+						OR = {
+							religion = moonsingers
+							religion = valyrian_rel
+							has_religion_feature = religion_syncretic
+							has_religion_feature = religion_feature_valyrian_rel
+							has_religion_feature = religion_feature_moonsingers
+							AND = {
+								NOT = { has_dlc = "Holy Fury" }
+								OR = {
+									religion = moonsingers_reformed
+									religion = valyrian_rel_reformed
+								}
+							}
+						}
+					}
+					character_event = { id = religious.65 }
+				}
+			}
+		}
+		#Royal Proclamations
+		any_independent_ruler = {
+			limit = { tier = EMPEROR ai = yes }
+			character_event = { id = royal_proclamations.998 }
+		}
+		#Nomadic marriage setup
+		any_independent_ruler = {
+			limit = { 
+				is_nomadic = yes 
+				ai = yes
+			}
+			any_vassal = {
+				limit = { 
+					is_nomadic = yes 
+					ai = yes
+				}
+				character_event = { id = dothraki.870 days = 1 random = 2 }
+			}
+			character_event = { id = dothraki.870 days = 1 random = 2 }
+		}
+		#Populate Alchemists Guild
+		character_event = { id = wildfire.40 }
+	}
+}
+#Maester and priest of each player who has none
+character_event = {
+	id = roberts_rebellion.161
+
+	is_triggered_only = yes
+	hide_window = yes
+
+	immediate = {
+		any_playable_ruler = {
+			limit = { 
+				ai = no 
+			}	
+			if = { #Employ Maester
+				limit = {
+					maester_culture_trigger = yes 
+					NOT = { has_landed_title = c_the_citadel }
+					NOT = { has_landed_title = d_kingsguard }
+					NAND = {
+						has_landed_title = e_iron_throne 
+						NOT = { has_global_flag = aegons_conquest }
+					}
+					NOT = { has_landed_title = k_the_most_devout }			
+					NOT = { 
+						any_courtier = { 
+							trait = maester 
+							NOT = { trait = incapable }
+							prisoner = no
+						} 
+					}
+				}
+				scaled_wealth = { value = -0.2 min = -10 max = -75 }
+				random_playable_ruler = { #This picks a random westerosi culture
+					limit = {
+						OR = {
+							culture_group = andal
+							#culture = ironborn
+							culture_group = dornish
+							#culture = high_valyrian
+							culture = western_valyrian
+							culture_group = first_men
+							#culture = skagosi
+						}
+						NOT = { culture = rhoynar }
+						NOT = { culture = old_andal }
+						NOT = { culture = moon_clansman }
+					}
+					create_random_priest = {
+						random_traits = yes
+						trait = maester
+						dynasty = none
+						female = no
+						culture = THIS
+						religion = THIS
+						historical = yes
+					}
+					new_character = {
+						move_character = PREVPREV
+						remove_trait = martial_cleric
+						remove_trait = scholarly_theologian
+						remove_trait = mastermind_theologian
+						remove_trait = detached_priest
+						random_list = {
+							40 = {
+								modifier = {
+									factor = 0.5
+									PREVPREV = { higher_tier_than = DUKE }
+								}
+								add_trait = detached_priest
+								while = {
+									limit = { NOT = { has_links_for_maester_rank_trigger = yes } }
+									add_random_maester_link_effect = yes
+								}
+							}
+							30 = {
+								modifier = {
+									factor = 0.75
+									PREVPREV = { higher_tier_than = DUKE }
+								}
+								add_trait = martial_cleric
+								while = {
+									limit = { NOT = { has_links_level_2_trigger = yes } }
+									add_random_maester_link_effect = yes
+								}
+							}
+							20 = {
+								add_trait = scholarly_theologian
+								add_random_maester_specialisation_effect = yes
+								while = {
+									limit = { NOT = { has_links_level_3_trigger = yes } }
+									add_random_maester_link_effect = yes
+								}
+							}
+							10 = {
+								add_trait = mastermind_theologian
+								add_random_maester_specialisation_effect = yes
+								while = {
+									limit = { NOT = { has_links_level_4_trigger = yes } }
+									add_random_maester_link_effect = yes
+								}
+							}
+						}
+						random_list = { # Is the Physician a Quack?
+							90 = {
+							}
+							10 = {
+								set_character_flag = physician_is_quack
+							}
+						}
+						if = { 	
+							limit = { PREVPREV = { trait = nightswatch } }
+							add_trait = nightswatch
+							set_character_flag = no_court_invites
+							remove_trait = wildling
+						}			
+						set_character_flag = serving_with_lord
+						remove_trait = imbecile
+						remove_trait = inbred
+						remove_trait = slow
+						remove_trait = infirm
+						remove_trait = incapable
+						remove_trait = leper
+						remove_trait = possessed
+						remove_trait = ill
+						remove_trait = pneumonic
+						remove_trait = maimed
+						set_special_character_title = title_maester
+						change_stewardship = 3
+						change_diplomacy = 3
+						change_intrigue = 3
+						give_job_title = job_physician
+						if = {
+							limit = { has_dlc = "Zeus" }
+							give_minor_title = title_teacher
+						}	
+						join_society = hermetics
+						while = {
+							limit = { NOT = { society_rank == 3 } }
+							society_rank_up = 1
+						}	
+						set_immune_to_pruning = yes
+						
+					}
+				}	
+			}
+			if = { #Employ Priest
+				limit = {
+					NOT = {
+						any_courtier = {
+							has_job_title = job_spiritual
+							NOT = { trait = incapable }
+						}
+					}
+				}
+				scaled_wealth = { value = -0.2 min = -10 max = -75 }
+				capital_scope = {
+					random_list = {
+						50 = {
+							trigger = { religion_allows_male_temple_holders = yes }
+							create_random_priest = {
+								random_traits = yes
+								dynasty = NONE
+								religion = PREV
+								culture = THIS
+							}	
+						}
+						50 = {
+							trigger = { religion_allows_female_temple_holders = yes }
+							create_random_priest = {
+								random_traits = yes
+								dynasty = NONE
+								religion = PREV
+								culture = THIS
+								female = yes
+							}	
+						}
+					}
+					new_character = {
+						set_immune_to_pruning = yes
+						add_priest_trait_effect = yes
+						remove_trait = slow
+						remove_trait = imbecile
+						remove_trait = dull
+						
+						remove_lifestyle_trait_effect = yes
+						
+						random_list = { # Flavor Randomization
+							35 = { 
+								# Nothing
+							}
+							15 = {
+								change_learning = 2
+							}
+							20 = {
+								add_trait = theologian
+							}
+							5 = {
+								add_trait = scholar
+							}
+							5 = {
+								add_trait = mystic
+							}
+							10 = {
+								change_learning = 4
+							}
+							5 = {
+								change_learning = 6
+							}
+							5 = {
+								trigger = { 
+									is_smart_incl_genius_trigger = no
+								}
+								add_trait = shrewd
+							}
+						}
+						if = {
+							limit = { 
+								culture_group = hyrkoon_group
+							}
+							add_trait = eunuch
+						}
+						if = {
+							limit = { 
+								ROOT = { trait = nightswatch }
+								is_female = no
+							}
+							add_trait = nightswatch
+						}
+						while = {
+							limit = { NOT = { learning = 10 } }
+							change_learning = 1
+						}
+						give_job_title = job_spiritual
+					}
+				}	
+			}		
+		}
+		#Titles that .1 gives to the clergy on day 0, for those hired on day 1
+		any_playable_ruler = {
+			limit = { multiplayer = yes ai = no }
+			any_courtier = {
+				limit = { trait = septon }
+				set_special_character_title = title_septon
+				set_character_flag = no_court_invites
+			}
+			any_courtier = {
+				limit = { trait = septa }
+				set_special_character_title = title_septa
+				set_character_flag = no_court_invites
+			}
+			any_courtier = {
+				limit = { trait = maester }
+				set_character_flag = no_court_invites
+			}
+		}
 	}
 }
 #Auto generate wife
@@ -6468,7 +6873,7 @@ character_event = {
 					chance = 33
 					modifier = {
 						factor = 1.5
-						rules_in_active_region_trigger = no
+						rules_in_active_region_trigger = no multiplayer = no
 					}
 					modifier = {
 						factor = 1.5
@@ -6476,7 +6881,7 @@ character_event = {
 					}
 					modifier = {
 						factor = 10
-						rules_in_active_region_trigger = no
+						rules_in_active_region_trigger = no multiplayer = no
 						num_of_children = 3
 					}			
 					set_character_flag = child_generation_finished
@@ -6948,7 +7353,7 @@ character_event = {
 						chance = 33
 						modifier = {
 							factor = 1.5
-							rules_in_active_region_trigger = no
+							rules_in_active_region_trigger = no multiplayer = no
 						}
 						modifier = {
 							factor = 2
@@ -6956,7 +7361,7 @@ character_event = {
 						}
 						modifier = {
 							factor = 10
-							rules_in_active_region_trigger = no
+							rules_in_active_region_trigger = no multiplayer = no
 							any_sibling_even_if_dead = { count = 3 }
 						}
 						set_character_flag = sibling_generation_finished
@@ -6973,292 +7378,142 @@ character_event = {
 	}
 }
 #Rhaegar imprisons Lyanna
-character_event = {
-	id = roberts_rebellion.3
-	desc = "EVTDESCroberts_rebellion.3"
-	
-	hide_from = yes
-
-	is_triggered_only = yes
-
-	option = {
-		name = "EVTOPTAroberts_rebellion.3" #Yes
-	}
-
-}
 
 #Aerys Targaryen
-character_event = {
-	id = roberts_rebellion.4
-	desc = "EVTDESCroberts_rebellion.4"
-	
-	hide_from = yes
-
-	is_triggered_only = yes
-	
-	option = {
-		name = "EVTOPTBroberts_rebellion.4" #No
-	}
-}
 
 #Robert opinions
-character_event = {
+character_event = { #prepara a partida sem abrir janela
 	id = roberts_rebellion.5
-	desc = "EVTDESCroberts_rebellion.5"
-	
-	hide_from = yes
-
+	hide_window = yes
 	is_triggered_only = yes
-	
+
 	immediate = {
 		set_defacto_liege = ROOT
 	}
 
 	option = {
-		name = "EVTOPTAroberts_rebellion.5" #Yes
-		custom_tooltip = {
-			text = RR_grand_council_warning
-		}
+		name = OK
 	}
-
 }
 
 #Ned's opinions
-character_event = {
+character_event = { #prepara a partida sem abrir janela
 	id = roberts_rebellion.6
-	desc = "EVTDESCroberts_rebellion.6"
-	
-	hide_from = yes
-
+	hide_window = yes
 	is_triggered_only = yes
-	
+
 	immediate = {
 		set_defacto_liege = ROOT
 	}
 
 	option = {
-		name = "EVTOPTAroberts_rebellion.6" #Yes
+		name = OK
 	}
-
 }
 
 #Jon Arryn's opinions
-character_event = {
+character_event = { #prepara a partida sem abrir janela
 	id = roberts_rebellion.7
-	desc = "EVTDESCroberts_rebellion.7"
-	
-	hide_from = yes
-
+	hide_window = yes
 	is_triggered_only = yes
-	
+
 	immediate = {
 		set_defacto_liege = ROOT
 	}
 
 	option = {
-		name = "EVTOPTAroberts_rebellion.7" #Yes
+		name = OK
 	}
-
 }
 
 #Tywin's opinions
-character_event = {
+character_event = { #prepara a partida sem abrir janela
 	id = roberts_rebellion.8
-	desc = "EVTDESCroberts_rebellion.8"
-	
-	hide_from = yes
-
+	hide_window = yes
 	is_triggered_only = yes
-	
+
 	immediate = {
 		set_defacto_liege = ROOT
 	}
 
 	option = {
-		name = "EVTOPTAroberts_rebellion.8" #Yes
+		name = OK
 	}
-
 }
 
 #Doran's opinions
-character_event = {
+character_event = { #prepara a partida sem abrir janela
 	id = roberts_rebellion.9
-	desc = "EVTDESCroberts_rebellion.9"
-	
-	hide_from = yes
-
+	hide_window = yes
 	is_triggered_only = yes
-	
+
 	immediate = {
 		set_defacto_liege = ROOT
 	}
 
 	option = {
-		name = "EVTOPTAroberts_rebellion.9" #Yes		
+		name = OK
 	}
-
 }
 
 #Balon greyjoy message
-character_event = {
+character_event = { #prepara a partida sem abrir janela
 	id = roberts_rebellion.10
-	desc = "EVTDESCroberts_rebellion.10"
-	
-	hide_from = yes
-
+	hide_window = yes
 	is_triggered_only = yes
-	
+
 	immediate = {
 		set_defacto_liege = ROOT
 	}
-	
-	option = {
-		name = "EVTOPTAroberts_rebellion.10" #Yes					
-	}
 
+	option = {
+		name = OK
+	}
 }
 
 #Mace Tyrell message
-character_event = {
+character_event = { #prepara a partida sem abrir janela
 	id = roberts_rebellion.11
-	desc = "EVTDESCroberts_rebellion.11"
-	
-	hide_from = yes
-
+	hide_window = yes
 	is_triggered_only = yes
-	
+
 	immediate = {
 		set_defacto_liege = ROOT
 	}
 
 	option = {
-		name = "EVTOPTAroberts_rebellion.11" #Yes	
+		name = OK
 	}
-
 }
 
 #Hoster Tully
-character_event = {
+character_event = { #prepara a partida sem abrir janela
 	id = roberts_rebellion.12
-	desc = "EVTDESCroberts_rebellion.12"
-	
-	hide_from = yes
-
+	hide_window = yes
 	is_triggered_only = yes
-	
+
 	immediate = {
 		set_defacto_liege = ROOT
 	}
 
 	option = {
-		name = "EVTOPTAroberts_rebellion.12" #Yes	
+		name = OK
 	}
 }
 
 ###Crowned Stag events
 #Robert opinions
-character_event = {
-	id = roberts_rebellion.13
-	desc = "EVTDESCroberts_rebellion.13"
-	
-	hide_from = yes
-
-	is_triggered_only = yes
-	
-	option = {
-		name = "EVTOPTAroberts_rebellion.13" #Yes
-	}
-}
 
 #Ned's opinions
-character_event = {
-	id = roberts_rebellion.14
-	desc = "EVTDESCroberts_rebellion.14"
-	
-	hide_from = yes
-
-	is_triggered_only = yes
-	
-	option = {
-		name = "EVTOPTAroberts_rebellion.14" #Yes	
-	}
-
-}
 
 #Jon Arryn's opinions
-character_event = {
-	id = roberts_rebellion.15
-	desc = "EVTDESCroberts_rebellion.15"
-	
-	hide_from = yes
-
-	is_triggered_only = yes
-	
-	option = {
-		name = "EVTOPTAroberts_rebellion.15" #Yes
-	}
-
-}
 
 #Tywin's opinions
-character_event = {
-	id = roberts_rebellion.16
-	desc = "EVTDESCroberts_rebellion.16"
-	
-	hide_from = yes
-
-	is_triggered_only = yes
-	
-	option = {
-		name = "EVTOPTAroberts_rebellion.16" #Yes		
-	}
-
-}
 
 #Doran's opinions
-character_event = {
-	id = roberts_rebellion.17
-	desc = "EVTDESCroberts_rebellion.17"
-	
-	hide_from = yes
-
-	is_triggered_only = yes
-	
-	option = {
-		name = "EVTOPTAroberts_rebellion.17" #Yes		
-	}
-
-}
 
 #Stannis 
-character_event = {
-	id = roberts_rebellion.18
-	desc = "EVTDESCroberts_rebellion.18"
-	picture = GFX_evt_mannis
-
-	hide_from = yes
-
-	is_triggered_only = yes
-	
-	option = {
-		name = "EVTOPTAroberts_rebellion.18"
-	}	
-
-}
 #Balon greyjoy message
-character_event = {
-	id = roberts_rebellion.19
-	desc = "EVTDESCroberts_rebellion.19"
-	
-	hide_from = yes
-
-	is_triggered_only = yes
-
-	option = {
-		name = "EVTOPTAroberts_rebellion.19" #Yes					
-	}
-
-}
 
 ##Misc
 #Hightowers
@@ -7282,209 +7537,6 @@ character_event = {
 	}
 }
 #Glovers
-character_event = {
-	id = roberts_rebellion.21
-	desc = "EVTDESCroberts_rebellion.21"
-	
-	hide_from = yes
-
-	is_triggered_only = yes
-	only_rulers = yes
-	
-	option = {
-		name = "EVTOPTAroberts_rebellion.21" #Yes	
-		#Forrester
-		#create_character = {
-		#	dynasty = 1443 
-		#	random_traits = yes
-		#	age = 30
-		#	female = no
-		#	religion=old_gods
-		#	culture=northman
-		#}
-		#new_character = {
-		#	create_character = {
-		#		dynasty = none
-		#		random_traits = yes
-		#		age = 28
-		#		female = yes
-		#		religion=old_gods
-		#		culture=northman
-		#	}
-		#	new_character = {
-		#		add_spouse = PREV
-		#		create_character = {
-		#			dynasty = 1443 #Forrester
-		#			random_traits = yes
-		#			age = 10
-		#			female = no
-		#			religion=old_gods
-		#			culture=northman
-		#		}
-		#		new_character = {
-		#			set_mother = PREV
-		#			set_father = PREVPREV
-		#		}
-		#		create_character = {
-		#			dynasty = 1443 #Forrester
-		#			random_traits = yes
-		#			age = 8
-		#			female = yes
-		#			religion=old_gods
-		#			culture=northman
-		#		}
-		#		new_character = {
-		#			set_mother = PREV
-		#			set_father = PREVPREV
-		#		}
-		#	}
-		#}
-		#Woods
-		#if = {
-		#	limit = { NOT = { year = 8253 } }
-		#	create_character = {
-		#		dynasty = 1444 
-		#		random_traits = yes
-		#		age = 35
-		#		female = no
-		#		religion=old_gods
-		#		culture=northman
-		#	}
-		#	new_character = {
-		#		create_character = {
-		#			dynasty = none
-		#			random_traits = yes
-		#			age = 31
-		#			female = yes
-		#			religion=old_gods
-		#			culture=northman
-		#		}
-		#		new_character = {
-		#			add_spouse = PREV
-		#			create_character = {
-		#				dynasty = 1444 #Woods
-		#				random_traits = yes
-		#				age = 13
-		#				female = no
-		#				religion=old_gods
-		#				culture=northman
-		#			}
-		#			new_character = {
-		#				set_mother = PREV
-		#				set_father = PREVPREV
-		#			}
-		#			create_character = {
-		#				dynasty = 1444 #Woods
-		#				random_traits = yes
-		#				age = 10
-		#				female = yes
-		#				religion=old_gods
-		#				culture=northman
-		#			}
-		#			new_character = {
-		#				set_mother = PREV
-		#				set_father = PREVPREV
-		#			}
-		#		}
-		#	}
-		#}
-		##Branch
-		#if = {
-		#	limit = { NOT = { year = 8260 } }
-		#	create_character = {
-		#		dynasty = 1445 
-		#		random_traits = yes
-		#		age = 33
-		#		female = no
-		#		religion=old_gods
-		#		culture=northman
-		#	}
-		#	new_character = {
-		#		create_character = {
-		#			dynasty = none
-		#			random_traits = yes
-		#			age = 35
-		#			female = yes
-		#			religion=old_gods
-		#			culture=northman
-		#		}
-		#		new_character = {
-		#			add_spouse = PREV
-		#			create_character = {
-		#				dynasty = 1445 
-		#				random_traits = yes
-		#				age = 12
-		#				female = no
-		#				religion=old_gods
-		#				culture=northman
-		#			}
-		#			new_character = {
-		#				set_mother = PREV
-		#				set_father = PREVPREV
-		#			}
-		#			create_character = {
-		#				dynasty = 1445 
-		#				random_traits = yes
-		#				age = 13
-		#				female = yes
-		#				religion=old_gods
-		#				culture=northman
-		#			}
-		#			new_character = {
-		#				set_mother = PREV
-		#				set_father = PREVPREV
-		#			}
-		#		}
-		#	}
-		#}	
-		#Bole
-		#create_character = {
-		#	dynasty = 1446
-		#	random_traits = yes
-		#	age = 28
-		#	female = no
-		#	religion=old_gods
-		#	culture=northman
-		#}
-		#new_character = {
-		#	create_character = {
-		#		dynasty = none
-		#		random_traits = yes
-		#		age = 27
-		#		female = yes
-		#		religion=old_gods
-		#		culture=northman
-		#	}
-		#	new_character = {
-		#		add_spouse = PREV
-		#		create_character = {
-		#			dynasty = 1446
-		#			random_traits = yes
-		#			age = 5
-		#			female = no
-		#			religion=old_gods
-		#			culture=northman
-		#		}
-		#		new_character = {
-		#			set_mother = PREV
-		#			set_father = PREVPREV
-		#		}
-		#		create_character = {
-		#			dynasty = 1446
-		#			random_traits = yes
-		#			age = 3
-		#			female = yes
-		#			religion=old_gods
-		#			culture=northman
-		#		}
-		#		new_character = {
-		#			set_mother = PREV
-		#			set_father = PREVPREV
-		#		}
-		#	}
-		#}	
-	}
-}
 
 #Reeds
 character_event = {

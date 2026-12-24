@@ -1,0 +1,706 @@
+# Casamento Vermelho (AGOT Enhancement)
+# Completa a cadeia clash_of_kings.70 a .80 que o AGOT deixou so em texto. Comeca apenas quando Robb quebra
+# a promessa aos Frey (clash_of_kings.500, opcoes B e C). Nada roda por pulso; cada passo confere se todos
+# seguem vivos, livres e em guerra, e a cadeia para sozinha se alguem faltar.
+namespace = clash_of_kings
+
+# Walder: a ofensa
+character_event = {
+	id = clash_of_kings.70
+	desc = {
+		text = EVTDESCAclash_of_kings.70
+		trigger = { c_2059 = { any_spouse = { character = 2199 } } }
+	}
+	desc = {
+		text = EVTDESCBclash_of_kings.70
+		trigger = { c_2059 = { NOT = { any_spouse = { character = 2199 } } } }
+	}
+	picture = GFX_evt_bad_news
+	is_triggered_only = yes
+	trigger = {
+		rw_walder_ready_trigger = yes
+		c_2059 = { rw_robb_ready_trigger = yes }
+	}
+	option = { # corvo a Tywin
+		name = EVTOPTAclash_of_kings.70
+		trigger = { k_westerlands = { holder_scope = { rw_tywin_ready_trigger = yes } } }
+		ai_chance = {
+			factor = 65
+			modifier = { factor = 0.5 trait = honorable }
+			modifier = { factor = 0.5 trait = just }
+			modifier = { factor = 0.5 trait = kind }
+			modifier = { factor = 1.3 trait = ambitious }
+			modifier = { factor = 1.3 trait = cruel }
+			modifier = { factor = 0.3 c_2059 = { any_war = { using_cb = bid_for_independence_ACOK attacker = { character = 2059 } war_score = 60 } } }
+		}
+		custom_tooltip = { text = TOOLTIPacok_red_wedding_proposal }
+		hidden_tooltip = {
+			set_character_flag = rw_walder
+			k_westerlands = { holder_scope = { letter_event = { id = clash_of_kings.71 days = 5 } } }
+		}
+	}
+	option = { # um casamento basta
+		name = EVTOPTBclash_of_kings.70
+		ai_chance = { factor = 25 }
+		custom_tooltip = { text = TOOLTIPacok_frey_marriage_proposal }
+		hidden_tooltip = {
+			set_character_flag = rw_walder
+			c_2059 = { letter_event = { id = clash_of_kings.78 days = 5 } }
+		}
+	}
+	option = { # so rancor
+		name = EVTOPTCclash_of_kings.70
+		ai_chance = { factor = 10 }
+		prestige = -25
+	}
+}
+
+# Tywin: a proposta de Walder
+letter_event = {
+	id = clash_of_kings.71
+	desc = EVTDESCclash_of_kings.71
+	is_triggered_only = yes
+	trigger = {
+		rw_tywin_ready_trigger = yes
+		c_2059 = { rw_robb_ready_trigger = yes }
+		FROM = { rw_walder_plotting_trigger = yes }
+	}
+	option = {
+		name = EVTOPTAclash_of_kings.71
+		ai_chance = {
+			factor = 80
+			modifier = { factor = 0.5 trait = honorable }
+			modifier = { factor = 0.6 trait = just }
+			modifier = { factor = 1.5 trait = ruthless }
+			modifier = { factor = 0.3 c_2059 = { any_war = { using_cb = bid_for_independence_ACOK attacker = { character = 2059 } NOT = { war_score = -50 } } } }
+		}
+		custom_tooltip = { text = TOOLTIPred_wedding_frey_demands }
+		set_character_flag = rw_tywin
+		if = {
+			limit = { d_dreadfort = { holder_scope = { rw_roose_ready_trigger = yes } } }
+			custom_tooltip = { text = TOOLTIPred_wedding_bolton_offer }
+			hidden_tooltip = { d_dreadfort = { holder_scope = { letter_event = { id = clash_of_kings.74 days = 5 } } } }
+		}
+		else = {
+			hidden_tooltip = { FROM = { character_event = { id = clash_of_kings.72 days = 5 } } }
+		}
+	}
+	option = {
+		name = EVTOPTBclash_of_kings.71
+		ai_chance = { factor = 20 }
+		hidden_tooltip = { FROM = { character_event = { id = clash_of_kings.73 days = 5 } } }
+	}
+}
+
+# Walder: tudo pronto
+character_event = {
+	id = clash_of_kings.72
+	desc = EVTDESCclash_of_kings.72
+	picture = GFX_evt_feast
+	is_triggered_only = yes
+	trigger = {
+		rw_walder_plotting_trigger = yes
+		c_2059 = { rw_robb_ready_trigger = yes }
+	}
+	option = {
+		name = EVTOPTAclash_of_kings.72
+		ai_chance = { factor = 95 }
+		custom_tooltip = { text = TOOLTIPAclash_of_kings.72 }
+		hidden_tooltip = {
+			set_character_flag = rw_trap
+			c_2059 = { letter_event = { id = clash_of_kings.78 days = 5 } }
+		}
+	}
+	option = { # so o casamento
+		name = EVTOPTBclash_of_kings.72
+		ai_chance = {
+			factor = 5
+			modifier = { factor = 8 trait = honorable }
+		}
+		custom_tooltip = { text = TOOLTIPBclash_of_kings.72 }
+		hidden_tooltip = { c_2059 = { letter_event = { id = clash_of_kings.78 days = 5 } } }
+	}
+}
+
+# Walder: Tywin recusou
+character_event = {
+	id = clash_of_kings.73
+	desc = EVTDESCclash_of_kings.73
+	picture = GFX_evt_bad_news
+	is_triggered_only = yes
+	trigger = {
+		rw_walder_plotting_trigger = yes
+		c_2059 = { rw_robb_ready_trigger = yes }
+	}
+	option = {
+		name = EVTOPTAclash_of_kings.73
+		ai_chance = { factor = 60 }
+		custom_tooltip = { text = TOOLTIPacok_frey_marriage_proposal }
+		hidden_tooltip = { c_2059 = { letter_event = { id = clash_of_kings.78 days = 5 } } }
+	}
+	option = {
+		name = EVTOPTBclash_of_kings.73
+		ai_chance = { factor = 40 }
+		hidden_tooltip = { rw_clear_effect = yes }
+	}
+}
+
+# Roose: a proposta de Tywin
+letter_event = {
+	id = clash_of_kings.74
+	desc = EVTDESCclash_of_kings.74
+	is_triggered_only = yes
+	trigger = {
+		rw_roose_ready_trigger = yes
+		c_2059 = { rw_robb_ready_trigger = yes }
+		FROM = { rw_tywin_ready_trigger = yes has_character_flag = rw_tywin }
+		d_thecrossing = { holder_scope = { rw_walder_plotting_trigger = yes } }
+	}
+	option = {
+		name = EVTOPTAclash_of_kings.74
+		ai_chance = {
+			factor = 60
+			modifier = { factor = 0.3 trait = honorable }
+			modifier = { factor = 1.5 trait = ambitious }
+			modifier = { factor = 0.5 opinion = { who = c_2059 value = 60 } }
+			modifier = { factor = 0.4 c_2059 = { any_war = { using_cb = bid_for_independence_ACOK attacker = { character = 2059 } war_score = 50 } } }
+		}
+		custom_tooltip = { text = TOOLTIPAclash_of_kings.74 }
+		hidden_tooltip = {
+			set_character_flag = rw_roose
+			FROM = { letter_event = { id = clash_of_kings.75 days = 5 } }
+		}
+	}
+	option = {
+		name = EVTOPTBclash_of_kings.74
+		ai_chance = { factor = 30 }
+		hidden_tooltip = { FROM = { letter_event = { id = clash_of_kings.76 days = 5 } } }
+	}
+	option = { # avisa Robb
+		name = EVTOPTCclash_of_kings.74
+		ai_chance = {
+			factor = 10
+			modifier = { factor = 4 trait = honorable }
+			modifier = { factor = 2 opinion = { who = c_2059 value = 60 } }
+		}
+		custom_tooltip = { text = TOOLTIPCclash_of_kings.74 }
+		hidden_tooltip = {
+			c_2059 = { letter_event = { id = clash_of_kings.81 days = 3 } }
+			FROM = { letter_event = { id = clash_of_kings.76 days = 5 } }
+		}
+	}
+}
+
+# Tywin: Roose aceitou
+letter_event = {
+	id = clash_of_kings.75
+	desc = EVTDESCclash_of_kings.75
+	is_triggered_only = yes
+	trigger = {
+		has_character_flag = rw_tywin
+		d_thecrossing = { holder_scope = { rw_walder_plotting_trigger = yes } }
+	}
+	option = {
+		name = EVTOPTAclash_of_kings.75
+		d_thecrossing = {
+			holder_scope = {
+				custom_tooltip = {
+					text = TOOLTIPred_wedding_bolton_joins
+					hidden_tooltip = { letter_event = { id = clash_of_kings.77 days = 3 } }
+				}
+			}
+		}
+	}
+}
+
+# Tywin: Roose recusou
+letter_event = {
+	id = clash_of_kings.76
+	desc = EVTDESCclash_of_kings.76
+	is_triggered_only = yes
+	trigger = {
+		has_character_flag = rw_tywin
+		d_thecrossing = { holder_scope = { rw_walder_plotting_trigger = yes } }
+	}
+	option = {
+		name = EVTOPTAclash_of_kings.76
+		custom_tooltip = { text = TOOLTIPAclash_of_kings.76 }
+		hidden_tooltip = { d_thecrossing = { holder_scope = { character_event = { id = clash_of_kings.72 days = 3 } } } }
+	}
+}
+
+# Walder: Bolton esta dentro
+letter_event = {
+	id = clash_of_kings.77
+	desc = EVTDESCclash_of_kings.77
+	is_triggered_only = yes
+	trigger = { rw_walder_plotting_trigger = yes }
+	option = {
+		name = EVTOPTAclash_of_kings.77
+		hidden_tooltip = { character_event = { id = clash_of_kings.72 days = 1 } }
+	}
+}
+
+# Robb: o convite
+letter_event = {
+	id = clash_of_kings.78
+	desc = EVTDESCclash_of_kings.78
+	is_triggered_only = yes
+	trigger = {
+		rw_robb_ready_trigger = yes
+		FROM = { rw_walder_plotting_trigger = yes }
+	}
+	immediate = {
+		c_4159 = { # Edmure
+			if = {
+				limit = {
+					rw_guest_trigger = yes
+					age = 16
+					is_married = no
+					is_betrothed = no
+				}
+				save_event_target_as = rw_groom
+			}
+		}
+		if = {
+			limit = { NOT = { event_target:rw_groom = { always = yes } } }
+			random_realm_character = {
+				limit = {
+					rw_guest_trigger = yes
+					age = 16
+					is_female = no
+					is_married = no
+					is_betrothed = no
+					ai = yes
+					can_marry_trigger = yes
+					NOT = { dynasty = 0 }
+					NOT = { dynasty = 127 }
+					NOT = { character = ROOT }
+				}
+				save_event_target_as = rw_groom
+			}
+		}
+		c_4130 = { # Roslin
+			if = {
+				limit = {
+					is_alive = yes
+					prisoner = no
+					age = 16
+					is_married = no
+					is_betrothed = no
+				}
+				save_event_target_as = rw_bride
+			}
+		}
+		if = {
+			limit = { NOT = { event_target:rw_bride = { always = yes } } }
+			FROM = {
+				random_courtier = {
+					limit = {
+						dynasty = 127
+						is_female = yes
+						age = 16
+						is_married = no
+						is_betrothed = no
+						prisoner = no
+						ai = yes
+						can_marry_trigger = yes
+					}
+					save_event_target_as = rw_bride
+				}
+			}
+		}
+	}
+	option = { # vai de boa fe
+		name = EVTOPTAclash_of_kings.78
+		trigger = {
+			event_target:rw_groom = { is_alive = yes }
+			event_target:rw_bride = { is_alive = yes }
+		}
+		ai_chance = {
+			factor = 55
+			modifier = { factor = 0 has_character_flag = rw_warned }
+			modifier = { factor = 0.4 trait = paranoid }
+			modifier = { factor = 1.3 trait = trusting }
+		}
+		custom_tooltip = { text = TOOLTIPstark_frey_marriage }
+		custom_tooltip = { text = TOOLTIPAclash_of_kings.78 }
+		hidden_tooltip = {
+			clr_character_flag = rw_guard
+			FROM = {
+				if = {
+					limit = { has_character_flag = rw_trap }
+					character_event = { id = clash_of_kings.84 days = 20 }
+				}
+				else = { ROOT = { character_event = { id = clash_of_kings.82 days = 21 } } }
+			}
+		}
+	}
+	option = { # vai com guarda
+		name = EVTOPTCclash_of_kings.78
+		trigger = {
+			event_target:rw_groom = { is_alive = yes }
+			event_target:rw_bride = { is_alive = yes }
+		}
+		ai_chance = {
+			factor = 25
+			modifier = { factor = 2 trait = paranoid }
+			modifier = { factor = 0.4 has_character_flag = rw_warned }
+		}
+		prestige = -10
+		custom_tooltip = { text = TOOLTIPstark_frey_marriage }
+		custom_tooltip = { text = TOOLTIPCclash_of_kings.78 }
+		hidden_tooltip = {
+			set_character_flag = rw_guard
+			FROM = {
+				if = {
+					limit = { has_character_flag = rw_trap }
+					character_event = { id = clash_of_kings.84 days = 20 }
+				}
+				else = { ROOT = { character_event = { id = clash_of_kings.82 days = 21 } } }
+			}
+		}
+	}
+	option = { # recusa
+		name = EVTOPTBclash_of_kings.78
+		ai_chance = {
+			factor = 15
+			modifier = { factor = 3 has_character_flag = rw_warned }
+			modifier = { factor = 1.5 trait = proud }
+		}
+		FROM = {
+			opinion = { who = ROOT modifier = opinion_angry years = 5 }
+			hidden_tooltip = {
+				set_character_flag = rw_refused
+				character_event = { id = clash_of_kings.83 days = 5 }
+			}
+		}
+	}
+}
+
+# Robb: o casamento honesto
+character_event = {
+	id = clash_of_kings.79
+	title = EVTTITLEclash_of_kings.79
+	desc = EVTDESCclash_of_kings.79
+	picture = GFX_evt_feast
+	is_triggered_only = yes
+	trigger = {
+		rw_robb_ready_trigger = yes
+		d_thecrossing = { holder_scope = { rw_walder_plotting_trigger = yes } }
+	}
+	immediate = { rw_couple_marries_effect = yes }
+	option = {
+		name = EVTOPTAclash_of_kings.79
+		prestige = 50
+		custom_tooltip = { text = TOOLTIPfrey_troops }
+		wealth = 100
+		d_thecrossing = {
+			holder_scope = {
+				wealth = -100
+				remove_opinion = { who = ROOT modifier = opinion_betrothal_broken }
+				hidden_tooltip = {
+					clr_character_flag = neutral
+					set_character_flag = against_king
+					save_event_target_as = rw_host
+					set_character_flag = rw_happy
+					character_event = { id = clash_of_kings.83 days = 1 }
+				}
+			}
+		}
+		hidden_tooltip = {
+			if = {
+				limit = { k_riverlands = { holder_scope = { top_liege = { character = ROOT } } } }
+				k_riverlands = { holder_scope = { event_target:rw_host = { set_defacto_liege = PREV } } }
+			}
+			else = { event_target:rw_host = { set_defacto_liege = ROOT } }
+		}
+		hidden_tooltip = { clr_character_flag = rw_guard clr_character_flag = rw_warned }
+	}
+}
+
+# Robb: o Casamento Vermelho
+character_event = {
+	id = clash_of_kings.80
+	title = EVTTITLEclash_of_kings.80
+	desc = {
+		text = EVTDESCclash_of_kings.80
+		trigger = { NOT = { has_character_flag = rw_guard } }
+	}
+	desc = {
+		text = EVTDESCBclash_of_kings.80
+		trigger = { has_character_flag = rw_guard }
+	}
+	picture = GFX_evt_bloody_man
+	is_triggered_only = yes
+	trigger = {
+		rw_robb_ready_trigger = yes
+		d_thecrossing = { holder_scope = { rw_walder_plotting_trigger = yes has_character_flag = rw_trap } }
+	}
+	immediate = { rw_couple_marries_effect = yes }
+	option = { # luta ate a porta
+		name = EVTOPTAclash_of_kings.80
+		ai_chance = {
+			factor = 85
+			modifier = { factor = 0.5 trait = craven }
+		}
+		if = {
+			limit = { has_character_flag = rw_guard }
+			custom_tooltip = { text = TOOLTIPABclash_of_kings.80 }
+			hidden_tooltip = {
+				random_list = {
+					55 = { rw_robb_escapes_effect = yes }
+					45 = { rw_robb_falls_effect = yes }
+				}
+			}
+		}
+		else = {
+			custom_tooltip = { text = TOOLTIPAclash_of_kings.80 }
+			hidden_tooltip = {
+				random_list = {
+					20 = { rw_robb_escapes_effect = yes }
+					80 = { rw_robb_falls_effect = yes }
+				}
+			}
+		}
+	}
+	option = { # rende-se
+		name = EVTOPTBclash_of_kings.80
+		ai_chance = {
+			factor = 15
+			modifier = { factor = 2 trait = craven }
+		}
+		custom_tooltip = { text = TOOLTIPBclash_of_kings.80 }
+		hidden_tooltip = { rw_robb_yields_effect = yes }
+	}
+	after = {
+		hidden_tooltip = { clr_character_flag = rw_guard clr_character_flag = rw_warned }
+	}
+}
+
+# Robb: aviso de Roose
+letter_event = {
+	id = clash_of_kings.81
+	desc = EVTDESCclash_of_kings.81
+	is_triggered_only = yes
+	trigger = { rw_robb_ready_trigger = yes }
+	option = {
+		name = EVTOPTAclash_of_kings.81
+		set_character_flag = rw_warned
+		opinion = { who = FROM modifier = opinion_very_grateful years = 5 }
+	}
+}
+
+# Robb: chegada as Gemeas, com ou sem armadilha
+character_event = {
+	id = clash_of_kings.82
+	desc = {
+		text = EVTDESCAclash_of_kings.82
+		trigger = { d_thecrossing = { holder_scope = { has_character_flag = rw_trap } } }
+	}
+	desc = {
+		text = EVTDESCBclash_of_kings.82
+		trigger = { d_thecrossing = { holder_scope = { NOT = { has_character_flag = rw_trap } } } }
+	}
+	picture = GFX_evt_feast
+	is_triggered_only = yes
+	trigger = {
+		rw_robb_ready_trigger = yes
+		d_thecrossing = { holder_scope = { rw_walder_plotting_trigger = yes } }
+	}
+	option = {
+		name = EVTOPTAclash_of_kings.82
+		ai_chance = { factor = 75 }
+		hidden_tooltip = {
+			if = {
+				limit = { d_thecrossing = { holder_scope = { has_character_flag = rw_trap } } }
+				character_event = { id = clash_of_kings.80 days = 1 }
+			}
+			else = { character_event = { id = clash_of_kings.79 days = 1 } }
+		}
+	}
+	option = { # guarda armada no salao
+		name = EVTOPTBclash_of_kings.82
+		ai_chance = {
+			factor = 15
+			modifier = { factor = 3 has_character_flag = rw_warned }
+			modifier = { factor = 2 trait = paranoid }
+		}
+		prestige = -10
+		custom_tooltip = { text = TOOLTIPBclash_of_kings.82 }
+		hidden_tooltip = {
+			set_character_flag = rw_guard
+			if = {
+				limit = { d_thecrossing = { holder_scope = { has_character_flag = rw_trap } } }
+				character_event = { id = clash_of_kings.80 days = 1 }
+			}
+			else = { character_event = { id = clash_of_kings.79 days = 1 } }
+		}
+	}
+	option = { # vai embora
+		name = EVTOPTCclash_of_kings.82
+		ai_chance = {
+			factor = 10
+			modifier = { factor = 3 has_character_flag = rw_warned }
+			modifier = { factor = 2 trait = paranoid }
+		}
+		prestige = -50
+		d_thecrossing = {
+			holder_scope = {
+				opinion = { who = ROOT modifier = opinion_angry years = 5 }
+				hidden_tooltip = {
+					set_character_flag = rw_left
+					character_event = { id = clash_of_kings.83 days = 1 }
+				}
+			}
+		}
+		hidden_tooltip = { clr_character_flag = rw_guard clr_character_flag = rw_warned }
+	}
+}
+
+# Walder: como terminou sem sangue
+character_event = {
+	id = clash_of_kings.83
+	desc = {
+		text = EVTDESCAclash_of_kings.83
+		trigger = { has_character_flag = rw_refused }
+	}
+	desc = {
+		text = EVTDESCBclash_of_kings.83
+		trigger = { has_character_flag = rw_left }
+	}
+	desc = {
+		text = EVTDESCCclash_of_kings.83
+		trigger = { has_character_flag = rw_happy }
+	}
+	picture = GFX_evt_feast
+	is_triggered_only = yes
+	option = {
+		name = {
+			text = EVTOPTAclash_of_kings.83
+			trigger = { NOT = { has_character_flag = rw_happy } }
+		}
+		name = {
+			text = EVTOPTBclash_of_kings.83
+			trigger = { has_character_flag = rw_happy }
+		}
+		hidden_tooltip = {
+			rw_clear_effect = yes
+			k_westerlands = { holder_scope = { rw_clear_effect = yes } }
+			d_dreadfort = { holder_scope = { rw_clear_effect = yes } }
+		}
+	}
+}
+
+# Walder: Robb chegou, ultima chance de desistir
+character_event = {
+	id = clash_of_kings.84
+	desc = {
+		text = EVTDESCAclash_of_kings.84
+		trigger = { FROM = { NOT = { has_character_flag = rw_guard } } }
+	}
+	desc = {
+		text = EVTDESCBclash_of_kings.84
+		trigger = { FROM = { has_character_flag = rw_guard } }
+	}
+	picture = GFX_evt_feast
+	is_triggered_only = yes
+	trigger = {
+		rw_walder_plotting_trigger = yes
+		FROM = { rw_robb_ready_trigger = yes }
+	}
+	option = {
+		name = EVTOPTAclash_of_kings.84
+		ai_chance = {
+			factor = 90
+			modifier = { factor = 0.6 FROM = { has_character_flag = rw_guard } }
+		}
+		custom_tooltip = { text = TOOLTIPAclash_of_kings.84 }
+		hidden_tooltip = { FROM = { character_event = { id = clash_of_kings.82 days = 1 } } }
+	}
+	option = {
+		name = EVTOPTBclash_of_kings.84
+		ai_chance = { factor = 10 }
+		custom_tooltip = { text = TOOLTIPBclash_of_kings.72 }
+		hidden_tooltip = {
+			clr_character_flag = rw_trap
+			FROM = { character_event = { id = clash_of_kings.82 days = 1 } }
+		}
+	}
+}
+
+# Frey, Tywin e Bolton: a noticia
+character_event = {
+	id = clash_of_kings.85
+	desc = {
+		text = EVTDESCAclash_of_kings.85
+		trigger = { has_character_flag = rw_won has_character_flag = rw_walder }
+	}
+	desc = {
+		text = EVTDESCBclash_of_kings.85
+		trigger = { has_character_flag = rw_won has_character_flag = rw_tywin }
+	}
+	desc = {
+		text = EVTDESCCclash_of_kings.85
+		trigger = { has_character_flag = rw_won has_character_flag = rw_roose }
+	}
+	desc = {
+		text = EVTDESCDclash_of_kings.85
+		trigger = { has_character_flag = rw_lost NOT = { has_character_flag = rw_tywin } }
+	}
+	desc = {
+		text = EVTDESCEclash_of_kings.85
+		trigger = { has_character_flag = rw_lost has_character_flag = rw_tywin }
+	}
+	picture = GFX_evt_bloody_man
+	is_triggered_only = yes
+	option = {
+		name = {
+			text = EVTOPTAclash_of_kings.85
+			trigger = { has_character_flag = rw_won }
+		}
+		name = {
+			text = EVTOPTBclash_of_kings.85
+			trigger = { has_character_flag = rw_lost }
+		}
+		hidden_tooltip = { rw_clear_effect = yes }
+	}
+}
+
+# Roose recebe o Norte e legitima Ramsay
+character_event = {
+	id = clash_of_kings.86
+	is_triggered_only = yes
+	hide_window = yes
+	trigger = {
+		is_alive = yes
+		prisoner = no
+		has_landed_title = d_dreadfort
+		e_north = { has_holder = no }
+		k_north = {
+			has_holder = yes
+			holder_scope = { NOT = { character = ROOT } }
+		}
+	}
+	immediate = {
+		k_north = { grant_kingdom_w_adjudication = PREV }
+		e_iron_throne = {
+			holder_scope = {
+				if = {
+					limit = { ROOT = { NOT = { liege = { character = PREV } } } }
+					ROOT = { set_defacto_liege = PREV }
+				}
+			}
+		}
+		c_2087 = { # Ramsay
+			if = {
+				limit = { is_alive = yes trait = bastard father = { character = ROOT } }
+				remove_trait = bastard
+				add_trait = legit_bastard
+				remove_nickname = yes
+				recalc_succession = yes
+			}
+		}
+	}
+	option = { name = OK }
+}

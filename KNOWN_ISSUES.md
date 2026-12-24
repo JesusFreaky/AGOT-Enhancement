@@ -14,8 +14,8 @@ AG-001 a AG-009 (IDs repetidos, donos mortos, avisos de dragão, `ambition.600`,
 | AG-010 | 18 itens que a auditoria ainda aponta e não são defeito: 11 frases escritas direto no evento ("Ok.", "Damn."), 4 ovos de dragão que nascem depois da mãe e 3 alarmes falsos do controle de impostos | `auditoria/depois/erros.csv` |
 | AG-011 | Eventos inúteis e pesados: remoções e filtros aplicados; faltam as trocas de frequência e os duvidosos | `auditoria/EVENTOS.md` |
 | AG-014 | Influência na sociedade de 0,3 e 0,5 nos eventos de banco: talvez o jogo só aceite número inteiro | `auditoria/validator/CONFERENCIA.md` |
-| AG-013 | Desync do primeiro dia (não corrigido, só proposta) | `auditoria/DESYNC.md` |
-| AG-015 | Com o jogo pausado no primeiro dia, os vínculos entre dragões e donos não aparecem e o bosque de Winterwood (Winterfell) aparece incompleto. Acerta quando o tempo começa a andar. Causa não encontrada | `auditoria/INICIO.md` |
+| AG-013 | Desync do primeiro dia: causa provável tratada na teste-4 e na teste-5, sem teste em rede | `auditoria/DESYNC.md` |
+| AG-015 | Com o jogo pausado no primeiro dia, os vínculos entre dragões e donos não aparecem e o bosque de Winterwood (Winterfell) aparece incompleto. Acerta quando o tempo começa a andar. Nos saves, os vínculos já valem no dia 1; parece ser só a tela | `auditoria/INICIO.md` |
 | AG-016 | Nada foi testado em multiplayer | - |
 
 ## Escolhas de jogabilidade
@@ -30,4 +30,4 @@ AG-001 a AG-009 (IDs repetidos, donos mortos, avisos de dragão, `ambition.600`,
 ## Logs e desync
 
 - O jogo grava os logs em `Crusader Kings II\logs`, comum a todos os mods, e apaga os anteriores ao abrir. Copiar antes de abrir de novo.
-- O desync do primeiro dia não foi corrigido. Ver `auditoria/DESYNC.md`.
+- O desync do primeiro dia tem correção sem teste em rede. Ver `auditoria/DESYNC.md`.

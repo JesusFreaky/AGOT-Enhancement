@@ -1,0 +1,109 @@
+namespace = ae_guerra
+
+# Encerra em paz branca guerras so entre IAs que passaram anos sem combate nem cerco.
+# ae_guerra_combate (5 anos): houve combate ou cerco ha pouco. ae_guerra_vista (8 anos): a guerra ja esta em observacao.
+# As duas marcas ficam no atacante principal, sobre o defensor principal, e vencem sozinhas.
+
+# Uma vez por ano, no atacante principal
+character_event = {
+	id = ae_guerra.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	ai = yes
+	war = yes
+
+	trigger = {
+		is_primary_war_attacker = yes
+	}
+
+	immediate = {
+		if = {
+			limit = { NOT = { has_global_flag = ae_guerras_primeiro_ano } }
+			set_global_flag = ae_guerras_primeiro_ano
+		}
+		# Guerras do primeiro ano contam como de cenario e ficam fora da regra
+		if = {
+			limit = { NOT = { had_global_flag = { flag = ae_guerras_primeiro_ano days = 370 } } }
+			any_war = {
+				limit = { attacker = { character = ROOT } }
+				defender = {
+					ROOT = { opinion = { who = PREV modifier = ae_guerra_de_cenario years = 50 } }
+				}
+			}
+		}
+		# Vista antes e sem combate ha 5 anos: paz branca
+		any_war = {
+			limit = {
+				ae_guerra_pode_parar_trigger = yes
+				defender = {
+					ROOT = {
+						has_opinion_modifier = { who = PREV modifier = ae_guerra_vista }
+						NOT = { has_opinion_modifier = { who = PREV modifier = ae_guerra_combate } }
+					}
+				}
+			}
+			defender = {
+				ROOT = { remove_opinion = { who = PREV modifier = ae_guerra_vista } }
+			}
+			end_war = whitepeace
+		}
+		# Guerra ainda nao vista: comeca a contar agora
+		any_war = {
+			limit = {
+				ae_guerra_pode_parar_trigger = yes
+				defender = {
+					ROOT = { NOT = { has_opinion_modifier = { who = PREV modifier = ae_guerra_vista } } }
+				}
+			}
+			defender = {
+				ROOT = {
+					opinion = { who = PREV modifier = ae_guerra_combate years = 5 }
+					opinion = { who = PREV modifier = ae_guerra_vista years = 8 }
+				}
+			}
+		}
+	}
+}
+
+# Batalha: ROOT venceu, FROM perdeu (donos dos exercitos). Recomeca a contagem das guerras entre os dois
+character_event = {
+	id = ae_guerra.2
+	hide_window = yes
+	is_triggered_only = yes
+
+	war = yes
+
+	immediate = {
+		any_war = {
+			limit = {
+				OR = {
+					AND = {
+						any_attacker = { character = ROOT }
+						any_defender = { character = FROM }
+					}
+					AND = {
+						any_attacker = { character = FROM }
+						any_defender = { character = ROOT }
+					}
+				}
+			}
+			ae_guerra_recomeca_effect = yes
+		}
+	}
+}
+
+# Cerco vencido por ROOT: recomeca a contagem de todas as guerras dele
+character_event = {
+	id = ae_guerra.3
+	hide_window = yes
+	is_triggered_only = yes
+
+	war = yes
+
+	immediate = {
+		any_war = {
+			ae_guerra_recomeca_effect = yes
+		}
+	}
+}

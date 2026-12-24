@@ -2,7 +2,19 @@
 
 ## Em develop
 
+- Atalhos iguais aos do Vanilla Enhancement, com C no lugar do Enter; fontes, tooltips, cores de texto e ícones coloridos (`auditoria/ATALHOS.md`). Sem teste em jogo.
+
+- **Casamento Vermelho (teste-12, sem teste em jogo).** Se Robb quebra a promessa aos Frey em 8299, começa uma cadeia de até 17 eventos: Walder, Tywin, Roose e o convite às Gêmeas. Detalhes em `auditoria/CASAMENTO-VERMELHO.md`.
+- **Exércitos da IA (teste-12, sem teste em jogo).** Tamanho base de 15 mil para 10 mil homens, como no jogo base.
+- **Dragões (teste-12, sem teste em jogo).** Rhaegal e Viserion saem de Qarth com a Daenerys.
+- **Custos (teste-12, sem teste em jogo).** Contratar banqueiro, casamento de luxo, divórcio pelo líder religioso, outra esposa e comprar o artefato tomado pelo banco só ficam disponíveis com o valor inteiro. No divórcio, a piedade sai de quem pede; antes saía do cônjuge.
+- **Sabotar um conselheiro (teste-12, sem teste em jogo).** Por 5 anos o trabalho dele rende metade, os erros ficam duas vezes mais frequentes e o mestre dos segredos não descobre tramas.
+- **Cyvasse (teste-12, sem teste em jogo).** O convite pode voltar depois de 5 anos; antes era um por vida.
+- **Seis sistemas (teste-12, sem teste em jogo).** Consertos em vida de casado, festas e banco; 13 textos que não apareciam, 5 dicas com nome interno e 21 erros de inglês.
 - Auditoria estática (AUDITORIA.md, listas em CSV e scripts).
+- **Volantis (teste-10, sem teste em jogo).** Se New Valyria ou o reino de Volantis some quando o triarca morre, volta ao eleito em até dois dias, com a lei de eleição e os vassalos soltos. Se alguém já tomou o título, nada muda.
+- **Ruínas (teste-10, sem teste em jogo).** O dono de ruína fica com a esposa sem família, em vez de ser separado todo ano, e não tem filhos.
+- **Guerras paradas (sem teste em jogo).** Guerra só entre IAs, de incursão, reivindicação ou conquista, acaba em paz branca depois de 5 a 6 anos sem batalha entre os lados nem cerco vencido pelo atacante ou defensor. Ficam de fora: jogadores e seus vassalos, os Outros, independência, facções, revoltas, guerras civis, as do primeiro ano da partida, invasões selvagens, emancipação e quem tem o Trono de Ferro.
 - **Etapa 1, regiões.** Viram terra inacessível 129 províncias: Jogos Nhai, Yi Ti, Terras das Sombras, Leng, Moraq, Sothoryos com Naath, Ilhas Basilisco com Gogossos, Asabhad, Trader Town, Nefer, Thousand Islands, Jhogwin e The Great Sand Road. IDs e desenho do mapa não mudam.
   - Saem 1.500 personagens, os títulos da área, 10 companhias mercenárias, 3 guerras, 60 eventos, 3 decisões e a linhagem de Khiara. Culturas e religiões continuam definidas.
   - Locais sagrados novos: R'hllor em Myr; Sabedoria Estrelada em Lorath e Pyke; Deus de Muitas Faces em Lys; deuses das Bone Mountains em Matakur; Cantores da Lua em Norvos; corsários em Bloodstone e Velos; `pagan` e `ruin_rel` em Qohor; `aztec` em Volantis.
@@ -65,14 +77,25 @@
 - **Rebelião Greyjoy:** Robert, Ned e Jon Arryn não recebem mais o texto de vitória da guerra de cinco anos antes.
 - **Doenças:** saem 12 regiões que já não existem no mapa, que enchiam o registro de erros.
 - **Homenagens por data real:** não acontecem mais em multiplayer, porque dependem do relógio de cada computador. Em single player continuam iguais.
-- **Dragões:** o vínculo entre cada dragão e o dono é pedido já no dia 0, em todas as datas. Em jogo, ele aparece quando o tempo começa a andar, não com o jogo pausado no primeiro dia. Vale para campanha nova.
+- **Dragões:** o vínculo entre cada dragão e o dono é repetido no dia 0, em todas as datas. Não trouxe ganho comprovado: ele já valia no dia 1, e com o jogo pausado no primeiro dia continua sem aparecer.
 - **Funeral de Brandon Stark:** um Stark escondido de 437 anos, que o AGOT guarda só para um evento, morria no dia 4 do Século de Sangue e abria a janela de funeral. A janela não abre mais. Os outros funerais continuam.
 - **Registro de erros:** o jogo procurava todo mês, para cada endividado, um modificador que o AGOT tinha apagado (5.411 linhas em 7 anos). Ele voltou, vazio e escondido; nada muda no jogo.
 - **Padres convidados pela IA:** a IA só convida um padre se não houver outro apto na corte. Antes ela convidava sem parar, e os padres se acumulavam. Vale para todas as fés.
 - **Padres convidados pela IA (limpeza):** deixam de ser imunes à limpeza automática do jogo. Os que o jogador convida continuam imunes.
 - **Cobranças a cortesãos:** o chá da lua, a mesada roubada e dois eventos de corte só cobram de quem tem o ouro. Quem não tem não paga nem fica devendo.
-- **Início do jogo no history.** 58 marcas fixas de guerra civil dos títulos saem do evento do dia 0 e passam para o history. O mesmo vale para 49 construções dos bosques sagrados e para o traço de coroa de 9 fundadores mortos. O resultado calculado por script é o mesmo.
+- **Início do jogo no history.** 58 marcas fixas de guerra civil dos títulos saem do evento do dia 0 e passam para o history. O mesmo vale para 49 construções dos bosques sagrados e para o traço de coroa de 9 fundadores mortos. O resultado calculado por script é o mesmo. Sete artefatos e 20 casas das linhagens deixam de ser achados por sorteio, com o mesmo resultado.
+- **Primeiro dia em multiplayer:** meistre, sacerdote, traços de combate e famílias não dependem mais de quem é jogador no dia 0; o que precisa disso espera o dia 1. Nova regra de jogo "Families Created at Start (Multiplayer)": completas (padrão), reduzidas ou desligadas. Falta testar em rede.
+- **Começo em fases:** o dia 0 só prepara o mundo; cargos da IA, proclamações, nômades, fé sincrética e alquimistas ficam para o dia 1, nos dois modos. Dez varreduras de todos os personagens viraram três.
+- **Bosques sagrados:** a extorsão da Igreja não destrói mais bosques. O templo só é alvo se tiver 4 construções no total e pelo menos 2 fora do bosque. Winterwood e Harrenhal ficam a salvo; o Grande Septo de Baelor pode perder só o mosteiro.
+- **"Cresceram juntos":** a opinião de +5 entre crianças do mesmo lugar dura 20 anos, não 100. O save cresce menos.
+- **Três eventos pesados** testam primeiro as condições baratas. Mesmo resultado.
+- **Regiões cortadas:** sai a invasão dos homens listrados de Sothoryos, com 10 linhagens e 9 construções sem uso. 14 culturas dessas regiões não são mais sorteadas no mundo aleatório.
 - **Outros.** A opção canônica passa a ser o padrão da regra: a invasão só pode começar a partir de 8290, e nesse período começa no primeiro inverno rigoroso. As outras três opções continuam. Cenários a partir de 8300 já começam com a invasão ativa e não mudam; em 8289 e 8299 ela passa a vir quase logo.
+- **Companheiros e viagens (teste-7).** A missão da espada valiriana não trava mais a campanha quando quem a faz morre ou sai dela; a opção de quem intimidou os piratas aparece; balistas no lugar de canhões; saem sobras do Mar de Jade e da viagem manual.
+- **Introduções e cenários (teste-8).**
+  - 17 janelas de introdução que eram só texto saem do jogo; outras 19, que também preparavam a partida, fazem o mesmo sem abrir janela. Em 8300, a de Daenerys em Meereen também não abre no começo.
+  - As janelas com escolha continuam, assim como a carta de Stannis, as rixas de sangue e "The King in the North!".
+  - As descrições dos 22 cenários foram reescritas em inglês, francês e espanhol (`auditoria/BOOKMARKS.md`). Cenários sem tradução ganharam uma. Corrigidos: Guerra dos Nove Vinténs citava Aegon V, já morto na data; os nomes em espanhol de dois cenários; textos que não cabiam na caixa.
 
 ## 0.1.0 (22/12/2026)
 

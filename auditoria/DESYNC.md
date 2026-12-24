@@ -38,3 +38,70 @@ Comparar os arquivos das duas máquinas mostra o que divergiu primeiro.
 ## Recomendação
 
 Fazer o teste primeiro. Os itens 1 e 2 podem entrar sem ele. Do 3 em diante, só com os arquivos do desync em mãos: sem eles, seria mudar o começo de todas as partidas no escuro.
+
+## Dia 0 em multiplayer: nada decidido por quem é jogador (aplicado, candidata teste-4)
+
+Sem teste em jogo. O ramo `desync-dia0` guarda o primeiro protótipo.
+
+**Fatos**
+- Todos os sorteios do script usam a semente do jogo. O que quebra isso é uma máquina sortear um número diferente de vezes. Várias decisões do dia 0 dependiam de **quem é jogador** no instante zero:
+  1. `roberts_rebellion.1` só cria cônjuge para governante sozinho na casa se ele for da IA;
+  2. `maintenance.59` (`any_player`) marca as regiões ativas conforme a capital dos jogadores, e `.151` lê isso, junto com `ai = no`, para decidir a chance de parar de criar filhos e irmãos;
+  3. `combat_trait.8` roda no dia 0 para jogador e nos dias 1 a 3 para a IA;
+  4. **o mais pesado:** logo no começo de `.1`, cada **jogador** sem meistre ou sacerdote ganha um, criado com dezenas de sorteios, antes de todos os outros sorteios do dia;
+  5. controle de cargos, Proclamações Reais, casamentos nômades e fé sincrética só são disparados para a IA.
+- O próprio AGOT avisa, em `roberts_rebellion.2`, que `any_playable_ruler` não funciona no primeiro dia para personagens do criador de governantes.
+- Quem recebe, segundo o history (`ferramentas/familias_dia0.py`, aproximado):
+
+| Início | `.150` governantes | `.150` cortesãos, no máximo | `.151` governantes | desses, sozinhos na casa |
+|---|---|---|---|---|
+| 7898 | 594 | 152 | 664 | 58 |
+| 8043 | 467 | 185 | 640 | 80 |
+| 8157 | 391 | 165 | 549 | 52 |
+| 8259 | 211 | 80 | 655 | 52 |
+| 8282 | 60 | 80 | só culturas distantes | - |
+| 8300 | 36 | 53 | só culturas distantes | - |
+
+- No save de 7900 há 14.506 personagens de fora do history nascidos antes de 7898: 2.009 parentes e 803 cônjuges de gente do history. O resto tem outras origens, entre elas o próprio jogo.
+- Alquimistas: até 80 comandos de criação em `wildfire.40`, com condição de ano, sem leitura de jogador. Ruínas: personagens de atributos fixos, sem leitura de jogador.
+
+**Hipótese:** no instante zero, os PCs podem não concordar sobre quem é jogador. Se for assim, os pontos acima bastam para um desync. Não há arquivo de OOS que confirme.
+
+**Opções**
+
+| Opção | Ganho | Perda | Não resolve |
+|---|---|---|---|
+| (a) famílias fixas no history | Sem sorteio nas mães | 9.728 pessoas a mais (+43% de personagens, uns 2,9 MB no tamanho médio atual) | Irmãos e filhos: criados para uma época, eles passariam a existir nas seguintes e mudariam herdeiros |
+| (b) espalhar por meses | Menos trabalho no dia 0 | Semanas com casas incompletas | O sorteio que diverge só muda de dia |
+| (c) só para quem precisa | `.151` cai de 664 para 58 governantes em 7898 | Menos irmãos e filhos, casas mais frágeis | Cônjuges dos governantes continuam |
+| (d) regra de jogo | O anfitrião escolhe | Mais uma opção para explicar | Sozinha, nada |
+
+**Aplicado, só com `multiplayer = yes`** (`ferramentas/dia0_mp.py`)
+- Os pontos 4 e 5 passam para o dia 1, no evento novo `roberts_rebellion.160`, quando a partida já está correndo. O meistre e o sacerdote do jogador chegam com um dia de atraso.
+- Os traços de combate saem no dia que a idade manda, para todos.
+- A chance de parar de criar filhos e irmãos não olha mais a região dos jogadores. Regiões distantes ganham um pouco mais de parentes que em single player.
+- Governante sozinho na casa não ganha cônjuge só por ser da IA: ninguém ganha. São no máximo 80 por época.
+- As regiões ativas são marcadas de novo no dia 1.
+- Regra de jogo `initial_families`, só em multiplayer: **completas** (padrão), **reduzidas** (a opção (c) da tabela) ou **desligadas**, como o `Generate Families` do CK2 original.
+- Em **desligadas**, `.1` não chama `.150` nem `.151` para governantes, cortesãos ou barões. `valyria.999` tem famílias próprias, mas só roda antes de 7886, fora dos 22 cenários.
+- **Risco das desligadas:** pelo history, de 20 a 72 governantes por época (58 em 7898, 27 em 8300) não têm filho nem parente vivo da casa. Se um jogador escolher um deles e morrer cedo, a partida acaba. Entre os personagens de destaque dos cenários: Aurion (7898), Argilac e os khals 600221 a 600224 (7974), Bellegere (8157), Maelys (8259), Howland Reed e Petyr Baelish (8282), Mance, Pono e Petyr (8299), Jon, Sigorn, Pono e Petyr (8300). Alguns já ficam assim hoje: Maelys, Aurion e Petyr estão nas exceções do próprio AGOT, e depois de 8260 só culturas distantes ganham parentes.
+
+O script resolve `multiplayer = no` e compara o evento com o de antes: igual.
+
+**Regra igual em todos os PCs:** o evento lê a regra com `has_game_rule`, como o próprio `.1` já faz no dia 0 e como fazem as regras de multiplayer do jogo base. Não dá para provar por script que a escolha do anfitrião chega aos outros: conferir no lobby.
+
+**O que ainda lê jogador nos dias 0 e 1, e por que fica**
+- Só janela ou aviso: `feast_for_crows.999`, `mega_wars.3`, `.7`, `.30`, `.32` a `.36`, `maester.5`, `free_cities.219`, `REP.905`, `faction_event_new.90`, `HF.20233`, `GR.566` a `.569`.
+- Protege o jogador de ser escolhido ou alterado: `valyria.998` (dia 0, cenários valirianos), `nightswatch.7`, `REP.907`, `religious.95`, os triarcas em `roberts_rebellion.2`, `free_cities.220` e `.222`.
+- Só age no próprio jogador: `customizer_houses.1` e `.2`, `high_valyrian.1`, `roberts_rebellion.2` (espada, ovo, guerra civil).
+- IA por definição: `maintenance.50`, `maester.41`, `nightswatch.6`.
+- Morte de governante e empréstimos: `45341`, `38072`, `bankruptcy.36`. Não são do começo; só passam por ali.
+- `maintenance.59` também roda no início de cada carregamento e só grava marcas globais.
+- `maester.5` e `valyria.998` são os dois do dia 0 que ainda podem mudar o mundo: prestígio no aviso e a escolha do condado.
+
+**Roteiro de teste em rede**
+1. Os dois com a mesma versão (checksum igual no menu), época 7898, regra em Completas. Conferir no lobby se a regra aparece igual para os dois.
+2. Escolher governantes, iniciar e deixar correr até o dia 5, sem salvar.
+3. Se der desync: copiar `logs` e a pasta de OOS dos dois PCs antes de reabrir. Anotar o dia.
+4. Repetir com Reduzidas e, se ainda falhar, com Desligadas. Se só Completas falhar, o problema está na criação das famílias.
+5. Repetir em 8300, que quase não cria famílias.

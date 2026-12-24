@@ -37,7 +37,10 @@ narrative_event = {
 			trait = proud
 			trait = authoritative
 		}
-		NOT = { has_global_flag = someone_doing_valyrian_sword }
+		OR = {
+			NOT = { has_global_flag = someone_doing_valyrian_sword }
+			had_global_flag = { flag = someone_doing_valyrian_sword days = 1500 } #no quest lasts this long: the quester was lost
+		}
 		NOT = { has_character_flag = obj_valyrian_sword } 
 		OR = {
 			NOT = { has_character_flag = wikid_quest_started } 
@@ -135,7 +138,9 @@ character_event = {
 		narrative_event = { id = wikid.4 days = 1 tooltip = TOOLTIPwikid.4 }
 		clr_character_flag = wikid_quest_started 
 		set_character_flag = wikid_quest_started	
+		clr_global_flag = someone_doing_valyrian_sword #restart the date
 		set_global_flag = someone_doing_valyrian_sword
+		set_character_flag = AGOTE_valyrian_sword_quester
 		if = { #recent doom valyria
 			limit = { 
 				start_date = 7886.1.1
@@ -1960,7 +1965,7 @@ character_event = {
 		tooltip_info = diplomacy
 		trigger = { diplomacy = 12 }
 		narrative_event = { id = wikid.33 days = 60 random = 30 tooltip = CUSTOMTOOLTIPwikidsuccess}
-		set_character_flag = wikid_intimidation_used
+		set_character_flag = wikid_intimidate_used
 		random_courtier = {
 			limit = { has_character_flag = wikid_companion }
 			opinion = { who = ROOT modifier = opinion_wikid_quest_like }
@@ -4278,6 +4283,14 @@ character_event = {
 		NOT = { has_character_flag = foreign_adventure }
 	}
 	
+	fail_trigger_effect = { #no longer on the quest: let someone else try
+		if = {
+			limit = { has_character_flag = AGOTE_valyrian_sword_quester }
+			clr_character_flag = AGOTE_valyrian_sword_quester
+			clr_global_flag = someone_doing_valyrian_sword
+		}
+	}
+
 	immediate = {
 		random_courtier = {
 			limit = { has_character_flag = wikid_companion }
@@ -4375,7 +4388,11 @@ character_event = {
 		clr_character_flag = wikid_snake_nocpr
 		clr_character_flag = wikid_labyrinth_ending
 		
-		clr_global_flag = someone_doing_valyrian_sword
+		if = {
+			limit = { has_character_flag = AGOTE_valyrian_sword_quester }
+			clr_character_flag = AGOTE_valyrian_sword_quester
+			clr_global_flag = someone_doing_valyrian_sword
+		}
 		random_courtier = {
 			limit = { has_character_flag = wikid_companion }
 			remove_trait = wikid
@@ -12441,24 +12458,6 @@ character_event = {
 		set_character_flag = touring_summer_sea
 		character_event = { id = wikid.296 tooltip = TOOLTIPwikid.296E }
 	}
-	# option = { # Manual tour
-		# name = EVTOPTGwikid.295
-		# trigger = { 
-			# ai = no
-			# has_character_flag = page_2
-			# NOT = { has_global_flag = someone_doing_manual_tour } # Only one person at a time as global targets used
-		# }
-		# clr_character_flag = page_2
-		# set_character_flag = manual_tour
-		# set_global_flag = someone_doing_manual_tour
-		# character_event = { id = wikid.296 }
-		# custom_tooltip = { 
-			# text = TOOLTIPwikid_manual_tour
-			# hidden_tooltip = {
-				# character_event = { id = wikid.297 days = 10 }
-			# }
-		# }
-	# }
 	option = { # Tour the nine wonders
 		name = EVTOPTHwikid.295
 		trigger = { 
@@ -12537,19 +12536,9 @@ character_event = {
 			limit = { has_character_flag = touring_ghiscar }
 			custom_tooltip = { text = TOOLTIPwikid_ghiscar_s }
 		}
-		if = { # Qarth -> Yin -> Asshai
-			limit = { has_character_flag = touring_jade_sea }
-			custom_tooltip = { text = TOOLTIPwikid_jade_sea_s }
-		}
 		if = { # Lotus Point -> Naath -> Isle of Flies
 			limit = { has_character_flag = touring_summer_sea }
 			custom_tooltip = { text = TOOLTIPwikid_summer_sea_s }
-		}
-		if = { # Choose 3 yourself
-			limit = { has_character_flag = manual_tour }
-			custom_tooltip = { text = TOOLTIPwikid_manual_tour_s }
-			character_event = { id = wikid.298 days = 11 }
-			break = yes
 		}
 		if = { # Royal Progress - 3 lords
 			limit = { has_character_flag = touring_royal_progress }
@@ -12583,19 +12572,9 @@ character_event = {
 			limit = { has_character_flag = touring_ghiscar }
 			custom_tooltip = { text = TOOLTIPwikid_ghiscar_m }
 		}
-		if = { # Qarth -> Faros -> Yin -> Leng -> Asshai -> Bone Mountains
-			limit = { has_character_flag = touring_jade_sea }
-			custom_tooltip = { text = TOOLTIPwikid_jade_sea_m }
-		}
 		if = { # Lotus Point -> Heartvale -> Goldenheart -> Naath -> Isle of Flies -> Ax Isle
 			limit = { has_character_flag = touring_summer_sea }
 			custom_tooltip = { text = TOOLTIPwikid_summer_sea_m }
-		}
-		if = { # Choose 6 yourself
-			limit = { has_character_flag = manual_tour }
-			custom_tooltip = { text = TOOLTIPwikid_manual_tour_m }
-			character_event = { id = wikid.298 days = 11 }
-			break = yes
 		}
 		if = { # Royal Progress - 6 lords
 			limit = { has_character_flag = touring_royal_progress }
@@ -12645,19 +12624,9 @@ character_event = {
 			limit = { has_character_flag = touring_ghiscar }
 			custom_tooltip = { text = TOOLTIPwikid_ghiscar_l }
 		}
-		if = { # Qarth -> Faros -> Yin -> Leng -> Asshai -> Five Forts -> Jogos Nhai -> Bone Mountains -> Dothraki
-			limit = { has_character_flag = touring_jade_sea }
-			custom_tooltip = { text = TOOLTIPwikid_jade_sea_l }
-		}
 		if = { # Lotus Point -> Heartvale -> Moluu -> Red Flower Bay -> Goldenheart -> Naath -> Isle of Flies -> Ax Isle -> Talon
 			limit = { has_character_flag = touring_summer_sea }
 			custom_tooltip = { text = TOOLTIPwikid_summer_sea_l }
-		}
-		if = { # Choose 9 yourself
-			limit = { has_character_flag = manual_tour }
-			custom_tooltip = { text = TOOLTIPwikid_manual_tour_l }
-			character_event = { id = wikid.298 days = 11 }
-			break = yes
 		}
 		if = { # Royal Progress - 9 lords
 			limit = { has_character_flag = touring_royal_progress }
@@ -12737,12 +12706,6 @@ character_event = {
 			character_event = { id = wikid.350 days = 2 } #study for lifestyle?
 		}	
 		if = {
-			limit = { has_character_flag = manual_tour }
-			event_target:manual_destination_1 = { save_event_target_as = tour_destination }
-			clr_character_flag = all_destinations_picked
-			break = yes
-		}
-		if = {
 			limit = { has_character_flag = touring_westeros }
 			if = {
 				limit = { 226 = { has_province_flag = kings_landing_established } }
@@ -12760,11 +12723,6 @@ character_event = {
 		if = {
 			limit = { has_character_flag = touring_ghiscar }
 			625 = { save_event_target_as = tour_destination }
-			break = yes
-		}
-		if = {
-			limit = { has_character_flag = touring_jade_sea }
-			663 = { save_event_target_as = tour_destination }
 			break = yes
 		}
 		if = {
@@ -14140,14 +14098,11 @@ narrative_event = {
 		picture = GFX_summer_island_temple
 		trigger = { event_target:tour_destination = { province_id = 531 } }
 	}
-	#Manual Tour
+	#Royal progress
 	desc = {
 		text = EVTDESCAwikid.311
 		trigger = { 
-			OR = {
-				has_character_flag = manual_tour 
-				has_character_flag = touring_royal_progress
-			}	
+			has_character_flag = touring_royal_progress	
 			#is_variable_equal = { which = "tour_stops" value = 1 } 
 		}
 	}
@@ -14155,10 +14110,7 @@ narrative_event = {
 		text = EVTDESCAwikid.311
 		picture = GFX_evt_dragon_riding_1
 		trigger = { 
-			OR = {
-				has_character_flag = manual_tour 
-				has_character_flag = touring_royal_progress
-			}	
+			has_character_flag = touring_royal_progress	
 			trait = dragon_rider
 		}
 	}
@@ -14166,20 +14118,14 @@ narrative_event = {
 		text = EVTDESCAwikid.311
 		picture = GFX_evt_diplomatic_greeting
 		trigger = { 
-			OR = {
-				has_character_flag = manual_tour 
-				has_character_flag = touring_royal_progress
-			}	
+			has_character_flag = touring_royal_progress	
 		}
 	}
 	desc = {
 		text = EVTDESCAwikid.311
 		picture = GFX_evt_busy_trading_dock_republic
 		trigger = { 
-			OR = {
-				has_character_flag = manual_tour 
-				has_character_flag = touring_royal_progress
-			}	
+			has_character_flag = touring_royal_progress	
 			event_target:tour_destination = { 
 				port = yes 
 				any_province_holding = { 
@@ -14194,10 +14140,7 @@ narrative_event = {
 		text = EVTDESCAwikid.311
 		picture = GFX_evt_campfire_hf
 		trigger = { 
-			OR = {
-				has_character_flag = manual_tour 
-				has_character_flag = touring_royal_progress
-			}	
+			has_character_flag = touring_royal_progress	
 			event_target:tour_destination = { 
 				owner = { has_tribal_or_nomadic_government_trigger = yes }
 			}
@@ -14207,10 +14150,7 @@ narrative_event = {
 		text = EVTDESCAwikid.311
 		picture = GFX_evt_cathedral
 		trigger = { 
-			OR = {
-				has_character_flag = manual_tour 
-				has_character_flag = touring_royal_progress
-			}	
+			has_character_flag = touring_royal_progress	
 			event_target:tour_destination = {	
 				owner = { has_tribal_or_nomadic_government_trigger = no }
 				any_province_holding = { 
@@ -14224,10 +14164,7 @@ narrative_event = {
 		text = EVTDESCAwikid.311
 		picture = GFX_evt_china_diplomatic_success #far eastern
 		trigger = { 
-			OR = {
-				has_character_flag = manual_tour 
-				has_character_flag = touring_royal_progress
-			}	
+			has_character_flag = touring_royal_progress	
 			event_target:tour_destination = { 
 				owner = { culture_group = yi_ti_group }
 			}
@@ -14237,10 +14174,7 @@ narrative_event = {
 		text = EVTDESCAwikid.311
 		picture = GFX_evt_nomad_camp
 		trigger = { 
-			OR = {
-				has_character_flag = manual_tour 
-				has_character_flag = touring_royal_progress
-			}	
+			has_character_flag = touring_royal_progress	
 			event_target:tour_destination = { 
 				owner = { is_nomadic = yes }
 			}
@@ -14250,10 +14184,7 @@ narrative_event = {
 		text = EVTDESCAwikid.311
 		picture = GFX_evt_magnificent_castle
 		trigger = { 
-			OR = {
-				has_character_flag = manual_tour 
-				has_character_flag = touring_royal_progress
-			}	
+			has_character_flag = touring_royal_progress	
 			event_target:tour_destination = { 
 				any_province_holding = { 
 					holding_type = castle
@@ -14266,10 +14197,7 @@ narrative_event = {
 		text = EVTDESCAwikid.311
 		picture = GFX_evt_midwinter_blot_oldgods
 		trigger = { 
-			OR = {
-				has_character_flag = manual_tour 
-				has_character_flag = touring_royal_progress
-			}	
+			has_character_flag = touring_royal_progress	
 			event_target:tour_destination = { 
 				OR = {
 					has_province_modifier = asoiaf_mild_winter
@@ -14290,10 +14218,7 @@ narrative_event = {
 		text = EVTDESCAwikid.311
 		picture = GFX_evt_mountaintop_castle_hf
 		trigger = { 
-			OR = {
-				has_character_flag = manual_tour 
-				has_character_flag = touring_royal_progress
-			}	
+			has_character_flag = touring_royal_progress	
 			event_target:tour_destination = {
 				terrain = mountain
 				owner = { 
@@ -14311,10 +14236,7 @@ narrative_event = {
 		text = EVTDESCAwikid.311
 		picture = GFX_evt_powerful_tower
 		trigger = { 
-			OR = {
-				has_character_flag = manual_tour 
-				has_character_flag = touring_royal_progress
-			}	
+			has_character_flag = touring_royal_progress	
 			event_target:tour_destination = { 
 				owner = { 
 					is_feudal = yes
@@ -14333,10 +14255,7 @@ narrative_event = {
 		text = EVTDESCAwikid.311
 		picture = GFX_evt_west_african_ruler
 		trigger = { 
-			OR = {
-				has_character_flag = manual_tour 
-				has_character_flag = touring_royal_progress
-			}	
+			has_character_flag = touring_royal_progress	
 			event_target:tour_destination = { 
 				owner = { culture_group = summer_islands }
 			}
@@ -14346,10 +14265,7 @@ narrative_event = {
 		text = EVTDESCAwikid.311
 		picture = GFX_evt_viking_throneroom_oldgods
 		trigger = { 
-			OR = {
-				has_character_flag = manual_tour 
-				has_character_flag = touring_royal_progress
-			}	
+			has_character_flag = touring_royal_progress	
 			event_target:tour_destination = { 
 				owner = { culture_group = iron_isles_culture }
 			}
@@ -14845,17 +14761,6 @@ character_event = {
 				}
 			}
 		}
-		if = { # Jade Sea
-			limit = { has_character_flag = touring_jade_sea }
-			clear_event_target = tour_destination
-			if = { # Long tour
-				limit = { has_character_flag = long_tour }
-				if = {
-					limit = { check_variable = { which = "tour_stops" value = 8 } }
-					709 = { save_event_target_as = tour_destination }
-				}
-			}
-		}
 		if = { # Summer Sea
 			limit = { has_character_flag = touring_summer_sea }
 			clear_event_target = tour_destination
@@ -14926,79 +14831,6 @@ character_event = {
 				if = {
 					limit = { check_variable = { which = "tour_stops" value = 8 } }
 					606 = { save_event_target_as = tour_destination }
-				}
-			}
-		}
-		if = { # Manual Tour
-			limit = { has_character_flag = manual_tour }
-			clear_event_target = tour_destination
-			if = { # Short tour
-				limit = { has_character_flag = short_tour }
-				if = {
-					limit = { check_variable = { which = "tour_stops" value = 1 } }
-					event_target:manual_destination_2 = { save_event_target_as = tour_destination }
-				}
-				if = {
-					limit = { check_variable = { which = "tour_stops" value = 2 } }
-					event_target:manual_destination_3 = { save_event_target_as = tour_destination }
-				}
-			}
-			if = { # Medium tour
-				limit = { has_character_flag = medium_tour }
-				if = {
-					limit = { check_variable = { which = "tour_stops" value = 1 } }
-					event_target:manual_destination_2 = { save_event_target_as = tour_destination }
-				}
-				if = {
-					limit = { check_variable = { which = "tour_stops" value = 2 } }
-					event_target:manual_destination_3 = { save_event_target_as = tour_destination }
-				}
-				if = {
-					limit = { check_variable = { which = "tour_stops" value = 3 } }
-					event_target:manual_destination_4 = { save_event_target_as = tour_destination }
-				}
-				if = {
-					limit = { check_variable = { which = "tour_stops" value = 4 } }
-					event_target:manual_destination_5 = { save_event_target_as = tour_destination }
-				}
-				if = {
-					limit = { check_variable = { which = "tour_stops" value = 5 } }
-					event_target:manual_destination_6 = { save_event_target_as = tour_destination }
-				}
-			}
-			if = { # Long tour
-				limit = { has_character_flag = long_tour }
-				if = {
-					limit = { check_variable = { which = "tour_stops" value = 1 } }
-					event_target:manual_destination_2 = { save_event_target_as = tour_destination }
-				}
-				if = {
-					limit = { check_variable = { which = "tour_stops" value = 2 } }
-					event_target:manual_destination_3 = { save_event_target_as = tour_destination }
-				}
-				if = {
-					limit = { check_variable = { which = "tour_stops" value = 3 } }
-					event_target:manual_destination_4 = { save_event_target_as = tour_destination }
-				}
-				if = {
-					limit = { check_variable = { which = "tour_stops" value = 4 } }
-					event_target:manual_destination_5 = { save_event_target_as = tour_destination }
-				}
-				if = {
-					limit = { check_variable = { which = "tour_stops" value = 5 } }
-					event_target:manual_destination_6 = { save_event_target_as = tour_destination }
-				}
-				if = {
-					limit = { check_variable = { which = "tour_stops" value = 6 } }
-					event_target:manual_destination_7 = { save_event_target_as = tour_destination }
-				}
-				if = {
-					limit = { check_variable = { which = "tour_stops" value = 7 } }
-					event_target:manual_destination_8 = { save_event_target_as = tour_destination }
-				}
-				if = {
-					limit = { check_variable = { which = "tour_stops" value = 8 } }
-					event_target:manual_destination_9 = {  save_event_target_as = tour_destination }
 				}
 			}
 		}
@@ -15247,26 +15079,12 @@ character_event = {
 	has_character_flag = on_a_foreign_tour
 	
 	immediate = { # Clear all character flags
-		if = {
-			limit = { has_character_flag = manual_tour }
-			clear_global_event_target = manual_destination_1
-			clear_global_event_target = manual_destination_2
-			clear_global_event_target = manual_destination_3
-			clear_global_event_target = manual_destination_4
-			clear_global_event_target = manual_destination_5
-			clear_global_event_target = manual_destination_6
-			clear_global_event_target = manual_destination_7
-			clear_global_event_target = manual_destination_8
-			clear_global_event_target = manual_destination_9
-			clr_global_flag = someone_doing_manual_tour
-		}
 		clr_character_flag = touring_westeros
 		clr_character_flag = touring_free_cities
 		clr_character_flag = touring_ghiscar
 		clr_character_flag = touring_jade_sea
 		clr_character_flag = touring_summer_sea
 		clr_character_flag = royal_progress_destination_needed
-		clr_character_flag = manual_tour
 		clr_character_flag = touring_nine_wonders
 		clr_character_flag = touring_black_stone
 		clr_character_flag = short_tour
@@ -17274,19 +17092,6 @@ character_event = {
 		clr_character_flag = do_not_disturb
 		clr_character_flag = on_a_foreign_tour
 		
-		if = {
-			limit = { has_character_flag = manual_tour }
-			clear_global_event_target = manual_destination_1
-			clear_global_event_target = manual_destination_2
-			clear_global_event_target = manual_destination_3
-			clear_global_event_target = manual_destination_4
-			clear_global_event_target = manual_destination_5
-			clear_global_event_target = manual_destination_6
-			clear_global_event_target = manual_destination_7
-			clear_global_event_target = manual_destination_8
-			clear_global_event_target = manual_destination_9
-			clr_global_flag = someone_doing_manual_tour
-		}
 		clr_character_flag = touring_westeros
 		clr_character_flag = touring_free_cities
 		clr_character_flag = touring_ghiscar
@@ -17294,7 +17099,6 @@ character_event = {
 		clr_character_flag = touring_summer_sea
 		clr_character_flag = touring_royal_progress
 		clr_character_flag = royal_progress_destination_needed
-		clr_character_flag = manual_tour
 		clr_character_flag = touring_nine_wonders
 		clr_character_flag = short_tour
 		clr_character_flag = medium_tour

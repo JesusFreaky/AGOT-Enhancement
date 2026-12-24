@@ -2094,3 +2094,8 @@ supporters, who are integral for our success.
 A Special thanks to all our beta testers.  
 
 FORZA DJURGÅR'N!
+
+## Fontes e ícones trazidos do Vanilla Enhancement 2.0
+
+- Fontes em `gfx/fonts`: os arquivos citam Century Gothic, fonte comercial de terceiros. Licença não verificada.
+- Ícones `topbar_folder_*`, `mapmode_*` e `set_tech_focus`: vieram do Vanilla Enhancement 2.0. Autor original não confirmado.

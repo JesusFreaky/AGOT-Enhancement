@@ -1,0 +1,155 @@
+namespace = ae_volantis
+
+# Quando o triarca morre, o titulo principal passa por eleicao e some no mesmo dia (causa provavel no motor).
+# Estes eventos o devolvem ao eleito. Se o titulo tiver dono, ou cair sem morte do triarca, nada acontece.
+
+# O triarca morre: marca o titulo e os vassalos
+character_event = {
+	id = ae_volantis.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		government = triarch_merchant_republic_government
+		primary_title = {
+			OR = {
+				title = e_new_valyria
+				title = k_volantis
+			}
+		}
+	}
+
+	immediate = {
+		# Limpa marcas de uma morte anterior, para nunca devolver titulo que caiu por outro motivo
+		e_new_valyria = { clr_title_flag = ae_volantis_eleicao }
+		k_volantis = { clr_title_flag = ae_volantis_eleicao }
+		any_playable_ruler = {
+			limit = { has_character_flag = ae_volantis_vassalo }
+			clr_character_flag = ae_volantis_vassalo
+		}
+		any_independent_ruler = {
+			limit = { has_character_flag = ae_volantis_vassalo }
+			clr_character_flag = ae_volantis_vassalo
+		}
+		any_vassal = { set_character_flag = ae_volantis_vassalo }
+		primary_title = { set_title_flag = ae_volantis_eleicao }
+		any_vassal = { character_event = { id = ae_volantis.4 days = 2 } }
+		current_heir = { character_event = { id = ae_volantis.4 days = 2 } }
+	}
+}
+
+# O eleito recebe o titulo. ROOT: novo dono, FROM: titulo
+character_event = {
+	id = ae_volantis.2
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		FROM = {
+			OR = {
+				title = e_new_valyria
+				title = k_volantis
+			}
+			has_title_flag = ae_volantis_eleicao
+		}
+	}
+
+	immediate = {
+		character_event = { id = ae_volantis.3 days = 1 }
+	}
+}
+
+# Reserva, se ae_volantis.2 nao disparar: o eleito e quem ficou com pretensao ao titulo que sumiu
+character_event = {
+	id = ae_volantis.4
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		independent = yes
+		any_claim = {
+			OR = {
+				title = e_new_valyria
+				title = k_volantis
+			}
+			has_title_flag = ae_volantis_eleicao
+			has_holder = no
+		}
+	}
+
+	immediate = {
+		character_event = { id = ae_volantis.3 }
+	}
+}
+
+# O titulo sumiu: volta para o eleito, com a lei de eleicao e os vassalos que ficaram soltos
+character_event = {
+	id = ae_volantis.3
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		independent = yes
+		OR = {
+			e_new_valyria = {
+				has_title_flag = ae_volantis_eleicao
+				has_holder = no
+			}
+			k_volantis = {
+				has_title_flag = ae_volantis_eleicao
+				has_holder = no
+			}
+		}
+	}
+
+	immediate = {
+		if = {
+			limit = {
+				e_new_valyria = {
+					has_title_flag = ae_volantis_eleicao
+					has_holder = no
+				}
+			}
+			e_new_valyria = {
+				gain_title = ROOT
+			}
+		}
+		if = {
+			limit = {
+				k_volantis = {
+					has_title_flag = ae_volantis_eleicao
+					has_holder = no
+				}
+			}
+			k_volantis = {
+				gain_title = ROOT
+			}
+		}
+		if = {
+			limit = { NOT = { government = triarch_merchant_republic_government } }
+			set_government_type = triarch_merchant_republic_government
+		}
+		primary_title = {
+			if = {
+				limit = {
+					OR = {
+						title = e_new_valyria
+						title = k_volantis
+					}
+				}
+				add_law = succ_patrician_elective
+			}
+		}
+		any_independent_ruler = {
+			limit = {
+				has_character_flag = ae_volantis_vassalo
+				NOT = { character = ROOT }
+				lower_tier_than = ROOT
+				NOT = { war_with = ROOT }
+			}
+			set_defacto_liege = ROOT
+		}
+		e_new_valyria = { clr_title_flag = ae_volantis_eleicao }
+		k_volantis = { clr_title_flag = ae_volantis_eleicao }
+	}
+}

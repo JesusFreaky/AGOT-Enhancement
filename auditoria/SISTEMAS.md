@@ -242,3 +242,31 @@ Levantamento por leitura do código, sem mudar nada. Uma construção de castelo
 - Se a espada do mercador for falsa e ele fugir (até 50%), o comprador perde os 2.500.
 - A IA ganha a ambição de ter uma espada com 500 de ouro, mas só compra com 2.500. Deve comprar bem menos.
 - A armadura valiriana do ferreiro em viagem passou de 1.200 para 3.000, exigidos, sem a renda como alternativa. Decisão do projeto, ainda sem resposta do Arthur, em commit isolado.
+
+# Terceira rodada: casamentos, mercenários, festas, epidemias, bancos e conselho
+
+Eventos chamados: todos, menos 30076 a 30081 (vida de casado), que nada dispara.
+
+## Corrigido
+
+- 30042: ao punir o cortesão, a opinião dele não mudava.
+- Petição em festa por filho cegado procurava uma opinião que não existe.
+- Capangas do banco podiam tomar artefatos protegidos, porque a checagem usava a marca errada.
+- Aviso do saque do banco citava o castelo de quem mandou, não o do devedor.
+- 13 textos não apareciam por um espaço sobrando na chave; 5 dicas mostravam o nome interno.
+- 21 erros de inglês.
+
+## Escolhas aprovadas em 23/12/2026 e feitas na teste-12
+
+Feitas todas as linhas, menos a da Regência (61130 e 61131), que não foi perguntada. A coluna "Hoje" mostra como era.
+
+| O quê | Hoje | Sugestão |
+|---|---|---|
+| Contratar banqueiro | 50, 30 ou 15 moedas, sem exigir que tenha | exigir |
+| Casamento luxuoso | 75, 40 ou 20 moedas, sem exigir | exigir |
+| Comprar o artefato tomado pelo banco | custa 80 ou 40, exige só 40 ou 20 | exigir o preço inteiro |
+| Divórcio pelo líder religioso | 150 de piedade, sem exigir | exigir |
+| Tomar outra esposa | 100 de piedade, sem exigir | exigir |
+| Favor de sabotar o trabalho | só tira 2 de cada atributo por 5 anos | ligar também a falha do trabalho, que o código já prevê e nunca ativa |
+| Regência, 61130 e 61131 | duas opções com o mesmo efeito | diferenciar |
+| Convite de cyvasse | uma vez na vida | repetir a cada 5 anos |
