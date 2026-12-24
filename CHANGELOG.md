@@ -2,6 +2,8 @@
 
 ## Em develop
 
+- **Teste-25, publicada em 24/12/2026. Exige campanha nova. Não foi testada em jogo.** Teste-24 mais o conserto da queda abaixo, que ainda não foi confirmado em jogo.
+- **Conserto: o jogo fechava uns dois meses depois do início (defeito da teste-23 e da teste-24).** A ambição "Learn to Command" usava uma condição que o CK2 não conhece. O jogo a descartava, a ambição ficava sem objetivo e a conta do progresso dividia por zero assim que alguém a escolhia. Agora ela olha a lista de traços de comando. `ferramentas/confere_ambicoes.py` procura o mesmo defeito nas outras ambições, planos e facções: nenhum outro caso.
 - **Teste-24, publicada em 24/12/2026. Exige campanha nova. Não foi testada em jogo.** Teste-23 mais os torneios da ordem e os ícones próprios.
 - **Ícones próprios (depois da teste-23, sem teste em jogo).** 56 ícones desenhados por nós, no molde de cada família do AGOT: traços, marcas do Ruler Designer, decisões, ações de foco, ambições, linhagens e símbolos das duas sociedades. As telas das sociedades usam fundos do AGOT. Não exige campanha nova em relação à teste-23. Lista em `auditoria/icones/INVENTARIO.md`.
 - **Torneios da ordem de cavalaria (depois da teste-23, sem teste em jogo).** Usa os três tamanhos que o AGOT já tem. Quem joga e é da ordem espera 3 anos depois de um torneio local, 6 depois de um regional e 10 depois de um grande (fora da ordem, sempre 10). O mestre da ordem, de duque para cima, pode chamar toda Westeros em nome dela, mesmo sem imperador. Exige campanha nova.

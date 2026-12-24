@@ -209,7 +209,7 @@ AMB=[
 ('winter','obj_see_realm_prosper_5','Be Ready for Winter','has begun to count the sacks.','Your capital has a winter reserve, or a store of grain',
  'NOT = { has_global_flag = asoiaf_harsh_winter }|capital_scope = { NOT = { has_province_modifier = small_winter_reserve } NOT = { has_province_modifier = large_winter_reserve } }','capital_scope = { OR = { has_province_modifier = small_winter_reserve has_province_modifier = large_winter_reserve } }','',50,'A','The cellars are full. People laugh about it a little, since the sun is out, and somebody has made up a song about the turnips. You let them. You went up to the wall this evening and looked north for a while.','GFX_winter_3'),
 ('command','obj_improve_martial','Learn to Command','is tired of standing at the back with the maps.','Have at least one commander trait',
- 'martial = 6|NOT = { leadership_traits = 1 }','leadership_traits = 1','trait = craven',60,'A','You said "now", in an ordinary voice, and four hundred people did it. You had not really believed that they would. You are careful, these days, about what you say in an ordinary voice.','GFX_evt_manage_troops'),
+ 'martial = 6|ae_commander_trait_trigger = no','ae_commander_trait_trigger = yes','trait = craven',60,'A','You said "now", in an ordinary voice, and four hundred people did it. You had not really believed that they would. You are careful, these days, about what you say in an ordinary voice.','GFX_evt_manage_troops'),
 ('peace','obj_make_friend','Bury the Old Hatred','is too old for this, or feels it.','Have no living rival',
  'any_rival = { is_alive = yes }','NOT = { any_rival = { is_alive = yes } }','',30,'A','You reached for it this morning, out of habit, as one puts a tongue to a bad tooth, and it was not there. You have the whole day in front of you. It is slightly alarming.','GFX_evt_council_agreement'),
 ('match','obj_marry_ruler','Marry into a Great House','has a child to marry, and has been looking at the bigger castles.','A child of yours is married to a great lord, or to the child of one',
@@ -367,6 +367,46 @@ ae_great_match_trigger = {
 				mother = { higher_tier_than = DUKE }
 			}
 		}
+	}
+}
+# leadership_traits so vale na definicao do traco: como condicao o jogo joga fora e a ambicao trava
+# a lista sao os tracos com leader = yes
+ae_commander_trait_trigger = {
+	OR = {
+		trait = light_foot_leader
+		trait = heavy_infantry_leader
+		trait = cavalry_leader
+		trait = war_elephant_leader
+		trait = inspiring_leader
+		trait = trickster
+		trait = organizer
+		trait = defensive_leader
+		trait = experimenter
+		trait = flanker
+		trait = narrow_flank_leader
+		trait = aggressive_leader
+		trait = unyielding_leader
+		trait = siege_leader
+		trait = holy_warrior
+		trait = back_seat_leader
+		trait = flat_terrain_leader
+		trait = rough_terrain_leader
+		trait = mountain_terrain_leader
+		trait = desert_terrain_leader
+		trait = jungle_terrain_leader
+		trait = norse_leader
+		trait = tengri_leader
+		trait = baltic_leader
+		trait = finnish_leader
+		trait = slavic_leader
+		trait = west_african_leader
+		trait = zun_leader
+		trait = bon_leader
+		trait = hellenic_leader
+		trait = master_of_flame
+		trait = logistics_expert
+		trait = levy_coordinator
+		trait = sapper
 	}
 }
 ae_hosting_trigger = {

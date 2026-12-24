@@ -2,7 +2,7 @@
 
 Rework independente do mod "A Game of Thrones" 2.2 (AGOT) para Crusader Kings II. A base é o próprio AGOT; o CleanSlate não entra.
 
-**Estado: teste-24, versão de desenvolvimento, não é um lançamento. Exige campanha nova e ainda não foi testada em jogo.** A base é o AGOT 2.2, com correções e cortes listados no [CHANGELOG](CHANGELOG.md). As mudanças desta versão foram conferidas só por leitura e script; versões anteriores tiveram pouco teste em jogo. Em multiplayer há um desync no primeiro dia, sem conserto. Dragões e bosques sagrados se acertam quando o tempo começa a andar, não com o jogo pausado no primeiro dia. Problemas conhecidos: [KNOWN_ISSUES](KNOWN_ISSUES.md).
+**Estado: teste-25, versão de desenvolvimento, não é um lançamento. Exige campanha nova e ainda não foi testada em jogo.** A base é o AGOT 2.2, com correções e cortes listados no [CHANGELOG](CHANGELOG.md). Conserta uma queda da teste-24, que fechava o jogo uns dois meses depois do início; o conserto ainda não foi confirmado em jogo. As mudanças desta versão foram conferidas só por leitura e script; versões anteriores tiveram pouco teste em jogo. Em multiplayer há um desync no primeiro dia, sem conserto. Dragões e bosques sagrados se acertam quando o tempo começa a andar, não com o jogo pausado no primeiro dia. Problemas conhecidos: [KNOWN_ISSUES](KNOWN_ISSUES.md).
 
 ## Estrutura
 

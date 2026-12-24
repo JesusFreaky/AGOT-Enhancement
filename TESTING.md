@@ -70,10 +70,12 @@ Registrar: commit, versão do jogo, DLCs, data de início, tempos, resultado e l
 | T46 | Motim da Patrulha, parte C de `auditoria/TESTE-CADEIAS.md` (as partes A e B resumem T44 e T45) | Jon recebe avisos antes; com Melisandre na Muralha ele sempre volta; sem ela, morre e há outro comandante |
 | T11 | Partida em rede do zero até o dia 5, sem salvar, em duas datas | Sem desync. Se houver, copiar logs e OOS de cada pessoa antes de reabrir o jogo |
 
-## Teste-20 a teste-24 (campanha nova obrigatória, nenhum caso executado)
+## Teste-20 a teste-25 (campanha nova obrigatória, nenhum caso executado)
 
 | Caso | Procedimento | Aceitação |
 |---|---|---|
+| T-30A | Campanha nova em 3/3/8299, modo observador, até o fim de 8299 | O jogo passa de maio sem fechar (a teste-24 caiu em 11/5/8299) |
+| T-30B | Personagem com terra, marcial 6 ou mais e sem traço de comando: escolher "Learn to Command" e depois ganhar um traço de comando | A ambição se cumpre e abre a janela do prêmio; quem já tem o traço não a vê na lista |
 | T-29A | Pôr os cinco traços pelo Ruler Designer e olhar a tela do personagem | Ícones do mesmo tamanho e estilo dos do AGOT, sem borda cortada |
 | T-29B | Abrir as decisões, a lista de ambições e a tela das duas sociedades | Cada ícone no seu lugar; o símbolo apagado aparece só onde o AGOT também apaga; a parede da cavalaria sem mancha no meio |
 | T-29C | Olhar a janela de linhagem de quem funda a do troca-peles ou a do sangue verde | Pano com a pata ou com o represeiro |
