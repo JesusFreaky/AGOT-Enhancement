@@ -1,0 +1,532 @@
+# Motim da Patrulha (AGOT Enhancement)
+# Comeca com a carta de Ramsay (north_remembers.7) ou, sem ela, 240 dias depois do inicio em 8300. Uma vez por partida.
+# Pede Jon como Senhor Comandante. Nada roda por pulso.
+# jw_danger comeca em 3 e muda com a lealdade medida em affc_jon_snow e com as escolhas daqui.
+namespace = for_the_watch
+
+# Jon: a carta, ou os selvagens em Durolar
+character_event = {
+	id = for_the_watch.1
+	desc = {
+		text = EVTDESCAfor_the_watch.1
+		trigger = { has_character_flag = jw_letter }
+	}
+	desc = {
+		text = EVTDESCBfor_the_watch.1
+		trigger = { NOT = { has_character_flag = jw_letter } }
+	}
+	picture = GFX_evt_the_wall
+	is_triggered_only = yes
+	trigger = {
+		jw_commander_trigger = yes
+		NOT = { has_global_flag = for_the_watch }
+		has_game_rule = { name = shattered_realms value = off }
+	}
+	immediate = {
+		set_global_flag = for_the_watch
+		set_variable = { which = "jw_danger" value = 3 }
+		if = {
+			limit = { check_variable = { which = "nightswatch_loyalty" value = 1 } }
+			change_variable = { which = "jw_danger" value = -2 }
+		}
+		if = {
+			limit = { NOT = { check_variable = { which = "nightswatch_loyalty" value = -3 } } }
+			change_variable = { which = "jw_danger" value = 2 }
+		}
+		hidden_tooltip = { character_event = { id = for_the_watch.2 days = 20 } }
+	}
+	option = { # cavalga para Winterfell
+		name = EVTOPTAfor_the_watch.1
+		trigger = { has_character_flag = jw_letter }
+		ai_chance = { factor = 60 }
+		prestige = 50
+		piety = -50
+		custom_tooltip = { text = TOOLTIPAfor_the_watch.1 }
+		hidden_tooltip = {
+			set_character_flag = jw_ride
+			change_variable = { which = "jw_danger" value = 3 }
+		}
+	}
+	option = { # navios para Durolar
+		name = EVTOPTBfor_the_watch.1
+		trigger = { NOT = { has_character_flag = jw_letter } }
+		ai_chance = {
+			factor = 60
+			modifier = { factor = 1.5 trait = kind }
+		}
+		piety = 50
+		custom_tooltip = { text = TOOLTIPBfor_the_watch.1 }
+		hidden_tooltip = { change_variable = { which = "jw_danger" value = 2 } }
+	}
+	option = { # a Patrulha nao toma parte
+		name = EVTOPTCfor_the_watch.1
+		ai_chance = { factor = 40 }
+		prestige = -50
+		custom_tooltip = { text = TOOLTIPCfor_the_watch.1 }
+		hidden_tooltip = { change_variable = { which = "jw_danger" value = -2 } }
+	}
+}
+
+# Jon: punhais na escuridao
+character_event = {
+	id = for_the_watch.2
+	desc = {
+		text = EVTDESCAfor_the_watch.2
+		trigger = { jw_melisandre_trigger = yes }
+	}
+	desc = {
+		text = EVTDESCBfor_the_watch.2
+		trigger = { NOT = { jw_melisandre_trigger = yes } }
+	}
+	picture = GFX_evt_red_priest_approaches
+	is_triggered_only = yes
+	trigger = { jw_commander_trigger = yes }
+	immediate = {
+		hidden_tooltip = { character_event = { id = for_the_watch.3 days = 20 } }
+	}
+	option = { # guardas na porta
+		name = EVTOPTAfor_the_watch.2
+		ai_chance = { factor = 35 }
+		prestige = -25
+		custom_tooltip = { text = TOOLTIPAfor_the_watch.2 }
+		hidden_tooltip = {
+			set_character_flag = jw_guarded
+			change_variable = { which = "jw_danger" value = -1 }
+		}
+	}
+	option = { # confia nos irmaos
+		name = EVTOPTBfor_the_watch.2
+		ai_chance = { factor = 65 }
+		prestige = 25
+		custom_tooltip = { text = TOOLTIPBfor_the_watch.2 }
+	}
+}
+
+# Jon: os oficiais pedem audiencia
+character_event = {
+	id = for_the_watch.3
+	desc = EVTDESCfor_the_watch.3
+	picture = GFX_evt_council
+	is_triggered_only = yes
+	trigger = { jw_commander_trigger = yes }
+	immediate = {
+		jw_find_leader_effect = yes
+		hidden_tooltip = { character_event = { id = for_the_watch.4 days = 23 random = 10 } }
+	}
+	option = { # cede
+		name = EVTOPTAfor_the_watch.3
+		ai_chance = { factor = 25 }
+		prestige = -100
+		custom_tooltip = { text = TOOLTIPAfor_the_watch.3 }
+		hidden_tooltip = {
+			clr_character_flag = jw_ride
+			change_variable = { which = "jw_danger" value = -4 }
+		}
+	}
+	option = { # prende o mais falador
+		name = EVTOPTBfor_the_watch.3
+		trigger = { event_target:jw_leader = { is_alive = yes } }
+		ai_chance = {
+			factor = 15
+			modifier = { factor = 0.5 trait = just }
+		}
+		event_target:jw_leader = { imprison = ROOT }
+		custom_tooltip = { text = TOOLTIPBfor_the_watch.3 }
+		hidden_tooltip = {
+			random_list = {
+				50 = { change_variable = { which = "jw_danger" value = -3 } }
+				50 = { change_variable = { which = "jw_danger" value = 2 } }
+			}
+		}
+	}
+	option = { # a decisao esta tomada
+		name = EVTOPTCfor_the_watch.3
+		ai_chance = {
+			factor = 60
+			modifier = { factor = 1.3 trait = proud }
+		}
+		prestige = 25
+		custom_tooltip = { text = TOOLTIPCfor_the_watch.3 }
+		hidden_tooltip = { change_variable = { which = "jw_danger" value = 1 } }
+	}
+}
+
+# O motim acontece ou nao (escondido)
+character_event = {
+	id = for_the_watch.4
+	is_triggered_only = yes
+	hide_window = yes
+	trigger = { jw_commander_trigger = yes }
+	immediate = {
+		jw_find_leader_effect = yes
+		if = {
+			limit = { event_target:jw_leader = { is_alive = yes } }
+			if = {
+				limit = { check_variable = { which = "jw_danger" value = 6 } }
+				random_list = {
+					85 = { set_character_flag = jw_mutiny }
+					15 = { }
+				}
+			}
+			else_if = {
+				limit = { check_variable = { which = "jw_danger" value = 4 } }
+				random_list = {
+					65 = { set_character_flag = jw_mutiny }
+					35 = { }
+				}
+			}
+			else_if = {
+				limit = { check_variable = { which = "jw_danger" value = 1 } }
+				random_list = {
+					35 = { set_character_flag = jw_mutiny }
+					65 = { }
+				}
+			}
+			else = {
+				random_list = {
+					5 = { set_character_flag = jw_mutiny }
+					95 = { }
+				}
+			}
+		}
+		if = {
+			limit = { has_character_flag = jw_mutiny }
+			clr_character_flag = jw_mutiny
+			character_event = { id = for_the_watch.5 days = 1 }
+		}
+		else = {
+			jw_wildlings_ride_effect = yes
+			jw_clear_effect = yes
+		}
+	}
+	option = { name = OK }
+}
+
+# Jon: pela Patrulha
+character_event = {
+	id = for_the_watch.5
+	desc = EVTDESCfor_the_watch.5
+	picture = GFX_evt_the_wall
+	is_triggered_only = yes
+	trigger = { jw_commander_trigger = yes }
+	immediate = { jw_find_leader_effect = yes }
+	option = { # luta
+		name = EVTOPTAfor_the_watch.5
+		ai_chance = { factor = 50 }
+		custom_tooltip = {
+			text = TOOLTIPAfor_the_watch.5
+			trigger = { NOT = { has_character_flag = jw_guarded } }
+		}
+		custom_tooltip = {
+			text = TOOLTIPBfor_the_watch.5
+			trigger = { has_character_flag = jw_guarded }
+		}
+		custom_tooltip = {
+			text = TOOLTIPEfor_the_watch.5
+			trigger = { jw_melisandre_trigger = yes }
+		}
+		custom_tooltip = {
+			text = TOOLTIPFfor_the_watch.5
+			trigger = { NOT = { jw_melisandre_trigger = yes } }
+		}
+		hidden_tooltip = {
+			if = {
+				limit = { has_character_flag = jw_guarded }
+				random_list = {
+					70 = { jw_survives_effect = yes }
+					30 = { jw_falls_effect = yes }
+				}
+			}
+			else = {
+				random_list = {
+					35 = { jw_survives_effect = yes }
+					65 = { jw_falls_effect = yes }
+				}
+			}
+		}
+	}
+	option = { # os que ainda sao leais
+		name = EVTOPTBfor_the_watch.5
+		trigger = { check_variable = { which = "nightswatch_loyalty" value = 1 } }
+		ai_chance = { factor = 70 }
+		custom_tooltip = { text = TOOLTIPCfor_the_watch.5 }
+		custom_tooltip = {
+			text = TOOLTIPEfor_the_watch.5
+			trigger = { jw_melisandre_trigger = yes }
+		}
+		custom_tooltip = {
+			text = TOOLTIPFfor_the_watch.5
+			trigger = { NOT = { jw_melisandre_trigger = yes } }
+		}
+		hidden_tooltip = {
+			random_list = {
+				75 = { jw_survives_effect = yes }
+				25 = { jw_falls_effect = yes }
+			}
+		}
+	}
+	option = { # Fantasma
+		name = EVTOPTCfor_the_watch.5
+		trigger = { trait = direwolf }
+		ai_chance = { factor = 50 }
+		prestige = -50
+		custom_tooltip = { text = TOOLTIPDfor_the_watch.5 }
+		custom_tooltip = {
+			text = TOOLTIPEfor_the_watch.5
+			trigger = { jw_melisandre_trigger = yes }
+		}
+		custom_tooltip = {
+			text = TOOLTIPFfor_the_watch.5
+			trigger = { NOT = { jw_melisandre_trigger = yes } }
+		}
+		hidden_tooltip = {
+			random_list = {
+				50 = { jw_survives_effect = yes }
+				50 = { jw_falls_effect = yes }
+			}
+		}
+	}
+}
+
+# Jon: justica para os irmaos
+character_event = {
+	id = for_the_watch.6
+	desc = {
+		text = EVTDESCAfor_the_watch.6
+		trigger = { NOT = { has_character_flag = jw_returned } }
+	}
+	desc = {
+		text = EVTDESCBfor_the_watch.6
+		trigger = { has_character_flag = jw_returned }
+	}
+	picture = GFX_evt_the_wall
+	is_triggered_only = yes
+	trigger = { jw_commander_trigger = yes }
+	option = { # forca
+		name = EVTOPTAfor_the_watch.6
+		ai_chance = {
+			factor = 60
+			modifier = { factor = 1.3 trait = just }
+		}
+		prestige = 50
+		event_target:jw_leader = {
+			if = {
+				limit = { is_alive = yes }
+				death = { death_reason = death_execution killer = ROOT }
+			}
+		}
+	}
+	option = { # cela de gelo
+		name = EVTOPTBfor_the_watch.6
+		ai_chance = { factor = 25 }
+		event_target:jw_leader = {
+			if = {
+				limit = { is_alive = yes }
+				imprison = ROOT
+			}
+		}
+	}
+	option = { # perdao
+		name = EVTOPTCfor_the_watch.6
+		ai_chance = {
+			factor = 15
+			modifier = { factor = 2 trait = kind }
+		}
+		piety = 100
+		prestige = -50
+		event_target:jw_leader = {
+			if = {
+				limit = { is_alive = yes }
+				opinion = { who = ROOT modifier = opinion_very_grateful years = 10 }
+			}
+		}
+	}
+	after = {
+		hidden_tooltip = {
+			jw_wildlings_ride_effect = yes
+			jw_clear_effect = yes
+		}
+	}
+}
+
+# Jon: o frio (ele esta fora de acao; o rito vem em 4 dias)
+character_event = {
+	id = for_the_watch.10
+	desc = EVTDESCfor_the_watch.10
+	picture = GFX_evt_the_wall
+	is_triggered_only = yes
+	trigger = { character = 1002059 has_character_flag = jw_dead }
+	option = {
+		name = EVTOPTAfor_the_watch.10
+		custom_tooltip = { text = TOOLTIPAfor_the_watch.10 }
+	}
+}
+
+# O rito de Melisandre (escondido). Se ela ainda esta na Muralha, Jon volta; se nao, morre de fato. So esta parte usa R'hllor; ver jw_melisandre_trigger
+character_event = {
+	id = for_the_watch.7
+	is_triggered_only = yes
+	hide_window = yes
+	trigger = { character = 1002059 has_character_flag = jw_dead }
+	immediate = {
+		jw_wake_effect = yes
+		if = {
+			limit = { jw_melisandre_trigger = yes }
+			if = {
+				limit = { NOT = { trait = resurrected_by_rhllor } }
+				add_trait = resurrected_by_rhllor
+			}
+			set_character_flag = jw_returned
+			jw_survives_effect = yes
+			character_event = { id = for_the_watch.12 days = 45 }
+		}
+		else = { jw_dies_effect = yes }
+	}
+	option = { name = OK }
+}
+
+# Rede de seguranca (escondido): 30 dias depois da queda, nada pode ter ficado preso
+character_event = {
+	id = for_the_watch.11
+	is_triggered_only = yes
+	hide_window = yes
+	trigger = {
+		character = 1002059
+		OR = {
+			has_character_flag = jw_dead
+			has_character_flag = jw_returned
+		}
+	}
+	immediate = {
+		if = {
+			limit = { has_character_flag = jw_dead }
+			jw_wake_effect = yes
+		}
+		if = { # quem deixou a janela 6 aberta termina por ela; o resto e limpo aqui
+			limit = { NOT = { jw_commander_trigger = yes } }
+			clr_character_flag = jw_ride
+			jw_clear_effect = yes
+		}
+	}
+	option = { name = OK }
+}
+
+# Chama o novo comandante (escondido, em quem conduziu os punhais)
+character_event = {
+	id = for_the_watch.8
+	is_triggered_only = yes
+	hide_window = yes
+	immediate = {
+		save_event_target_as = jw_leader
+		d_nightswatch = {
+			if = {
+				limit = { has_holder = yes }
+				holder_scope = { character_event = { id = for_the_watch.9 days = 3 } }
+			}
+		}
+	}
+	option = { name = OK }
+}
+
+# O novo comandante: o que fazer com quem matou Jon
+character_event = {
+	id = for_the_watch.9
+	desc = EVTDESCfor_the_watch.9
+	picture = GFX_evt_the_wall
+	is_triggered_only = yes
+	trigger = { has_landed_title = d_nightswatch }
+	option = { # forca
+		name = EVTOPTAfor_the_watch.9
+		trigger = { event_target:jw_leader = { is_alive = yes NOT = { character = ROOT } } }
+		ai_chance = {
+			factor = 40
+			modifier = { factor = 1.5 trait = just }
+		}
+		piety = 50
+		event_target:jw_leader = { death = { death_reason = death_execution killer = ROOT } }
+		c_174345 = { # Tormund
+			if = {
+				limit = { is_alive = yes }
+				opinion = { who = ROOT modifier = opinion_grateful years = 5 }
+			}
+		}
+	}
+	option = { # abafa o caso
+		name = EVTOPTBfor_the_watch.9
+		ai_chance = { factor = 40 }
+		prestige = -50
+		c_174345 = {
+			if = {
+				limit = { is_alive = yes }
+				opinion = { who = ROOT modifier = opinion_angry years = 10 }
+			}
+		}
+	}
+	option = { # ele mesmo segurou um punhal
+		name = EVTOPTCfor_the_watch.9
+		trigger = { event_target:jw_leader = { character = ROOT } }
+		ai_chance = { factor = 60 }
+		prestige = 50
+		piety = -100
+		c_174345 = {
+			if = {
+				limit = { is_alive = yes }
+				opinion = { who = ROOT modifier = opinion_vengeance }
+			}
+		}
+	}
+}
+
+# Jon: o que voltou (o preco)
+character_event = {
+	id = for_the_watch.12
+	desc = EVTDESCfor_the_watch.12
+	picture = GFX_evt_the_wall
+	is_triggered_only = yes
+	trigger = {
+		character = 1002059
+		trait = resurrected_by_rhllor
+		prisoner = no
+	}
+	immediate = {
+		hidden_tooltip = {
+			any_courtier = {
+				limit = { trait = nightswatch }
+				opinion = { who = ROOT modifier = opinion_afraid years = 3 }
+			}
+		}
+	}
+	option = { # o menino morreu na neve
+		name = EVTOPTAfor_the_watch.12
+		ai_chance = { factor = 35 }
+		remove_trait = kind
+		add_trait = ruthless
+		add_character_modifier = { name = jw_hollow duration = 1825 }
+	}
+	option = { # ha sempre trabalho
+		name = EVTOPTBfor_the_watch.12
+		ai_chance = { factor = 35 }
+		piety = 50
+		add_trait = stressed
+		add_character_modifier = { name = jw_hollow duration = 1095 }
+	}
+	option = { # conta a quem ainda o olha nos olhos
+		name = EVTOPTCfor_the_watch.12
+		ai_chance = { factor = 30 }
+		prestige = -100
+		add_trait = depressed
+		add_character_modifier = { name = jw_hollow duration = 365 }
+	}
+	option = { # minha vigia terminou: o testamento do Robb
+		name = EVTOPTDfor_the_watch.12
+		trigger = {
+			has_global_flag = nr_will_sent
+			nr_jon_may_leave_trigger = yes
+		}
+		ai_chance = { factor = 40 }
+		piety = -100
+		add_character_modifier = { name = jw_hollow duration = 1825 }
+		custom_tooltip = { text = TOOLTIPDfor_the_watch.12 }
+		hidden_tooltip = { nr_jon_claims_north_effect = yes }
+	}
+}

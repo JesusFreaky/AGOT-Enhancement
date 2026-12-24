@@ -1,0 +1,141 @@
+# Casamento Roxo (AGOT Enhancement)
+pw_plan_feast_effect = { # ROOT = Joffrey. Olenna decide; se Mace for de um jogador, a decisao e dele
+	if = {
+		limit = {
+			c_6288 = { pw_olenna_ready_trigger = yes }
+			k_reach = {
+				has_holder = yes
+				holder_scope = {
+					ai = no
+					dynasty = 253
+					prisoner = no
+					NOT = { character = ROOT }
+				}
+			}
+		}
+		k_reach = { holder_scope = { character_event = { id = clash_of_kings.602 days = 15 } } }
+	}
+	else_if = {
+		limit = { c_6288 = { pw_olenna_ready_trigger = yes } }
+		c_6288 = { character_event = { id = clash_of_kings.601 days = 15 } }
+	}
+	else = { character_event = { id = clash_of_kings.604 days = 30 } }
+}
+pw_king_dies_effect = { # ROOT = Joffrey. Primeiro os avisos, por ultimo a morte
+	c_4190 = {
+		if = {
+			limit = { is_alive = yes prisoner = no is_incapable = no }
+			character_event = { id = clash_of_kings.606 days = 3 }
+		}
+	}
+	k_reach = {
+		if = {
+			limit = { has_holder = yes }
+			holder_scope = {
+				if = {
+					limit = { dynasty = 253 }
+					character_event = { id = clash_of_kings.616 days = 40 }
+				}
+			}
+		}
+	}
+	death = { death_reason = death_murder_unknown_poison }
+}
+pw_drink_effect = { # ROOT = Joffrey
+	if = {
+		limit = { has_character_flag = pw_tasters }
+		random_list = {
+			35 = { pw_king_dies_effect = yes }
+			65 = { character_event = { id = clash_of_kings.605 days = 1 } }
+		}
+	}
+	else = {
+		random_list = {
+			88 = { pw_king_dies_effect = yes }
+			12 = { character_event = { id = clash_of_kings.605 days = 1 } }
+		}
+	}
+}
+pw_accuse_tyrion_effect = { # preso pelo Trono; julga Tywin, ou o rei se Tywin faltar
+	e_iron_throne = {
+		holder_scope = { c_5190 = { imprison = PREV } }
+	}
+	if = {
+		limit = { k_westerlands = { has_holder = yes holder_scope = { rw_tywin_ready_trigger = yes } } }
+		k_westerlands = { holder_scope = { character_event = { id = clash_of_kings.607 days = 5 } } }
+	}
+	else = {
+		e_iron_throne = { holder_scope = { character_event = { id = clash_of_kings.607 days = 5 } } }
+	}
+}
+pw_accuse_tyrells_effect = {
+	k_reach = {
+		if = {
+			limit = { has_holder = yes }
+			holder_scope = {
+				set_character_flag = pw_accused
+				letter_event = { id = clash_of_kings.615 days = 5 }
+			}
+		}
+	}
+}
+pw_wall_effect = { # pelo mesmo evento que o jogo usa para qualquer condenado
+	c_5190 = {
+		clr_character_flag = pw_guilty
+		character_event = { id = nightswatch.20 }
+	}
+}
+pw_tyrion_flees_effect = {
+	c_5190 = {
+		prisoner = no
+		clr_character_flag = pw_guilty
+		set_character_flag = pw_fugitive
+		if = {
+			limit = { d_pentos = { has_holder = yes } }
+			d_pentos = { holder_scope = { c_5190 = { move_character = PREV } } }
+		}
+	}
+	e_iron_throne = {
+		if = {
+			limit = { has_holder = yes }
+			holder_scope = { character_event = { id = clash_of_kings.619 days = 2 } }
+		}
+	}
+}
+pw_kill_tywin_effect = {
+	c_5190 = { save_event_target_as = pw_imp }
+	c_190 = { death = { death_reason = death_murder_arrow killer = event_target:pw_imp } }
+	c_5190 = {
+		if = {
+			limit = { NOT = { trait = kinslayer } }
+			add_trait = kinslayer
+		}
+	}
+}
+pw_against_throne_effect = { # quem recebe passa a contar entre os inimigos do Trono
+	clr_character_flag = pw_accused
+	clr_character_flag = neutral
+	clr_character_flag = supporting_king
+	set_character_flag = against_king
+	e_iron_throne = {
+		holder_scope = {
+			reverse_opinion = { who = PREVPREV modifier = opinion_vengeance }
+			opinion = { who = PREVPREV modifier = opinion_traitor }
+		}
+	}
+}
+pw_check_judge_effect = { # Tywin morto ou preso no meio do caso: o rei assume
+	if = {
+		limit = {
+			event_target:pw_judge = {
+				OR = {
+					is_alive = no
+					prisoner = yes
+					is_incapable = yes
+				}
+			}
+			e_iron_throne = { has_holder = yes }
+		}
+		e_iron_throne = { holder_scope = { save_event_target_as = pw_judge } }
+	}
+}

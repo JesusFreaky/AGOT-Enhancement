@@ -1,0 +1,2501 @@
+@file common/societies/AE_circulo.txt
+# O Circulo do Represeiro (AGOT Enhancement): gerado de ferramentas/fontes/circulo.txt
+ae_weirwood_circle = {
+	primary_attribute = learning
+	society_ranks_gfx = secret_ranks
+	opinion_to_other_members = +10
+	opinion_per_rank_above = +5
+	sound = warrior_lodge_ambient_02
+	is_secret = no
+	society_influence = no
+	indestructible = yes
+	non_interference = { always = yes }
+
+	can_join_society = {
+		hidden_trigger = {
+			NAND = {
+				ai = yes
+				is_society_rank_full = { society = ae_weirwood_circle rank = 1 }
+			}
+			NOT_mythical_creature_trigger = yes
+			NOT = { has_character_flag = society_join_block }
+			wc_ai_joins_trigger = yes
+		}
+		is_adult = yes
+		wc_eligible_trigger = yes
+		custom_tooltip = {
+			text = wc_refused_tt
+			hidden_trigger = { NOT = { has_character_modifier = wc_refused } }
+		}
+		trigger_if = {
+			limit = { prisoner = yes }
+			prisoner = no
+		}
+		is_incapable = no
+	}
+
+	show_society = {
+		OR = {
+			wildling_culture_trigger = yes
+			religion_group = wildling_religion
+			AND = { is_old_gods_religion_trigger = yes wc_gifted_trigger = yes }
+			society_member_of = ae_weirwood_circle
+		}
+	}
+
+	potential = {
+		age = 16
+		wc_eligible_trigger = yes
+	}
+
+	society_rank = {
+		level = 1
+		limit = 25
+		startup_limit = 8
+		modifier = { monthly_character_piety = 0.1 }
+		decisions = { wc_read_leaves }
+		custom_tooltip = ae_weirwood_circle_powers_rank_1
+	}
+	society_rank = {
+		level = 2
+		limit = 12
+		startup_limit = 4
+		modifier = { learning = 1 monthly_character_piety = 0.2 }
+		decisions = { wc_red_bowl wc_call_animal }
+		custom_tooltip = ae_weirwood_circle_powers_rank_2
+	}
+	society_rank = {
+		level = 3
+		limit = 6
+		startup_limit = 2
+		modifier = { learning = 2 monthly_character_piety = 0.3 }
+		decisions = { wc_borrow_skin wc_enter_tree }
+		custom_tooltip = ae_weirwood_circle_powers_rank_3
+	}
+	society_rank = {
+		level = 4
+		limit = 3
+		startup_limit = 1
+		modifier = { learning = 3 monthly_character_piety = 0.5 }
+		decisions = { wc_great_beast wc_call_beasts wc_give_to_tree }
+		custom_tooltip = ae_weirwood_circle_powers_rank_4
+	}
+
+	plots = {
+	}
+
+	monthly_currency_gain = {
+		name = currency_name_ae_whispers
+		per_attribute = { name = learning value = 0.25 }
+		has_trait = { trait = greensight value = 3 }
+		has_trait = { trait = ae_greenseer value = 4 }
+		has_trait = { trait = ae_treebound value = 10 }
+		has_trait = { trait = wolf value = 2 }
+		has_trait = { trait = crow value = 2 }
+		has_trait = { trait = eagle value = 2 }
+		has_trait = { trait = shadowcat value = 2 }
+		has_trait = { trait = boar value = 2 }
+		has_trait = { trait = snowbear value = 2 }
+		has_trait = { trait = brownbear value = 2 }
+		has_trait = { trait = ae_elk value = 2 }
+		has_trait = { trait = ae_mammoth value = 2 }
+		has_trait = { trait = direwolf value = 2 }
+		has_trait = { trait = dog value = 1 }
+		has_trait = { trait = mystic value = 2 }
+		has_trait = { trait = zealous value = 1 }
+		has_trait = { trait = patient value = 1 }
+		has_trait = { trait = quick value = 1 }
+		has_trait = { trait = genius value = 1 }
+		has_trait = { trait = cynical value = -1 }
+		society_rank = { rank = 4 value = 5 }
+	}
+
+	member_score_per_attribute = 3
+	member_score_per_rank = 100
+	member_score = {
+		value = 10
+		modifier = { factor = 4 wc_gifted_trigger = yes }
+		modifier = { factor = 2 trait = mystic }
+		modifier = { factor = 1.5 trait = zealous }
+		modifier = { factor = 1.5 learning = 10 }
+	}
+
+	startup_populate = {
+		trigger = {
+			age = 16
+			wc_ai_joins_trigger = yes
+		}
+	}
+}
+
+@file common/scripted_triggers/26_ae_circulo.txt
+# O Circulo do Represeiro (AGOT Enhancement)
+wc_animal_trigger = {
+	OR = {
+		trait = wolf
+		trait = crow
+		trait = eagle
+		trait = shadowcat
+		trait = boar
+		trait = snowbear
+		trait = brownbear
+		trait = direwolf
+		trait = dog
+		trait = sea_lion
+		trait = whale
+	}
+}
+wc_gifted_trigger = {
+	OR = {
+		trait = greensight
+		wc_animal_trigger = yes
+	}
+}
+# Limite de tres bichos ao todo, tambem para quem ja nasceu com varios
+wc_three_animals_trigger = {
+	calc_true_if = {
+		amount = 3
+		trait = wolf
+		trait = crow
+		trait = raven
+		trait = eagle
+		trait = shadowcat
+		trait = boar
+		trait = snowbear
+		trait = brownbear
+		trait = direwolf
+		trait = dog
+		trait = sea_lion
+		trait = whale
+		trait = ae_elk
+		trait = ae_mammoth
+	}
+}
+wc_eligible_trigger = {
+	custom_tooltip = {
+		text = wc_eligible_tt
+		hidden_trigger = {
+			NOT = { trait = kingsguard }
+			NOT = { trait = nightswatch }
+			NOT = { trait = maester }
+			NOT = { trait = archmaester }
+			OR = {
+				wildling_culture_trigger = yes
+				religion_group = wildling_religion
+				AND = { is_old_gods_religion_trigger = yes wc_gifted_trigger = yes }
+			}
+		}
+	}
+}
+# A IA so entra com motivo, e nenhum duque ou rei (Mance e outros nomes das cadeias) entra sozinho
+wc_ai_joins_trigger = {
+	OR = {
+		ai = no
+		AND = {
+			NOT = { higher_tier_than = COUNT }
+			NOT = { trait = cynical }
+			NOT = { has_character_flag = brandon_stark }
+			NOT = { character = 2126 } # Jojen
+			OR = {
+				wc_gifted_trigger = yes
+				trait = mystic
+				trait = zealous
+				learning = 8
+			}
+		}
+	}
+}
+wc_sick_trigger = {
+	OR = {
+		trait = ill
+		trait = flu
+		trait = pneumonic
+		trait = dysentery
+		trait = food_poisoning
+		trait = infection
+		trait = wounded
+		trait = scurvy
+	}
+}
+wc_far_north_trigger = {
+	OR = {
+		AND = { is_landed = yes capital_scope = { region = world_beyond_the_wall } }
+		AND = { is_landed = no location = { region = world_beyond_the_wall } }
+	}
+}
+wc_north_trigger = {
+	OR = {
+		AND = { is_landed = yes capital_scope = { OR = { region = world_beyond_the_wall region = world_north region = world_the_wall } } }
+		AND = { is_landed = no location = { OR = { region = world_beyond_the_wall region = world_north region = world_the_wall } } }
+	}
+}
+wc_great_beast_trigger = {
+	OR = {
+		trait = snowbear
+		trait = direwolf
+		trait = ae_mammoth
+		trait = ae_elk
+	}
+}
+# Pai ou mae com o dom, ou sangue de uma das duas linhagens
+wc_gift_in_blood_trigger = {
+	OR = {
+		father = { OR = { trait = ae_skinchanger trait = ae_greenseer trait = ae_treebound trait = greensight } }
+		mother = { OR = { trait = ae_skinchanger trait = ae_greenseer trait = ae_treebound trait = greensight } }
+		any_owned_bloodline = { has_bloodline_flag = ae_gift_line }
+	}
+}
+# Aluno: adulto da corte, da IA, com o dom ou com cabeca para ele
+wc_pupil_trigger = {
+	NOT = { has_character_flag = brandon_stark }
+	NOT = { character = 2126 } # Jojen
+	ai = yes
+	is_adult = yes
+	prisoner = no
+	is_incapable = no
+	is_ruler = no
+	wc_eligible_trigger = yes
+	NOT_mythical_creature_trigger = yes
+	OR = {
+		society_member_of = ae_weirwood_circle
+		AND = {
+			is_in_society = no
+			OR = { wc_gifted_trigger = yes trait = mystic learning = 8 }
+		}
+	}
+}
+# Chefe selvagem independente, da IA; ROOT: quem cumpre a missao
+wc_clan_trigger = {
+	ai = yes
+	is_adult = yes
+	prisoner = no
+	is_incapable = no
+	wildling_culture_trigger = yes
+	NOT = { character = ROOT }
+	NOT = { war_with = ROOT }
+	NOT = { culture_group = winter_group }
+	NOT = { culture_group = unoccupied_group }
+}
+wc_free_trigger = {
+	prisoner = no
+	is_incapable = no
+	NOT = { is_inaccessible_trigger = yes }
+	NOT = { has_character_modifier = wc_roots }
+}
+
+@file common/scripted_effects/26_ae_circulo.txt
+# O Circulo do Represeiro (AGOT Enhancement)
+# Escopo de todos: o membro. wc_beast: a Fera, de 0 a 9 ou mais; tres avisos, um de cada, uma vez na vida
+wc_beast_check_effect = {
+	hidden_effect = {
+		if = {
+			limit = {
+				check_variable = { which = wc_beast value = 9 }
+				has_character_flag = wc_beast_b
+				NOT = { has_character_flag = wc_beast_c }
+			}
+			set_character_flag = wc_beast_c
+			character_event = { id = circle.62 days = 30 random = 20 }
+		}
+		else_if = {
+			limit = {
+				check_variable = { which = wc_beast value = 6 }
+				has_character_flag = wc_beast_a
+				NOT = { has_character_flag = wc_beast_b }
+			}
+			set_character_flag = wc_beast_b
+			character_event = { id = circle.61 days = 30 random = 20 }
+		}
+		else_if = {
+			limit = {
+				check_variable = { which = wc_beast value = 3 }
+				NOT = { has_character_flag = wc_beast_a }
+			}
+			set_character_flag = wc_beast_a
+			character_event = { id = circle.60 days = 30 random = 20 }
+		}
+	}
+}
+wc_feed_1_effect = {
+	custom_tooltip = { text = wc_feed_1_tt }
+	hidden_effect = { change_variable = { which = wc_beast value = 1 } }
+	wc_beast_check_effect = yes
+}
+wc_feed_2_effect = {
+	custom_tooltip = { text = wc_feed_2_tt }
+	hidden_effect = { change_variable = { which = wc_beast value = 2 } }
+	wc_beast_check_effect = yes
+}
+wc_feed_3_effect = {
+	custom_tooltip = { text = wc_feed_3_tt }
+	hidden_effect = { change_variable = { which = wc_beast value = 3 } }
+	wc_beast_check_effect = yes
+}
+wc_starve_effect = {
+	custom_tooltip = { text = wc_starve_tt }
+	hidden_effect = {
+		change_variable = { which = wc_beast value = -2 }
+		if = {
+			limit = { NOT = { check_variable = { which = wc_beast value = 0 } } }
+			set_variable = { which = wc_beast value = 0 }
+		}
+	}
+}
+wc_cure_effect = {
+	remove_trait = ill
+	remove_trait = flu
+	remove_trait = pneumonic
+	remove_trait = dysentery
+	remove_trait = food_poisoning
+	remove_trait = infection
+	remove_trait = wounded
+	remove_trait = scurvy
+}
+wc_quest_rest_effect = {
+	hidden_effect = {
+		add_character_modifier = { name = quest_cooldown_timer hidden = yes days = 500 }
+	}
+}
+wc_lose_animals_effect = {
+	remove_trait = wolf
+	remove_trait = crow
+	remove_trait = eagle
+	remove_trait = shadowcat
+	remove_trait = boar
+	remove_trait = snowbear
+	remove_trait = brownbear
+	remove_trait = direwolf
+	remove_trait = dog
+	remove_trait = sea_lion
+	remove_trait = whale
+	remove_trait = ae_skinchanger
+	remove_trait = ae_elk
+	remove_trait = ae_mammoth
+}
+wc_become_skinchanger_effect = {
+	if = {
+		limit = { NOT = { trait = ae_skinchanger } }
+		add_trait = ae_skinchanger
+	}
+}
+# O nome do lobo-gigante, do mesmo jeito que o AGOT faz (skinchanger.12)
+wc_name_direwolf_effect = {
+	hidden_effect = {
+		e_rebels = {
+			create_random_steward = {
+				random_traits = yes
+				dynasty = none
+				female = random
+				culture = direwolf_culture
+				religion = ROOT
+			}
+			new_character = {
+				ROOT = { save_persistent_event_target = { name = direwolf_name scope = PREV } }
+				prompt_name = {
+					player = ROOT
+					type = NAME_DIREWOLF_MESSAGE
+					portrait = ROOT
+					culture = direwolf_culture
+				}
+				death = yes
+			}
+		}
+	}
+}
+# Linhagem do troca-peles: quem doma um grande bicho e ainda nao tem linhagem do dom
+wc_warg_line_effect = {
+	if = {
+		limit = { NOT = { any_owned_bloodline = { has_bloodline_flag = ae_gift_line } } }
+		if = {
+			limit = { is_female = yes }
+			create_bloodline = { type = ae_warg_line inheritance = matrilineal }
+		}
+		else = { create_bloodline = { type = ae_warg_line } }
+	}
+}
+
+@file common/event_modifiers/26_ae_circulo.txt
+# O Circulo do Represeiro (AGOT Enhancement)
+wc_refused = {
+	icon = 18
+}
+wc_blood_given = {
+	health = -0.5
+	combat_rating = -5
+	icon = 18
+}
+wc_borrowed_eyes = {
+	intrigue = 2
+	plot_discovery_chance = 0.2
+	icon = 1
+}
+wc_roots = {
+	diplomacy = -3
+	martial = -3
+	stewardship = -3
+	intrigue = -3
+	health = -0.5
+	icon = 18
+}
+wc_green_memory = {
+	learning = 2
+	intrigue = 2
+	defensive_plot_power_modifier = 0.15
+	icon = 1
+}
+wc_beasts_in_woods = {
+	supply_limit = -4
+	garrison_size = 0.25
+	tax_income = -0.25
+	icon = 1
+}
+wc_half_wild = {
+	martial = 1
+	combat_rating = 5
+	diplomacy = -2
+	icon = 18
+}
+wc_beast_within = {
+	martial = 3
+	combat_rating = 15
+	diplomacy = -4
+	learning = -2
+	general_opinion = -10
+	icon = 18
+}
+wc_empty = {
+	martial = -2
+	health = -0.5
+	icon = 18
+}
+wc_other_skin = {
+	intrigue = 4
+	general_opinion = -5
+	icon = 18
+}
+wc_high_eyes = {
+	martial = 2
+	land_morale = 0.05
+	icon = 1
+}
+wc_soft_feet = {
+	intrigue = 1
+	plot_power_modifier = 0.1
+	icon = 1
+}
+wc_tooth_and_claw = {
+	combat_rating = 20
+	diplomacy = -1
+	icon = 1
+}
+wc_deep_paths = {
+	levy_reinforce_rate = 0.1
+	global_tax_modifier = 0.05
+	icon = 1
+}
+wc_grove_oath = {
+	tax_income = -0.15
+	local_revolt_risk = -0.01
+	icon = 1
+}
+wc_grove_felled = {
+	monthly_character_piety = -0.5
+	icon = 18
+}
+wc_black_glass = {
+	land_morale = 0.05
+	icon = 1
+}
+wc_moved_south = {
+	tax_income = -0.25
+	garrison_size = 0.2
+	icon = 18
+}
+
+@file decisions/weirwood_circle_decisions.txt
+# O Circulo do Represeiro (AGOT Enhancement): poderes
+society_decisions = {
+	wc_read_leaves = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 24
+		potential = { society_member_of = ae_weirwood_circle }
+		allow = {
+			society_currency >= 50
+			wc_free_trigger = yes
+			custom_tooltip = {
+				text = wc_leaves_wait_tt
+				hidden_trigger = {
+					OR = {
+						NOT = { has_character_flag = wc_read_leaves }
+						had_character_flag = { flag = wc_read_leaves days = 365 }
+					}
+				}
+			}
+		}
+		effect = {
+			change_society_currency = -50
+			hidden_tooltip = {
+				clr_character_flag = wc_read_leaves
+				set_character_flag = wc_read_leaves
+				character_event = { id = circle.20 days = 3 }
+			}
+			custom_tooltip = { text = wc_read_leaves_tt }
+		}
+		ai_will_do = {
+			factor = 0.3
+			modifier = { factor = 3 trait = paranoid }
+			modifier = { factor = 0 trait = stressed }
+			modifier = { factor = 0 NOT = { society_currency >= 150 } }
+		}
+	}
+	wc_red_bowl = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 12
+		potential = {
+			society_member_of = ae_weirwood_circle
+			society_rank >= 2
+		}
+		allow = {
+			society_currency >= 100
+			wc_free_trigger = yes
+			NOT = { has_character_modifier = wc_blood_given }
+			custom_tooltip = {
+				text = wc_someone_sick_tt
+				hidden_trigger = {
+					OR = {
+						wc_sick_trigger = yes
+						any_courtier_or_vassal = { wc_sick_trigger = yes }
+					}
+				}
+			}
+		}
+		effect = {
+			change_society_currency = -100
+			hidden_tooltip = { character_event = { id = circle.25 days = 1 } }
+			custom_tooltip = { text = wc_red_bowl_tt }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				factor = 0
+				NOT = { wc_sick_trigger = yes }
+				NOT = { any_close_relative = { wc_sick_trigger = yes } }
+				NOT = { any_spouse = { wc_sick_trigger = yes } }
+			}
+		}
+	}
+	wc_call_animal = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 24
+		potential = {
+			society_member_of = ae_weirwood_circle
+			society_rank >= 2
+			wc_animal_trigger = no
+			NOT = { has_character_flag = wc_gift_buried }
+		}
+		allow = {
+			society_currency >= 300
+			wc_free_trigger = yes
+			war = no
+		}
+		effect = {
+			change_society_currency = -300
+			hidden_tooltip = { character_event = { id = circle.30 days = 10 } }
+			custom_tooltip = { text = wc_call_animal_tt }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 trait = craven }
+			modifier = { factor = 0.3 trait = content }
+		}
+	}
+	wc_great_beast = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 60
+		potential = {
+			society_member_of = ae_weirwood_circle
+			society_rank == 4
+			wc_animal_trigger = yes
+			wc_great_beast_trigger = no
+			NOT = { wc_three_animals_trigger = yes }
+			wc_north_trigger = yes
+			NOT = { has_character_flag = wc_gift_buried }
+		}
+		allow = {
+			society_currency >= 500
+			wc_free_trigger = yes
+			war = no
+			NOT = { trait = wounded }
+			NOT = { trait = severely_injured }
+			custom_tooltip = {
+				text = wc_great_wait_tt
+				hidden_trigger = {
+					OR = {
+						NOT = { has_character_flag = wc_sought_great }
+						had_character_flag = { flag = wc_sought_great days = 1825 }
+					}
+				}
+			}
+		}
+		effect = {
+			change_society_currency = -500
+			hidden_tooltip = {
+				clr_character_flag = wc_sought_great
+				set_character_flag = wc_sought_great
+				character_event = { id = circle.31 days = 20 }
+			}
+			custom_tooltip = { text = wc_great_beast_tt }
+		}
+		ai_will_do = {
+			factor = 0.3
+			modifier = { factor = 0 NOT = { trait = brave } }
+		}
+	}
+	wc_borrow_skin = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 24
+		potential = {
+			society_member_of = ae_weirwood_circle
+			society_rank >= 3
+			OR = { wc_animal_trigger = yes wc_great_beast_trigger = yes }
+			NOT = { has_character_flag = wc_gift_buried }
+		}
+		allow = {
+			society_currency >= 75
+			wc_free_trigger = yes
+			custom_tooltip = {
+				text = wc_skin_wait_tt
+				hidden_trigger = {
+					OR = {
+						NOT = { has_character_flag = wc_wore_skin }
+						had_character_flag = { flag = wc_wore_skin days = 730 }
+					}
+				}
+			}
+		}
+		effect = {
+			change_society_currency = -75
+			hidden_tooltip = {
+				clr_character_flag = wc_wore_skin
+				set_character_flag = wc_wore_skin
+				character_event = { id = circle.35 days = 1 }
+			}
+			custom_tooltip = { text = wc_borrow_skin_tt }
+		}
+		ai_will_do = {
+			factor = 0.5
+			modifier = { factor = 2 war = yes }
+			modifier = { factor = 0.2 check_variable = { which = wc_beast value = 5 } NOT = { has_character_flag = wc_beast_c } }
+			modifier = { factor = 0 NOT = { society_currency >= 200 } }
+		}
+	}
+	wc_enter_tree = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 36
+		potential = {
+			society_member_of = ae_weirwood_circle
+			society_rank >= 3
+		}
+		allow = {
+			society_currency >= 300
+			wc_free_trigger = yes
+			war = no
+			custom_tooltip = {
+				text = wc_tree_wait_tt
+				hidden_trigger = {
+					OR = {
+						NOT = { has_character_flag = wc_entered_tree }
+						had_character_flag = { flag = wc_entered_tree days = 1825 }
+					}
+				}
+			}
+		}
+		effect = {
+			change_society_currency = -300
+			hidden_tooltip = {
+				clr_character_flag = wc_entered_tree
+				set_character_flag = wc_entered_tree
+				character_event = { id = circle.40 days = 1 }
+			}
+			custom_tooltip = { text = wc_enter_tree_tt }
+		}
+		ai_will_do = {
+			factor = 0.5
+			modifier = { factor = 0 NOT = { health = 3 } }
+			modifier = { factor = 0 trait = craven }
+		}
+	}
+	wc_give_to_tree = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 60
+		potential = {
+			society_member_of = ae_weirwood_circle
+			society_rank == 4
+			trait = ae_greenseer
+		}
+		allow = {
+			society_currency >= 500
+			wc_free_trigger = yes
+			war = no
+			age = 40
+			custom_tooltip = {
+				text = wc_tree_teacher_tt
+				hidden_trigger = {
+					OR = {
+						has_character_flag = wc_guide_met
+						age = 60
+					}
+				}
+			}
+			custom_tooltip = {
+				text = wc_tree_room_tt
+				hidden_trigger = { NOT = { society = { any_society_member = { count = 2 trait = ae_treebound } } } }
+			}
+			trigger_if = {
+				limit = { is_ruler = yes }
+				custom_tooltip = {
+					text = wc_tree_heir_tt
+					hidden_trigger = { current_heir = { is_alive = yes } }
+				}
+			}
+		}
+		effect = {
+			hidden_tooltip = { character_event = { id = circle.80 } }
+			custom_tooltip = { text = wc_give_to_tree_tt }
+		}
+		ai_will_do = {
+			factor = 0.1
+			modifier = { factor = 0 NOT = { age = 60 } }
+			modifier = { factor = 0 NOT = { trait = zealous } }
+		}
+	}
+	wc_call_beasts = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 3
+		potential = {
+			society_member_of = ae_weirwood_circle
+			society_rank == 4
+			is_landed = yes
+			war = yes
+		}
+		allow = {
+			society_currency >= 250
+			wc_free_trigger = yes
+			capital_scope = { NOT = { has_province_modifier = wc_beasts_in_woods } }
+		}
+		effect = {
+			change_society_currency = -250
+			capital_scope = {
+				add_province_modifier = { name = wc_beasts_in_woods duration = 365 }
+			}
+			hidden_tooltip = { character_event = { id = circle.45 days = 5 } }
+			wc_feed_3_effect = yes
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				factor = 0
+				NOT = { any_war = { defender = { character = ROOT } } }
+			}
+		}
+	}
+}
+
+@file events/weirwood_circle_events.txt
+# O Circulo do Represeiro (AGOT Enhancement): gerado de ferramentas/fontes/circulo.txt
+# .1 a .6 entrada; .20 a .45 poderes; .50 sorteio de missao; .60 a .62 a Fera; .70 Longa Noite; .100 a .142 missoes
+namespace = circle
+
+# Escondido: o jogador pediu para entrar (on_character_ask_to_join_society). FROM: a sociedade
+character_event = {
+	id = circle.1
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		FROM = { any_society_member = { society_member_of = ae_weirwood_circle } }
+	}
+	immediate = {
+		set_character_flag = society_join_block
+		if = {
+			limit = { wc_gifted_trigger = yes }
+			character_event = { id = circle.2 days = 5 }
+		}
+		else = { character_event = { id = circle.3 days = 5 } }
+	}
+}
+
+# Quem ja tem o dom entra direto
+character_event = {
+	id = circle.2
+	desc = <<An old woman walks into your camp and nobody stops her. Your dogs lie down as she passes. "I know what looks out of you at night," she says. "There are others like us. We meet under a tree with a face. Come, or don't, but stop thinking you are mad.">>
+	picture = GFX_godswood
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	option = {
+		name = <<Take me to the tree>>
+		join_society = ae_weirwood_circle
+	}
+	option = {
+		name = <<I would rather be mad>>
+		wc_feed_1_effect = yes
+		hidden_tooltip = { add_character_modifier = { name = wc_refused days = 730 } }
+	}
+	after = { clr_character_flag = society_join_block }
+}
+
+# Os outros: a noite na neve
+character_event = {
+	id = circle.3
+	desc = <<They leave you at the heart tree at dusk, without a fire. The carved face has old sap dried under its eyes. "Sit until morning," they tell you. "If the gods want you, they will say so. If they don't, you will be cold." Then you hear them walk away, and after that you hear nothing at all.>>
+	picture = GFX_godswood
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	option = {
+		name = <<Sit with my back against the bark until it is over>>
+		ai_chance = { factor = 70 }
+		custom_tooltip = { text = <<Half of those who stay hear something. Some of the others lose fingers.>> }
+		hidden_tooltip = {
+			random_list = {
+				50 = { character_event = { id = circle.4 days = 1 } }
+				30 = { character_event = { id = circle.5 days = 1 } }
+				20 = { character_event = { id = circle.6 days = 1 } }
+			}
+		}
+	}
+	option = {
+		name = <<Light a small fire. The gods can see me better that way>>
+		ai_chance = { factor = 30 }
+		custom_tooltip = { text = <<You will not freeze. You will probably not hear anything over the crackling either.>> }
+		hidden_tooltip = {
+			random_list = {
+				20 = { character_event = { id = circle.4 days = 1 } }
+				80 = { character_event = { id = circle.5 days = 1 } }
+			}
+		}
+	}
+	option = {
+		name = <<This is a tree. I am going home>>
+		ai_chance = { factor = 0 }
+		clr_character_flag = society_join_block
+		hidden_tooltip = { add_character_modifier = { name = wc_refused days = 730 } }
+	}
+}
+character_event = {
+	id = circle.4
+	desc = <<Some time before dawn you stop shivering, and that frightens you more than the cold did. Then you are looking at yourself from above, a small dark shape among the roots, and there is wind under you. You wake with the sun on your face. They are standing around you in a ring. Nobody asks what you saw. Someone hands you a bowl of hot broth.>>
+	picture = GFX_green_dream
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	immediate = { clr_character_flag = society_join_block }
+	option = {
+		name = <<Drink, and sit down among them>>
+		join_society = ae_weirwood_circle
+	}
+}
+character_event = {
+	id = circle.5
+	desc = <<The night passes. An owl. Snow sliding off a branch. Your own stomach. When they come back for you, the eldest looks at your face and shakes her head before you can say anything. "It is no shame," she says. "Most people sleep well all their lives.">>
+	picture = GFX_godswood
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	immediate = { clr_character_flag = society_join_block }
+	option = {
+		name = <<I will ask again in another winter>>
+		add_character_modifier = { name = wc_refused days = 730 }
+	}
+}
+character_event = {
+	id = circle.6
+	desc = <<You remember the first half of the night. They found you at dawn with your hand frozen to the roots, and had to pour warm water over it to get you loose. You were talking, they say. None of them will tell you what about. The eldest has already made room for you by the fire.>>
+	picture = GFX_godswood
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	immediate = { clr_character_flag = society_join_block }
+	option = {
+		name = <<Sit down, and hold the bad hand under my coat>>
+		join_society = ae_weirwood_circle
+		add_trait = ill
+	}
+	option = {
+		name = <<I have paid enough. Take me home>>
+		add_trait = ill
+		add_character_modifier = { name = wc_refused days = 730 }
+	}
+}
+
+# Poder: ler as folhas. O aviso pode ser falso, e o jogo nao diz qual e
+character_event = {
+	id = circle.20
+	picture = GFX_godswood
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	desc = {
+		text = <<You throw the red leaves on still water and wait. They drift apart, all but one, which turns and turns and will not settle. You say names quietly until it stops. It stops on [wc_suspect.GetTitledFirstName].>>
+		trigger = { event_target:wc_suspect = { is_alive = yes } }
+	}
+	desc = {
+		text = <<You throw the red leaves on still water and wait. They drift to the edges and lie there like leaves. A child asks what they say. They say it is autumn, you tell her, and she is satisfied with that.>>
+		trigger = { NOT = { event_target:wc_suspect = { is_alive = yes } } }
+	}
+	immediate = {
+		random_list = {
+			70 = {
+				random_unknown_plotter = {
+					limit = {
+						plot_target_char = { character = ROOT }
+						NOT = { character = ROOT }
+					}
+					save_event_target_as = wc_suspect
+					ROOT = { set_character_flag = wc_true_leaf }
+				}
+			}
+			30 = {
+				random_courtier_or_vassal = {
+					limit = {
+						is_adult = yes
+						NOT = { character = ROOT }
+						NOT = { is_friend = ROOT }
+					}
+					save_event_target_as = wc_suspect
+				}
+			}
+		}
+	}
+	option = {
+		name = <<Have [wc_suspect.GetFirstName] watched, and say why>>
+		trigger = { event_target:wc_suspect = { is_alive = yes } }
+		ai_chance = { factor = 60 modifier = { factor = 2 trait = paranoid } modifier = { factor = 0.5 trait = trusting } }
+		custom_tooltip = { text = <<If the leaves are right, the plot comes into the open. If they are wrong, you have accused someone over a puddle.>> }
+		hidden_tooltip = {
+			if = {
+				limit = { has_character_flag = wc_true_leaf }
+				event_target:wc_suspect = { reveal_plot = yes }
+			}
+			else = {
+				event_target:wc_suspect = { opinion = { who = ROOT modifier = opinion_insulted years = 5 } }
+			}
+		}
+	}
+	option = {
+		name = <<Leaves. I need more than leaves>>
+		trigger = { event_target:wc_suspect = { is_alive = yes } }
+		ai_chance = { factor = 40 }
+		random = { chance = 20 add_trait = stressed }
+	}
+	option = {
+		name = <<Then it is autumn>>
+		trigger = { NOT = { event_target:wc_suspect = { is_alive = yes } } }
+		piety = 10
+	}
+	after = { clr_character_flag = wc_true_leaf }
+}
+
+# Poder: a tigela vermelha
+character_event = {
+	id = circle.25
+	desc = <<The bowl is weirwood, and older than anyone who has used it. The paste in it is bitter. It needs something warm to wake it, and it has only ever taken one thing. You roll up your sleeve. Who is it for?>>
+	picture = GFX_evt_shaman
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	immediate = {
+		random_courtier_or_vassal = {
+			limit = {
+				wc_sick_trigger = yes
+				NOT = { character = ROOT }
+				OR = { is_close_relative = ROOT is_married = ROOT is_friend = ROOT }
+			}
+			save_event_target_as = wc_dear
+		}
+		random_courtier_or_vassal = {
+			limit = {
+				wc_sick_trigger = yes
+				NOT = { character = ROOT }
+				NOT = { is_close_relative = ROOT }
+				NOT = { is_married = ROOT }
+				NOT = { is_friend = ROOT }
+			}
+			save_event_target_as = wc_other
+		}
+	}
+	option = {
+		name = <<For me. I will drink it myself>>
+		trigger = { wc_sick_trigger = yes }
+		ai_chance = { factor = 100 }
+		wc_cure_effect = yes
+		add_character_modifier = { name = wc_blood_given days = 365 }
+	}
+	option = {
+		name = <<For [wc_dear.GetFirstName]>>
+		trigger = { event_target:wc_dear = { is_alive = yes } }
+		ai_chance = { factor = 80 }
+		event_target:wc_dear = {
+			wc_cure_effect = yes
+			opinion = { who = ROOT modifier = opinion_grateful years = 10 }
+		}
+		add_character_modifier = { name = wc_blood_given days = 365 }
+	}
+	option = {
+		name = <<For [wc_other.GetTitledFirstName], who has nobody else>>
+		trigger = { event_target:wc_other = { is_alive = yes } }
+		ai_chance = { factor = 20 modifier = { factor = 3 trait = kind } modifier = { factor = 3 trait = charitable } }
+		event_target:wc_other = {
+			wc_cure_effect = yes
+			opinion = { who = ROOT modifier = opinion_grateful years = 10 }
+		}
+		add_character_modifier = { name = wc_blood_given days = 365 }
+		piety = 50
+	}
+	option = {
+		name = <<Put the bowl away. I have no blood to spare>>
+		ai_chance = { factor = 1 }
+		change_society_currency = 50
+	}
+}
+
+# Poder: chamar um animal
+character_event = {
+	id = circle.30
+	desc = <<You have slept nine nights in the open with raw meat beside you. Every morning it was gone and there were tracks. Tonight you did not sleep. There are eyes at the edge of the dark, more than one pair, and each of them is waiting to be asked. You can only ask once.>>
+	picture = GFX_wolf
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	option = {
+		name = <<The crow, who has been laughing at me all week>>
+		ai_chance = { factor = 30 modifier = { factor = 3 trait = gregarious } }
+		add_trait = crow
+		wc_become_skinchanger_effect = yes
+		wc_feed_1_effect = yes
+	}
+	option = {
+		name = <<The boar. He looks as if he knows me from somewhere>>
+		ai_chance = { factor = 20 modifier = { factor = 3 trait = wroth } }
+		random_list = {
+			80 = { add_trait = boar wc_become_skinchanger_effect = yes }
+			20 = { add_trait = wounded }
+		}
+		wc_feed_1_effect = yes
+	}
+	option = {
+		name = <<The eagle on the high rock. She has not come any closer in nine days>>
+		trigger = {
+			OR = {
+				wc_far_north_trigger = yes
+				location = { OR = { terrain = mountain terrain = hills } }
+			}
+		}
+		ai_chance = { factor = 15 modifier = { factor = 3 trait = patient } }
+		random_list = {
+			50 = { add_trait = eagle wc_become_skinchanger_effect = yes }
+			50 = { change_society_currency = 100 }
+		}
+		wc_feed_1_effect = yes
+	}
+	option = {
+		name = <<The wolf, who has a torn ear and no pack>>
+		trigger = { society_rank >= 3 }
+		ai_chance = { factor = 30 modifier = { factor = 3 trait = brave } }
+		random_list = {
+			85 = { add_trait = wolf wc_become_skinchanger_effect = yes }
+			15 = { add_trait = wounded }
+		}
+		wc_feed_2_effect = yes
+	}
+	option = {
+		name = <<The shadowcat. I only ever see where it has just been>>
+		trigger = {
+			society_rank >= 3
+			OR = {
+				wc_north_trigger = yes
+				location = { region = world_vale }
+			}
+		}
+		ai_chance = { factor = 20 modifier = { factor = 3 trait = deceitful } }
+		random_list = {
+			65 = { add_trait = shadowcat wc_become_skinchanger_effect = yes }
+			35 = { add_trait = wounded }
+		}
+		wc_feed_2_effect = yes
+	}
+	option = {
+		name = <<The brown bear. She was here first, really>>
+		trigger = { society_rank >= 3 }
+		ai_chance = { factor = 10 modifier = { factor = 3 trait = strong } }
+		random_list = {
+			60 = { add_trait = brownbear wc_become_skinchanger_effect = yes }
+			40 = { add_trait = severely_injured }
+		}
+		wc_feed_2_effect = yes
+	}
+	option = {
+		name = <<None of them. Throw the meat, and go in to the fire>>
+		ai_chance = { factor = 5 }
+		change_society_currency = 200
+	}
+}
+
+# Poder: o grande bicho. Um so na vida
+character_event = {
+	id = circle.31
+	desc = <<The small ones come to be fed. The great ones do not come. You have to go to where they are, without a spear, and open the door from your side, and hope that what is behind it is not hungry. Three of us have tried in your lifetime. You knew one of them, before.>>
+	picture = GFX_evt_mysterious_forest
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	option = {
+		name = <<The great elk, in the birch woods. They say he lets the dying ride him>>
+		ai_chance = { factor = 40 }
+		random_list = {
+			70 = { character_event = { id = circle.36 } }
+			30 = { add_trait = wounded }
+		}
+		wc_feed_1_effect = yes
+	}
+	option = {
+		name = <<The direwolf. South of here they think there are none left>>
+		ai_chance = { factor = 25 }
+		random_list = {
+			50 = { character_event = { id = circle.37 } }
+			50 = { add_trait = severely_injured }
+		}
+		wc_feed_2_effect = yes
+	}
+	option = {
+		name = <<The snow bear, out on the ice>>
+		trigger = { wc_far_north_trigger = yes }
+		ai_chance = { factor = 25 }
+		random_list = {
+			45 = { character_event = { id = circle.38 } }
+			55 = { add_trait = severely_injured }
+		}
+		wc_feed_3_effect = yes
+	}
+	option = {
+		name = <<The old mammoth who walks behind the giants>>
+		trigger = { wc_far_north_trigger = yes }
+		ai_chance = { factor = 10 }
+		random_list = {
+			30 = { character_event = { id = circle.39 } }
+			70 = { add_trait = severely_injured }
+		}
+		wc_feed_3_effect = yes
+	}
+	option = {
+		name = <<I did know her. No. Not this winter>>
+		ai_chance = { factor = 20 }
+		change_society_currency = 400
+	}
+}
+character_event = {
+	id = circle.36
+	desc = <<He is taller than your doorway, and so old that moss grows on him. When you open the door he is standing on the other side of it already, as if he had been wondering when you would come. It is very quiet in there. It smells of bark. You could stay all day.>>
+	picture = GFX_evt_mysterious_forest
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	option = {
+		name = <<Walk home beside him>>
+		add_trait = ae_elk
+		wc_become_skinchanger_effect = yes
+		wc_warg_line_effect = yes
+	}
+}
+character_event = {
+	id = circle.37
+	desc = <<It is like falling into a river. She does not push you out. She takes you by the scruff, looks you over, and decides, and for a moment you see yourself through her: small, badly made, smelling of smoke, hers. In the morning there are tracks around your tent as wide as your two hands.>>
+	picture = GFX_wolf
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	option = {
+		name = <<Find her a name, and hope that she likes it>>
+		add_trait = direwolf
+		wc_become_skinchanger_effect = yes
+		wc_warg_line_effect = yes
+		wc_name_direwolf_effect = yes
+	}
+}
+character_event = {
+	id = circle.38
+	desc = <<There is nothing in there but hunger and white. You held on for as long as it takes to boil water, and they tell you that you screamed the whole time. Then the bear sat down on the ice, like a dog, and sighed. It has followed you home. It will never like you.>>
+	picture = GFX_snowbear
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	option = {
+		name = <<We will need more fish. A great deal more fish>>
+		add_trait = snowbear
+		wc_become_skinchanger_effect = yes
+		wc_warg_line_effect = yes
+	}
+}
+character_event = {
+	id = circle.39
+	desc = <<She remembers the ice before the Wall. She remembers every one of her dead, and where each of them lies, and she showed you all of them before she let you see anything else. The giants watched you come down the hill with your hand on her leg. One of them took off his hat.>>
+	picture = GFX_evt_giants
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	option = {
+		name = <<Bow to her. Then bow to them>>
+		add_trait = ae_mammoth
+		wc_become_skinchanger_effect = yes
+		wc_warg_line_effect = yes
+	}
+}
+
+# Poder: sair na pele do bicho. Cada um serve para uma coisa
+character_event = {
+	id = circle.35
+	desc = <<You lie down and tell them not to wake you. It is easy now. There is a moment like missing a step in the dark, and then you have four feet or none, and the whole night smells of something. Behind you, in a warm room, someone is breathing with your chest.>>
+	picture = GFX_green_dream
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	option = {
+		name = <<As the crow. Sit under my enemies' windows and listen>>
+		trigger = { trait = crow }
+		ai_chance = { factor = 30 }
+		add_character_modifier = { name = wc_borrowed_eyes days = 730 }
+		wc_feed_1_effect = yes
+	}
+	option = {
+		name = <<As the eagle. Count their fires from above>>
+		trigger = { trait = eagle }
+		ai_chance = { factor = 30 modifier = { factor = 3 war = yes } }
+		add_character_modifier = { name = wc_high_eyes days = 730 }
+		wc_feed_1_effect = yes
+	}
+	option = {
+		name = <<As the shadowcat. Learn who sleeps lightly>>
+		trigger = { trait = shadowcat }
+		ai_chance = { factor = 30 }
+		add_character_modifier = { name = wc_soft_feet days = 730 }
+		wc_feed_1_effect = yes
+	}
+	option = {
+		name = <<As the wolf. My people are hungry, and I know where the deer are>>
+		trigger = { OR = { trait = wolf trait = direwolf trait = dog } }
+		ai_chance = { factor = 30 }
+		wealth = 25
+		prestige = 50
+		wc_feed_1_effect = yes
+	}
+	option = {
+		name = <<With tusks, or claws. Learn how it feels not to be afraid>>
+		trigger = { OR = { trait = boar trait = brownbear trait = snowbear trait = direwolf } }
+		ai_chance = { factor = 25 modifier = { factor = 3 war = yes } }
+		add_character_modifier = { name = wc_tooth_and_claw days = 730 }
+		wc_feed_2_effect = yes
+	}
+	option = {
+		name = <<Walk the old herd paths, and remember where they go>>
+		trigger = { OR = { trait = ae_elk trait = ae_mammoth trait = sea_lion trait = whale } }
+		ai_chance = { factor = 40 }
+		add_character_modifier = { name = wc_deep_paths days = 730 }
+		wc_feed_1_effect = yes
+	}
+	option = {
+		name = <<Go nowhere. Stay out until somebody comes to shake me>>
+		ai_chance = { factor = 5 }
+		change_society_currency = 200
+		wc_feed_2_effect = yes
+	}
+	after = { wc_become_skinchanger_effect = yes }
+}
+
+# Poder: entrar na arvore. A estacao presa as raizes e o preco
+character_event = {
+	id = circle.40
+	desc = <<There is a hollow under the oldest tree, and the roots in it have worn smooth where people have leaned. You sit down. You will be here until the season turns, and somebody will put water to your lips. What you see will be true. Nobody promises that it will be useful.>>
+	picture = GFX_godswood
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	option = {
+		name = <<Close my eyes>>
+		add_character_modifier = { name = wc_roots days = 100 }
+		wc_feed_2_effect = yes
+		hidden_tooltip = { character_event = { id = circle.41 days = 90 } }
+	}
+}
+character_event = {
+	id = circle.41
+	desc = <<You have been a sapling, and a post, and a gallows. You have watched a man you never met bury a sword under your roots four hundred years ago and weep. Now they are calling you, from a long way up. You could go. Further down there is a door, and light under it.>>
+	picture = GFX_green_dream
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	immediate = { remove_character_modifier = wc_roots }
+	option = {
+		name = <<Go up. They sound worried>>
+		ai_chance = { factor = 75 }
+		add_character_modifier = { name = wc_green_memory years = 5 }
+		piety = 50
+	}
+	option = {
+		name = <<I have come this far. Open the door>>
+		ai_chance = { factor = 25 modifier = { factor = 2 trait = brave } modifier = { factor = 0 trait = craven } }
+		custom_tooltip = { text = <<Behind it is the true sight, more often than not. The rest of the time the tree does not want to give you back.>> }
+		wc_feed_2_effect = yes
+		hidden_tooltip = {
+			random_list = {
+				60 = { character_event = { id = circle.42 days = 3 } }
+				40 = { character_event = { id = circle.43 days = 3 } }
+			}
+		}
+	}
+}
+character_event = {
+	id = circle.42
+	desc = {
+		text = <<Somebody was already there. A pale man sat in the roots, or the roots sat in him, and he turned one red eye on you without much interest. He was waiting for someone else. Far behind you, on the snow, there was a boy who could not walk, coming closer very slowly. "Not you," the pale man said, not unkindly. "But since you are here, look." You looked.>>
+		trigger = {
+			year = 8299
+			c_9268059 = { is_alive = yes }
+			NOT = { has_global_flag = wc_saw_bran }
+		}
+	}
+	desc = {
+		trigger = {
+			OR = {
+				NOT = { year = 8299 }
+				NOT = { c_9268059 = { is_alive = yes } }
+				has_global_flag = wc_saw_bran
+			}
+		}
+		text = <<It was only a room, and in it a child was asleep, and you knew without being told what she would do in thirty years and who would stand beside her. Then you were under the tree with water running down your chin. You have not told anyone. When you shut your eyes the room is still there. There are other rooms.>>
+	}
+	picture = GFX_green_dream
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	option = {
+		name = <<Learn to walk in it without falling>>
+		hidden_tooltip = {
+			if = {
+				limit = { year = 8299 c_9268059 = { is_alive = yes } }
+				set_global_flag = wc_saw_bran
+			}
+		}
+		if = {
+			limit = { NOT = { trait = greensight } }
+			add_trait = greensight
+		}
+		else_if = {
+			limit = { society_rank >= 4 NOT = { trait = ae_greenseer } }
+			add_trait = ae_greenseer
+		}
+		else = { change_society_currency = 300 }
+		add_character_modifier = { name = wc_green_memory years = 5 }
+	}
+}
+character_event = {
+	id = circle.43
+	desc = <<You wake, and cannot lift your arm. A root as thin as a thread has gone in at the wrist and out again at the elbow. It does not hurt. Someone is standing over you with a knife, asking you something, asking it again. It would be very quiet, if they stopped.>>
+	picture = GFX_godswood
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	option = {
+		name = <<Cut it. Cut it now>>
+		ai_chance = { factor = 80 }
+		add_trait = wounded
+		add_trait = stressed
+	}
+	option = {
+		name = <<Let it finish. I will find my own way out>>
+		ai_chance = { factor = 20 modifier = { factor = 0 NOT = { trait = zealous } } }
+		add_trait = lunatic
+		if = {
+			limit = { NOT = { trait = greensight } }
+			add_trait = greensight
+		}
+		add_character_modifier = { name = wc_green_memory years = 5 }
+	}
+}
+
+# Poder: chamar os animais
+character_event = {
+	id = circle.45
+	desc = <<It starts with the birds going quiet. Then the outriders stop coming back, and then their horses do. By the week's end nobody will go past the last fire to cut wood, on their side or on yours. You called them, and they came, and they do not know one army from another.>>
+	picture = GFX_wolf_attack
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = { name = <<Keep the children inside>> }
+}
+
+# Escondido, a cada 2 anos (on_society_bi_yearly_pulse): sorteia uma missao
+character_event = {
+	id = circle.50
+	hide_window = yes
+	is_triggered_only = yes
+	is_in_society = yes
+	capable_only = yes
+	prisoner = no
+	trigger = {
+		society_member_of = ae_weirwood_circle
+		has_any_quest = no
+		NOT = { has_character_modifier = quest_cooldown_timer }
+		NOT = { has_character_modifier = wc_roots }
+		NOT = { is_inaccessible_trigger = yes }
+	}
+	immediate = {
+		if = { # cortesao da IA: sem janela nem alvo, so o aprendizado
+			limit = { ai = yes is_ruler = no }
+			random = { chance = 50 change_society_currency = 150 }
+		}
+		else_if = {
+			limit = {
+				has_global_flag = long_night
+				NOT = { has_character_flag = wc_heard_silence }
+				capital_scope = { region = world_beyond_the_wall }
+			}
+			set_character_flag = wc_heard_silence
+			character_event = { id = circle.70 days = 10 random = 10 }
+		}
+		else = {
+			random_list = {
+				15 = {
+					trigger = {
+						society_rank >= 3
+						wc_far_north_trigger = yes
+						NOT = { has_character_flag = wc_guide_met }
+						NOT = { has_character_flag = wc_guide_gone }
+					}
+					character_event = { id = circle.150 days = 10 random = 20 }
+				}
+				30 = {
+					trigger = {
+						has_character_flag = wc_guide_met
+						NOT = { has_character_flag = wc_guide_asked }
+						is_landed = yes
+					}
+					character_event = { id = circle.152 days = 10 random = 20 }
+				}
+				10 = {
+					trigger = {
+						any_society_member = {
+							same_society_as = ROOT
+							trait = ae_treebound
+							NOT = { character = ROOT }
+						}
+					}
+					character_event = { id = circle.85 days = 10 random = 20 }
+				}
+				25 = { society_quest_event = { id = circle.100 days = 10 random = 20 } }
+				25 = {
+					trigger = { any_courtier = { wc_pupil_trigger = yes } }
+					society_quest_event = { id = circle.110 days = 10 random = 20 }
+				}
+				20 = {
+					trigger = { is_landed = yes }
+					society_quest_event = { id = circle.120 days = 10 random = 20 }
+				}
+				20 = {
+					trigger = { any_independent_ruler = { count = 2 wc_clan_trigger = yes } }
+					society_quest_event = { id = circle.130 days = 10 random = 20 }
+				}
+				15 = {
+					trigger = {
+						society_rank >= 3
+						NOT = { has_character_flag = wc_breaker }
+					}
+					society_quest_event = { id = circle.140 days = 10 random = 20 }
+				}
+			}
+		}
+	}
+}
+
+# A Fera, primeiro aviso
+character_event = {
+	id = circle.60
+	desc = <<You wake with a taste in your mouth that you know at once and do not want to name. Your bed is dry. Your hands are clean. It was not your mouth. But you lie there for a while, and what you are thinking is that you are still hungry.>>
+	picture = GFX_wolf
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	option = {
+		name = <<No more, until the snow melts. I will learn to sleep like other people>>
+		ai_chance = { factor = 60 modifier = { factor = 2 trait = patient } modifier = { factor = 0.5 trait = ambitious } }
+		change_society_currency = -100
+		wc_starve_effect = yes
+	}
+	option = {
+		name = <<It was a dream about supper>>
+		ai_chance = { factor = 40 }
+		random = { chance = 25 add_trait = wroth }
+	}
+}
+# Segundo aviso
+character_event = {
+	id = circle.61
+	desc = <<Someone put a hand on your shoulder at table, only to pass the salt. They have a bandage on it now. What you remember is the sound you made, and how the whole hall went still, the way deer do. You used to like it when they touched your shoulder.>>
+	picture = GFX_evt_leaving_table_angrily
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	option = {
+		name = <<Sit with them every evening, however long it takes>>
+		ai_chance = { factor = 60 modifier = { factor = 2 trait = kind } modifier = { factor = 2 trait = content } }
+		change_society_currency = -150
+		wc_starve_effect = yes
+	}
+	option = {
+		name = <<Eat outside. It is quieter there>>
+		ai_chance = { factor = 40 modifier = { factor = 2 trait = shy } }
+		add_character_modifier = { name = wc_half_wild years = 5 }
+		any_spouse = { opinion = { who = ROOT modifier = opinion_afraid years = 5 } }
+		any_child = {
+			limit = { is_adult = yes }
+			opinion = { who = ROOT modifier = opinion_afraid years = 5 }
+		}
+	}
+}
+# A escolha
+character_event = {
+	id = circle.62
+	desc = <<Two days this time. They had begun to talk about burning you. You heard them, from the edge of the trees, and it took you a long while to understand that the words were about the thing on the bed. The eldest is waiting when you sit up. She does not look angry. "One of you is going to have to stay out," she says. "I can't choose for you. I did not choose well myself.">>
+	picture = GFX_godswood
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	option = {
+		name = <<Let it go. Stand at the trees and tell it to run>>
+		ai_chance = { factor = 60 modifier = { factor = 2 trait = kind } modifier = { factor = 0.5 trait = ambitious } }
+		wc_lose_animals_effect = yes
+		custom_tooltip = { text = <<You will never wear another skin. Your sleep will be your own.>> }
+		add_character_modifier = { name = wc_empty years = 3 }
+		hidden_tooltip = {
+			set_character_flag = wc_gift_buried
+			set_variable = { which = wc_beast value = 0 }
+		}
+	}
+	option = {
+		name = <<I am not leaving it out there alone>>
+		ai_chance = { factor = 40 modifier = { factor = 2 trait = brave } modifier = { factor = 2 trait = lunatic } }
+		custom_tooltip = { text = <<You keep the gift, and there will be no more warnings. The people who knew you will go on missing you.>> }
+		add_character_modifier = { name = wc_beast_within duration = -1 }
+	}
+}
+
+# A Longa Noite: o Circulo sente antes. E aviso, nao solucao
+character_event = {
+	id = circle.70
+	desc = <<The trees have stopped. You put your forehead to the bark as you have every day for years, and there is nobody there. The others felt it on the same night, a hundred miles apart. In the north the snow has begun to fall straight down, with no wind at all. You have a few weeks more than anyone else will get.>>
+	picture = GFX_evt_white_shadows
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	option = {
+		name = <<Empty the far camps. Leave the tents standing>>
+		trigger = { is_landed = yes }
+		ai_chance = { factor = 60 }
+		capital_scope = { add_province_modifier = { name = wc_moved_south duration = 730 } }
+	}
+	option = {
+		name = <<Send word to the crows. They won't thank us for it>>
+		trigger = { d_nightswatch = { has_holder = yes holder_scope = { NOT = { character = ROOT } } } }
+		ai_chance = { factor = 30 }
+		prestige = -25
+		d_nightswatch = { holder_scope = { opinion = { who = ROOT modifier = opinion_grateful years = 10 } } }
+	}
+	option = {
+		name = <<Go to the one with the gold eyes. She has seen this once already>>
+		trigger = { has_character_flag = wc_guide_met }
+		ai_chance = { factor = 50 }
+		custom_tooltip = { text = <<She gives you a skin full of black glass, and does not come out of the cave to say goodbye.>> }
+		add_character_modifier = { name = wc_black_glass years = 2 }
+	}
+	option = {
+		name = <<Say nothing yet. Let them sleep>>
+		ai_chance = { factor = 10 }
+		add_trait = stressed
+	}
+}
+
+# Missao: a arvore esquecida
+society_quest_event = {
+	id = circle.100
+	desc = <<There is a heart tree nobody has sat under in living memory. The crows know where it is, and so do the oldest of us, but not in a way that they can put into words. Go up the frozen stream, they say, and when you feel that you should turn back, don't.>>
+	is_triggered_only = yes
+	trigger = { society_member_of = ae_weirwood_circle has_any_quest = no }
+	option = {
+		name = ACCEPT
+		ai_chance = { factor = 100 }
+		set_quest = quest_wc_lost_tree
+		hidden_tooltip = { character_event = { id = circle.101 days = 45 random = 30 } }
+	}
+	option = {
+		name = DECLINE
+		ai_chance = { factor = 0 }
+		custom_tooltip = { text = decline_quest_tooltip }
+		add_character_modifier = { name = quest_cooldown_timer hidden = yes days = 1000 }
+	}
+}
+character_event = {
+	id = circle.101
+	desc = <<It is there. The face is small, and somebody carved it badly and with love. There are axe marks in the trunk, years old and healed over. Below them, where a person would kneel, lies a ring of white stones, and in the ring are a wooden doll and a tooth.>>
+	picture = GFX_godswood
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	trigger = { has_quest = quest_wc_lost_tree }
+	option = {
+		name = <<Clear the snow from the stones, and tell the others the way>>
+		ai_chance = { factor = 60 }
+		clr_quest = quest_wc_lost_tree
+		change_society_currency = 200
+		piety = 50
+	}
+	option = {
+		name = <<Take a fallen branch home. Fallen, I will swear to it>>
+		ai_chance = { factor = 20 modifier = { factor = 3 trait = greedy } }
+		clr_quest = quest_wc_lost_tree
+		change_society_currency = 100
+		wealth = 40
+	}
+	option = {
+		name = <<Stay the night, and find out who left the doll>>
+		ai_chance = { factor = 20 }
+		clr_quest = quest_wc_lost_tree
+		change_society_currency = 300
+		wc_feed_1_effect = yes
+	}
+	after = { wc_quest_rest_effect = yes }
+}
+
+# Missao: ensinar um adulto da corte
+society_quest_event = {
+	id = circle.110
+	desc = <<One of yours talks in the night, in a voice that is not quite right, and says in the morning that it was nothing. We said that too. Somebody should sit down with [wc_pupil.GetFirstName] before it goes wrong.>>
+	is_triggered_only = yes
+	trigger = {
+		society_member_of = ae_weirwood_circle
+		has_any_quest = no
+		any_courtier = { wc_pupil_trigger = yes }
+	}
+	immediate = {
+		random_courtier = {
+			limit = { wc_pupil_trigger = yes wc_gifted_trigger = yes }
+			save_event_target_as = wc_pupil
+		}
+		if = {
+			limit = { NOT = { event_target:wc_pupil = { is_alive = yes } } }
+			random_courtier = {
+				limit = { wc_pupil_trigger = yes }
+				save_event_target_as = wc_pupil
+			}
+		}
+	}
+	quest_target = event_target:wc_pupil
+	option = {
+		name = ACCEPT
+		ai_chance = { factor = 100 }
+		event_target:wc_pupil = {
+			show_scope_change = no
+			set_quest_target = { id = quest_wc_teach holder = ROOT }
+		}
+		hidden_tooltip = { character_event = { id = circle.111 days = 90 random = 30 } }
+	}
+	option = {
+		name = DECLINE
+		ai_chance = { factor = 0 }
+		custom_tooltip = { text = decline_quest_tooltip }
+		add_character_modifier = { name = quest_cooldown_timer hidden = yes days = 1000 }
+	}
+}
+character_event = {
+	id = circle.111
+	picture = GFX_evt_teaching_moment
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	trigger = { has_quest = quest_wc_teach }
+	desc = {
+		text = <<Three months of cold mornings, and [wc_pupil.GetFirstName] can nearly do it. Nearly is the dangerous part. Yesterday there was a hare in the snow with its heart burst from fright, and [wc_pupil.GetFirstName] sat beside it a long time without speaking. The others say there is a faster way. You were taught by the faster way.>>
+		trigger = { event_target:wc_pupil = { is_alive = yes society_member_of = ae_weirwood_circle } }
+	}
+	desc = {
+		text = <<Three months of cold mornings, and [wc_pupil.GetFirstName] can nearly hear it. Nearly is the dangerous part. You find the blankets empty at dawn, and footprints going out to the tree and coming back again, over and over, in the same track. The others say there is a faster way. You were taught by the faster way.>>
+		trigger = { event_target:wc_pupil = { is_alive = yes NOT = { society_member_of = ae_weirwood_circle } } }
+	}
+	desc = {
+		text = <<There is nobody left to teach. You go out to the tree anyway, at the usual hour, and find that you had been looking forward to it.>>
+		trigger = { NOT = { event_target:wc_pupil = { is_alive = yes } } }
+	}
+	option = {
+		name = <<Slowly. We have all winter>>
+		trigger = { event_target:wc_pupil = { is_alive = yes } }
+		ai_chance = { factor = 60 modifier = { factor = 2 trait = patient } }
+		clr_quest = quest_wc_teach
+		change_society_currency = 200
+		event_target:wc_pupil = {
+			opinion = { who = ROOT modifier = opinion_grateful years = 10 }
+			if = {
+				limit = { is_in_society = no is_adult = yes prisoner = no }
+				join_society = ae_weirwood_circle
+			}
+		}
+	}
+	option = {
+		name = <<The faster way. One night, no fire, and the door barred>>
+		trigger = { event_target:wc_pupil = { is_alive = yes } }
+		ai_chance = { factor = 15 modifier = { factor = 4 trait = cruel } modifier = { factor = 0 trait = kind } }
+		clr_quest = quest_wc_teach
+		change_society_currency = 300
+		event_target:wc_pupil = {
+			add_trait = ill
+			opinion = { who = ROOT modifier = opinion_afraid years = 10 }
+			if = {
+				limit = { is_in_society = no is_adult = yes prisoner = no }
+				join_society = ae_weirwood_circle
+			}
+		}
+	}
+	option = {
+		name = <<Go home, [wc_pupil.GetFirstName]. Forget this. Have a good life>>
+		trigger = { event_target:wc_pupil = { is_alive = yes } }
+		ai_chance = { factor = 25 modifier = { factor = 2 trait = kind } }
+		clr_quest = quest_wc_teach
+		change_society_currency = 50
+		event_target:wc_pupil = { opinion = { who = ROOT modifier = opinion_happy years = 10 } }
+	}
+	option = {
+		name = <<Sit there until it gets light>>
+		trigger = { NOT = { event_target:wc_pupil = { is_alive = yes } } }
+		clr_quest = quest_wc_teach
+		piety = 25
+	}
+	after = { wc_quest_rest_effect = yes }
+}
+
+# Missao: queimar os mortos
+society_quest_event = {
+	id = circle.120
+	desc = <<The ground has been too hard to dig, and people have got into the way of leaning their dead against the north side of the woodshed until spring. You know why that will not do. Go from hearth to hearth. Bring wood, and bring patience.>>
+	is_triggered_only = yes
+	trigger = { society_member_of = ae_weirwood_circle has_any_quest = no is_landed = yes }
+	option = {
+		name = ACCEPT
+		ai_chance = { factor = 100 }
+		set_quest = quest_wc_burn_dead
+		hidden_tooltip = { character_event = { id = circle.121 days = 30 random = 20 } }
+	}
+	option = {
+		name = DECLINE
+		ai_chance = { factor = 0 }
+		custom_tooltip = { text = decline_quest_tooltip }
+		add_character_modifier = { name = quest_cooldown_timer hidden = yes days = 1000 }
+	}
+}
+character_event = {
+	id = circle.121
+	desc = <<At the last hearth a woman stands in front of the door with a skinning knife. Her son is inside. He is grown, and he has been dead for nine days, and she has combed his hair. "He is only cold," she says. She knows that he isn't. Your people look at you. It will be dark soon.>>
+	picture = GFX_evt_died_funeral
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	trigger = { has_quest = quest_wc_burn_dead }
+	option = {
+		name = <<Hold her, and do it now>>
+		ai_chance = { factor = 35 modifier = { factor = 0.3 trait = kind } }
+		clr_quest = quest_wc_burn_dead
+		change_society_currency = 250
+		prestige = -50
+	}
+	option = {
+		name = <<Send the others home. Sit down with her until she is ready>>
+		ai_chance = { factor = 45 modifier = { factor = 2 trait = kind } modifier = { factor = 2 trait = patient } }
+		clr_quest = quest_wc_burn_dead
+		change_society_currency = 150
+		piety = 50
+		random = { chance = 15 add_trait = stressed }
+	}
+	option = {
+		name = <<Leave him to her. Tie his hands, at least>>
+		ai_chance = { factor = 20 }
+		clr_quest = quest_wc_burn_dead
+		change_society_currency = 50
+		hidden_tooltip = { random = { chance = 40 character_event = { id = circle.122 days = 20 random = 20 } } }
+	}
+	after = { wc_quest_rest_effect = yes }
+}
+character_event = {
+	id = circle.122
+	desc = <<The door had been opened from the inside. The ropes were on the floor, still tied. They found her a little way into the trees, and she did not look frightened. There was one set of tracks beyond her, going north, and whoever made them had not been in any hurry.>>
+	picture = GFX_evt_mysterious_forest
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	option = {
+		name = <<Tell everyone exactly what happened here>>
+		ai_chance = { factor = 60 modifier = { factor = 3 trait = honest } }
+		prestige = -50
+		change_society_currency = 100
+	}
+	option = {
+		name = <<It was wolves. It has to have been wolves>>
+		ai_chance = { factor = 40 modifier = { factor = 3 trait = deceitful } }
+		add_trait = stressed
+	}
+}
+
+# Missao: a paz entre dois clas
+society_quest_event = {
+	id = circle.130
+	desc = <<Two chiefs are going to spill blood over a lake, [wc_clan_a.GetTitledFirstName] and [wc_clan_b.GetTitledFirstName]. Both of them were taught as children not to raise a hand in front of a heart tree. Get them to stand in front of one.>>
+	is_triggered_only = yes
+	trigger = {
+		society_member_of = ae_weirwood_circle
+		has_any_quest = no
+		any_independent_ruler = { count = 2 wc_clan_trigger = yes }
+	}
+	immediate = {
+		random_independent_ruler = {
+			limit = { wc_clan_trigger = yes }
+			save_event_target_as = wc_clan_a
+		}
+		random_independent_ruler = {
+			limit = { wc_clan_trigger = yes NOT = { character = event_target:wc_clan_a } }
+			save_event_target_as = wc_clan_b
+		}
+	}
+	option = {
+		name = ACCEPT
+		ai_chance = { factor = 100 }
+		set_quest = quest_wc_peace
+		hidden_tooltip = { character_event = { id = circle.131 days = 30 random = 20 } }
+	}
+	option = {
+		name = DECLINE
+		ai_chance = { factor = 0 }
+		custom_tooltip = { text = decline_quest_tooltip }
+		add_character_modifier = { name = quest_cooldown_timer hidden = yes days = 1000 }
+	}
+}
+character_event = {
+	id = circle.131
+	desc = <<They have left their axes outside the ring of stones, which took all morning. One says his grandfather fished the lake. The other says her grandmother drowned in it, and that this counts for more. Neither of them has looked at the fish drying on the other's sledge, and there are not many.>>
+	picture = GFX_evt_wildlings
+	border = GFX_event_normal_frame_diplomacy
+	is_triggered_only = yes
+	trigger = { has_quest = quest_wc_peace }
+	option = {
+		name = <<The lake goes to [wc_clan_a.GetFirstName]>>
+		trigger = { event_target:wc_clan_a = { is_alive = yes } event_target:wc_clan_b = { is_alive = yes } }
+		ai_chance = { factor = 25 }
+		clr_quest = quest_wc_peace
+		change_society_currency = 150
+		event_target:wc_clan_a = { opinion = { who = ROOT modifier = opinion_grateful years = 10 } }
+		event_target:wc_clan_b = { opinion = { who = ROOT modifier = opinion_angry years = 10 } }
+	}
+	option = {
+		name = <<The lake goes to [wc_clan_b.GetFirstName]>>
+		trigger = { event_target:wc_clan_a = { is_alive = yes } event_target:wc_clan_b = { is_alive = yes } }
+		ai_chance = { factor = 25 }
+		clr_quest = quest_wc_peace
+		change_society_currency = 150
+		event_target:wc_clan_b = { opinion = { who = ROOT modifier = opinion_grateful years = 10 } }
+		event_target:wc_clan_a = { opinion = { who = ROOT modifier = opinion_angry years = 10 } }
+	}
+	option = {
+		name = <<Nobody owns it. You will cut the ice together, and I will count the fish>>
+		trigger = {
+			diplomacy = 10
+			event_target:wc_clan_a = { is_alive = yes }
+			event_target:wc_clan_b = { is_alive = yes }
+		}
+		ai_chance = { factor = 100 }
+		clr_quest = quest_wc_peace
+		change_society_currency = 250
+		event_target:wc_clan_a = { opinion = { who = ROOT modifier = opinion_happy years = 10 } }
+		event_target:wc_clan_b = { opinion = { who = ROOT modifier = opinion_happy years = 10 } }
+	}
+	option = {
+		name = <<Then take your axes back. The gods have seen you both>>
+		ai_chance = { factor = 10 }
+		clr_quest = { id = quest_wc_peace failure = yes }
+		prestige = -25
+	}
+	after = { wc_quest_rest_effect = yes }
+}
+
+# Missao: quem entrou na mente de uma pessoa
+society_quest_event = {
+	id = circle.140
+	desc = <<There are few laws among us, and only one that everybody remembers. You do not go into a person. Someone has. A trader saw him in the hills, an old man sitting very still, and beside him a grown lad who finished his sentences. We are asking you, because you are strong enough, and because you will understand it.>>
+	is_triggered_only = yes
+	trigger = { society_member_of = ae_weirwood_circle has_any_quest = no society_rank >= 3 }
+	option = {
+		name = ACCEPT
+		ai_chance = { factor = 100 }
+		set_character_flag = wc_breaker
+		set_quest = quest_wc_lawbreaker
+		hidden_tooltip = { character_event = { id = circle.141 days = 40 random = 20 } }
+	}
+	option = {
+		name = DECLINE
+		ai_chance = { factor = 0 }
+		custom_tooltip = { text = decline_quest_tooltip }
+		add_character_modifier = { name = quest_cooldown_timer hidden = yes days = 1000 }
+	}
+}
+character_event = {
+	id = circle.141
+	desc = <<The old man does not get up. It is the lad who speaks, politely, in an old man's voice. He says that his own body is dying, and that this one was wasted on a fool. He says that nobody ever told you how easy it is. He offers you a seat by the fire. Behind the lad's eyes, for a moment, somebody else looks out at you, and cannot say a word.>>
+	picture = GFX_evt_hooded_figure_hf
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	trigger = { has_quest = quest_wc_lawbreaker }
+	option = {
+		name = <<Kill the old man, quickly, and catch the lad when he falls>>
+		ai_chance = { factor = 70 }
+		clr_quest = quest_wc_lawbreaker
+		change_society_currency = 300
+		piety = 50
+	}
+	option = {
+		name = <<Kill them both. I can't be sure which of them is left>>
+		ai_chance = { factor = 20 modifier = { factor = 3 trait = cruel } modifier = { factor = 0 trait = kind } }
+		clr_quest = quest_wc_lawbreaker
+		change_society_currency = 200
+		add_trait = stressed
+	}
+	option = {
+		name = <<Sit down. Ask him how>>
+		ai_chance = { factor = 5 modifier = { factor = 4 trait = ambitious } modifier = { factor = 0 trait = honest } modifier = { factor = 0 trait = kind } }
+		clr_quest = { id = quest_wc_lawbreaker failure = yes }
+		add_character_modifier = { name = wc_other_skin years = 10 }
+		wc_feed_3_effect = yes
+		custom_tooltip = { text = <<You will know what people are about to say. Sooner or later the Circle will know why.>> }
+		hidden_tooltip = { character_event = { id = circle.142 days = 400 random = 500 } }
+	}
+	after = { wc_quest_rest_effect = yes }
+}
+character_event = {
+	id = circle.142
+	desc = <<They come on foot, seven of them, and stop at the distance where one stops for a sick dog. You have known some of them for twenty years. The eldest is crying, and it does not seem to get in the way of what she is saying. She says a name. It is the name of the girl who brings your firewood.>>
+	picture = GFX_evt_wildlings
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	trigger = { has_character_modifier = wc_other_skin }
+	immediate = { remove_character_modifier = wc_other_skin }
+	option = {
+		name = <<Kneel in the snow. I will never do it again>>
+		trigger = { society_member_of = ae_weirwood_circle }
+		ai_chance = { factor = 70 }
+		change_society_currency = -500
+		piety = -50
+		wc_starve_effect = yes
+	}
+	option = {
+		name = <<Seven is not many>>
+		ai_chance = { factor = 30 }
+		add_trait = wounded
+		prestige = -100
+		if = {
+			limit = { society_member_of = ae_weirwood_circle }
+			leave_society = yes
+		}
+		hidden_tooltip = { add_character_modifier = { name = wc_refused years = 20 } }
+	}
+}
+
+# O fim do caminho: um com a arvore. Dois avisos antes
+character_event = {
+	id = circle.80
+	desc = <<"It is not dying," says the eldest. "I would tell you if it were." Then she tells you what it is. You will sit down, and not get up again. Your lands will go to your heir on that same day, and your name will be for other people to use. The roots will feed you. You will see everything there is, and be able to help with almost none of it.>>
+	picture = GFX_godswood
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	option = {
+		name = <<Give me one more evening with them>>
+		ai_chance = { factor = 40 }
+		custom_tooltip = { text = <<This is the end of the road. There is one more chance to turn back. After that your heir rules, and a player goes on as the heir.>> }
+		hidden_tooltip = { character_event = { id = circle.81 days = 7 } }
+	}
+	option = {
+		name = <<Not yet. I am still needed up here>>
+		ai_chance = { factor = 60 }
+	}
+}
+character_event = {
+	id = circle.81
+	desc = <<There was too much food, and somebody sang. Nobody said why they had all come. Now it is almost light, and the hollow under the tree has been swept, which makes you want to laugh. Someone has put a blanket in it. The leaves are moving, and there is no wind.>>
+	picture = GFX_godswood
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	trigger = {
+		society_member_of = ae_weirwood_circle
+		trait = ae_greenseer
+		prisoner = no
+		OR = { is_ruler = no current_heir = { is_alive = yes } }
+	}
+	option = {
+		name = <<Fold the blanket. Give it to someone who gets cold. Sit down>>
+		ai_chance = { factor = 80 }
+		custom_tooltip = { text = <<You give up every title to your heir. You will never rule, marry or leave the tree again.>> }
+		if = {
+			limit = { NOT = { any_owned_bloodline = { has_bloodline_flag = ae_greenseer_line } } }
+			if = {
+				limit = { is_female = yes }
+				create_bloodline = { type = ae_greenseer_line inheritance = matrilineal }
+			}
+			else = { create_bloodline = { type = ae_greenseer_line } }
+		}
+		hidden_tooltip = {
+			change_society_currency = -500
+			set_variable = { which = wc_beast value = 0 }
+			set_character_flag = wc_gift_buried
+			set_society_grandmaster = yes
+		}
+		if = {
+			limit = { is_ruler = yes }
+			current_heir = { character_event = { id = circle.82 days = 3 } }
+			abdicate = yes
+		}
+		add_trait = ae_treebound
+	}
+	option = {
+		name = <<Get up. Go home. Eat what is left of the food>>
+		ai_chance = { factor = 20 }
+		change_society_currency = -100
+	}
+}
+character_event = {
+	id = circle.82
+	desc = <<They showed you the place, so that you would not look for a grave. The eyes were open. You said a few things about the harvest and the northern boundary, and felt foolish, and stood up to go. Behind you, every leaf on the tree turned over at once, like a hand.>>
+	picture = GFX_godswood
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	option = {
+		name = <<I will come back and tell you how it went>>
+		piety = 50
+	}
+}
+# Quem virou arvore fala com os outros, de vez em quando
+character_event = {
+	id = circle.85
+	desc = <<The leaves are not leaves today. There is somebody in them, somebody you have eaten with, trying to talk with a mouth made of wood. It takes until evening to get one word out. The word is your name. Then there are some others, slower still.>>
+	picture = GFX_godswood
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	option = {
+		name = <<Stay, and listen to all of it>>
+		ai_chance = { factor = 70 }
+		change_society_currency = 150
+		add_character_modifier = { name = wc_green_memory years = 1 }
+	}
+	option = {
+		name = <<Tell the tree the news. Nobody else will think of doing it>>
+		ai_chance = { factor = 30 modifier = { factor = 3 trait = kind } }
+		change_society_currency = 50
+		piety = 75
+	}
+}
+# O dom no sangue: ao ficar adulto (on_adulthood)
+character_event = {
+	id = circle.89
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		is_adult = yes
+		wc_gifted_trigger = no
+		NOT = { has_character_flag = brandon_stark }
+		wc_gift_in_blood_trigger = yes
+	}
+	immediate = {
+		random = {
+			chance = 12
+			modifier = { factor = 2 any_owned_bloodline = { has_bloodline_flag = ae_greenseer_line } }
+			character_event = { id = circle.90 days = 20 random = 40 }
+		}
+	}
+}
+character_event = {
+	id = circle.90
+	desc = <<It came late. You had been told what to look for when you were small, and nothing happened, and you were relieved, and then ashamed of being relieved. Last night you knew that the bridge was going to fall. This morning they are pulling a cart out of the river.>>
+	picture = GFX_green_dream
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	trigger = { wc_gifted_trigger = no }
+	option = {
+		name = <<Tell them. It is in the family, after all>>
+		ai_chance = { factor = 70 }
+		add_trait = greensight
+	}
+	option = {
+		name = <<Anyone could see that the bridge was rotten>>
+		ai_chance = { factor = 30 modifier = { factor = 3 trait = cynical } }
+		random = { chance = 30 add_trait = stressed }
+	}
+}
+
+# Os Filhos da Floresta: guia rara, so narrada. Nao cria personagem nenhum
+character_event = {
+	id = circle.150
+	desc = <<What you took for a child on the path has gold eyes and four fingers, and has been waiting for you, she says, since before the snow. She calls the trees by name. She calls you by a name too, and it is not yours, and she apologises. "You people go by so quickly," she says. "I had one of you before. I think he was your grandfather's grandfather. He also sat like that.">>
+	picture = GFX_evt_cotf
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	immediate = { set_character_flag = wc_guide_met }
+	option = {
+		name = <<Ask her to teach me>>
+		ai_chance = { factor = 60 }
+		change_society_currency = 300
+		random_list = {
+			40 = {
+				if = {
+					limit = { NOT = { trait = greensight } }
+					add_trait = greensight
+				}
+				else = { change_learning = 1 }
+			}
+			60 = { change_learning = 1 }
+		}
+		hidden_tooltip = { character_event = { id = circle.151 days = 200 random = 100 } }
+	}
+	option = {
+		name = <<Give her bread, and don't ask for anything>>
+		ai_chance = { factor = 30 modifier = { factor = 3 trait = kind } }
+		piety = 100
+		change_society_currency = 100
+		hidden_tooltip = { character_event = { id = circle.151 days = 200 random = 100 } }
+	}
+	option = {
+		name = <<There is nothing on this path. Keep walking>>
+		ai_chance = { factor = 10 modifier = { factor = 5 trait = cynical } }
+		hidden_tooltip = {
+			clr_character_flag = wc_guide_met
+			set_character_flag = wc_guide_gone
+		}
+	}
+}
+character_event = {
+	id = circle.151
+	desc = <<You ask her about the war, the old one. For a long time she only pulls the bark off a stick. "You came with axes," she says at last. "You burned the trees with us inside them. We were very frightened, and we were clever, and those are bad together. We made a thing to stop you." She puts the stick in the fire. "It did stop you, for a while. Then it did not stop.">>
+	picture = GFX_evt_cotf
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	trigger = { has_character_flag = wc_guide_met }
+	option = {
+		name = <<Why are you telling me this?>>
+		ai_chance = { factor = 60 }
+		custom_tooltip = { text = <<"Because you asked," she says. "The others wanted to know how to do it again.">> }
+		change_society_currency = 150
+	}
+	option = {
+		name = <<My people did that. I am sorry>>
+		ai_chance = { factor = 30 modifier = { factor = 3 trait = humble } }
+		prestige = -25
+		piety = 75
+	}
+	option = {
+		name = <<You made them. Then the dead are yours to answer for>>
+		ai_chance = { factor = 10 modifier = { factor = 4 trait = wroth } }
+		prestige = 25
+		custom_tooltip = { text = <<She nods. In the morning she is not there, and she does not come back.>> }
+		hidden_tooltip = {
+			clr_character_flag = wc_guide_met
+			set_character_flag = wc_guide_gone
+		}
+	}
+}
+character_event = {
+	id = circle.152
+	desc = <<She has never asked you for anything before. There is a stand of trees near your hall, young ones, seven of them. Your people have marked them for a roof. She has seen them all grown, she says, with faces, and somebody she knows inside each. It would take six hundred years. She understands that this is a long time to go without a roof.>>
+	picture = GFX_evt_cotf
+	border = GFX_event_normal_frame_religion
+	is_triggered_only = yes
+	trigger = { has_character_flag = wc_guide_met is_landed = yes }
+	immediate = { set_character_flag = wc_guide_asked }
+	option = {
+		name = <<Nobody touches them. Not me, and not my heirs>>
+		ai_chance = { factor = 60 modifier = { factor = 2 trait = zealous } }
+		change_society_currency = 300
+		capital_scope = { add_province_modifier = { name = wc_grove_oath years = 20 } }
+		wc_starve_effect = yes
+	}
+	option = {
+		name = <<My people are cold now. I need the wood>>
+		ai_chance = { factor = 40 modifier = { factor = 2 trait = greedy } }
+		wealth = 50
+		add_character_modifier = { name = wc_grove_felled years = 10 }
+		custom_tooltip = { text = <<She says that she thought so. She says that it is all right, and you never see her again.>> }
+		hidden_tooltip = {
+			clr_character_flag = wc_guide_met
+			set_character_flag = wc_guide_gone
+		}
+	}
+}
+
+@file common/traits/zzz_ae_traits.txt
+# AGOT Enhancement. No fim da lista para nao mudar a ordem dos tracos do AGOT
+# ae_elk, ae_mammoth, ae_skinchanger e ae_greenseer estao em 000_ae_ruler_designer.txt (aparecem na tela)
+ae_treebound = {
+	customizer = no
+	random = no
+	learning = 8
+	intrigue = 5
+	martial = -10
+	diplomacy = -4
+	combat_rating = -50
+	health = 3
+	monthly_character_piety = 3
+	fertility = -10.0
+	cannot_marry = yes
+	cannot_inherit = yes
+	can_hold_titles = no
+	wildling_religion_opinion = 20
+	old_gods_opinion = 20
+}
+
+@file common/bloodlines/04_ae_bloodlines.txt
+# AGOT Enhancement: as duas linhagens do dom. So nascem em jogo
+ae_warg_line = {
+	picture = GFX_bloodline_ae_warg_line
+	inheritance = patrilineal
+	allow_bastards = yes
+	combat_rating = 5
+	old_gods_opinion = 5
+	general_opinion = -2
+	flags = { created_bloodline ae_gift_line }
+}
+ae_greenseer_line = {
+	picture = GFX_bloodline_ae_greenseer_line
+	inheritance = patrilineal
+	allow_bastards = yes
+	learning = 1
+	monthly_character_piety = 0.25
+	old_gods_opinion = 5
+	flags = { created_bloodline ae_gift_line ae_greenseer_line }
+}
+
+@file interface/AE_circulo.gfx
+# O Circulo do Represeiro (AGOT Enhancement): arte do proprio CK2
+spriteTypes = {
+	spriteType = {
+		name = "GFX_bloodline_ae_warg_line"
+		texturefile = "gfx\\interface\\bloodlines\\bloodline_ae_warg_line.tga"
+	}
+	spriteType = {
+		name = "GFX_bloodline_ae_greenseer_line"
+		texturefile = "gfx\\interface\\bloodlines\\bloodline_ae_greenseer_line.tga"
+	}
+	spriteType = {
+		name = "GFX_trait_ae_elk"
+		texturefile = "gfx/traits/ae_elk.dds"
+		noOfFrames = 1
+		norefcount = yes
+		effectFile = "gfx/FX/buttonstate.lua"
+	}
+	spriteType = {
+		name = "GFX_trait_ae_mammoth"
+		texturefile = "gfx/traits/ae_mammoth.dds"
+		noOfFrames = 1
+		norefcount = yes
+		effectFile = "gfx/FX/buttonstate.lua"
+	}
+	spriteType = {
+		name = "GFX_wc_read_leaves"
+		texturefile = "gfx\\interface\\decision_icon_wc_read_leaves.dds"
+	}
+	spriteType = {
+		name = "GFX_wc_red_bowl"
+		texturefile = "gfx\\interface\\decision_icon_wc_red_bowl.dds"
+	}
+	spriteType = {
+		name = "GFX_wc_call_animal"
+		texturefile = "gfx\\interface\\decision_icon_wc_call_animal.dds"
+	}
+	spriteType = {
+		name = "GFX_wc_great_beast"
+		texturefile = "gfx\\interface\\decision_icon_wc_great_beast.dds"
+	}
+	spriteType = {
+		name = "GFX_wc_borrow_skin"
+		texturefile = "gfx\\interface\\decision_icon_wc_borrow_skin.dds"
+	}
+	spriteType = {
+		name = "GFX_wc_enter_tree"
+		texturefile = "gfx\\interface\\decision_icon_wc_enter_tree.dds"
+	}
+	spriteType = {
+		name = "GFX_wc_call_beasts"
+		texturefile = "gfx\\interface\\decision_icon_wc_call_beasts.dds"
+	}
+	spriteType = {
+		name = "GFX_wc_give_to_tree"
+		texturefile = "gfx\\interface\\decision_icon_wc_give_to_tree.dds"
+	}
+	spriteType = {
+		name = "GFX_trait_ae_skinchanger"
+		texturefile = "gfx/traits/ae_skinchanger.dds"
+		noOfFrames = 1
+		norefcount = yes
+		effectFile = "gfx/FX/buttonstate.lua"
+	}
+	spriteType = {
+		name = "GFX_trait_ae_greenseer"
+		texturefile = "gfx/traits/ae_greenseer.dds"
+		noOfFrames = 1
+		norefcount = yes
+		effectFile = "gfx/FX/buttonstate.lua"
+	}
+	spriteType = {
+		name = "GFX_trait_ae_treebound"
+		texturefile = "gfx/traits/ae_treebound.dds"
+		noOfFrames = 1
+		norefcount = yes
+		effectFile = "gfx/FX/buttonstate.lua"
+	}
+	spriteType = {
+		name = "GFX_society_main_background_ae_weirwood_circle"
+		texturefile = "gfx\\interface\\societies\\society_bg_alchemists_guild.dds"
+	}
+	spriteType = {
+		name = "GFX_society_expansion_background_ae_weirwood_circle"
+		texturefile = "gfx\\interface\\societies\\society_exp_bg_alchemists_guild.dds"
+	}
+	spriteType = {
+		name = "GFX_icon_small_ae_weirwood_circle"
+		texturefile = "gfx\\interface\\societies\\symbol_small_ae_weirwood_circle.dds"
+		noOfFrames = 2
+	}
+	spriteType = {
+		name = "GFX_society_influence_ae_weirwood_circle"
+		texturefile = "gfx\\interface\\societies\\society_influence_secret_society.dds"
+	}
+	spriteType = {
+		name = "GFX_society_portrait_ring_ae_weirwood_circle"
+		texturefile = "gfx\\interface\\societies\\portrait_ring_band_of_medeina.dds"
+	}
+	spriteType = {
+		name = "GFX_society_portrait_ring_small_ae_weirwood_circle"
+		texturefile = "gfx\\interface\\societies\\portrait_ring_small_band_of_medeina.dds"
+	}
+	spriteType = {
+		name = "GFX_society_currency_ae_weirwood_circle"
+		texturefile = "gfx\\interface\\societies\\society_currency_secret_society.dds"
+	}
+	spriteType = {
+		name = "GFX_event_window_society_quest_background_ae_weirwood_circle"
+		texturefile = "gfx\\interface\\societies\\mission_bg_alchemists_guild.dds"
+	}
+}
+
+@loc ae_weirwood_circle;the Weirwood Circle
+@loc String_ae_weirwood_circle;the Weirwood Circle
+@loc ae_weirwood_circle_desc;Beyond the Wall there are people who hear the old gods better than they would like to. They meet under trees with faces, at no fixed time, and teach each other how to live with it. They heal, they wear the skins of beasts, and the best of them see through the eyes of the trees. All of it is paid for. The Circle has one law that nobody forgets: you do not go into a person.
+@loc ae_weirwood_circle_leader_desc;The Eldest of the Circle
+@loc ae_weirwood_circle_rank_1_male;Listener
+@loc ae_weirwood_circle_rank_1_female;Listener
+@loc ae_weirwood_circle_rank_2_male;Leaf Reader
+@loc ae_weirwood_circle_rank_2_female;Leaf Reader
+@loc ae_weirwood_circle_rank_3_male;Skinchanger
+@loc ae_weirwood_circle_rank_3_female;Skinchanger
+@loc ae_weirwood_circle_rank_4_male;Voice of the Trees
+@loc ae_weirwood_circle_rank_4_female;Voice of the Trees
+@loc ae_weirwood_circle_powers_rank_1;Can read the red leaves for the name of an enemy. The leaves are sometimes wrong.
+@loc ae_weirwood_circle_powers_rank_2;Can cure the sick and the wounded with the red bowl, and gives blood for it. Can call an animal.
+@loc ae_weirwood_circle_powers_rank_3;Can wear the skin of the animal, and every time the Beast grows. Can call wolves, bears and shadowcats. Can enter the tree for a season.
+@loc ae_weirwood_circle_powers_rank_4;Can go out to a great beast, call the woods to war, become a greenseer, and at the end of the road be given to the tree.
+@loc currency_name_ae_whispers;Whispers
+@loc wc_eligible_tt;Is of the free folk or keeps their gods, or keeps the old gods and was born with the gift. Is not sworn to the Night's Watch, the Kingsguard or the Citadel.
+@loc wc_refused_tt;Was not turned away, and did not turn away, in the last few years
+@loc wc_feed_1_tt;The §YBeast§! in you grows a little.
+@loc wc_feed_2_tt;The §YBeast§! in you grows.
+@loc wc_feed_3_tt;The §YBeast§! in you grows a great deal.
+@loc wc_starve_tt;The §YBeast§! in you goes hungry, and is quieter.
+@loc wc_leaves_wait_tt;Has not read the leaves in the last year
+@loc wc_read_leaves_tt;In three days you will know what they said, or what you think they said.
+@loc wc_someone_sick_tt;You or someone in your court or among your vassals is sick or wounded
+@loc wc_red_bowl_tt;You will choose who drinks. Your health suffers for a year.
+@loc wc_call_animal_tt;You will sleep in the open until something comes. The §YBeast§! in you will grow.
+@loc wc_borrow_skin_tt;You will choose where to go. The §YBeast§! in you will grow.
+@loc wc_tree_wait_tt;Has not entered the tree in the last five years
+@loc wc_enter_tree_tt;You will be bound to the roots for a season, and be of little use to anyone.
+@loc wc_read_leaves;Read the Red Leaves
+@loc wc_read_leaves_desc;Throw weirwood leaves on still water, and see whose name they stop at. They are often right about plots against you. When they are wrong, they look exactly the same.
+@loc wc_red_bowl;Fill the Red Bowl
+@loc wc_red_bowl_desc;Cure one person of an illness or a wound. The bowl takes your blood for it.
+@loc wc_call_animal;Call an Animal
+@loc wc_call_animal_desc;Sleep in the open with raw meat beside you until something comes to be asked. It will be with you for as long as you both live.
+@loc wc_borrow_skin;Wear the Other Skin
+@loc wc_borrow_skin_desc;Leave your body on the bed, and go out in your animal's. You can listen, or you can hunt.
+@loc wc_enter_tree;Enter the Tree
+@loc wc_enter_tree_desc;Sit under the oldest tree for a season and see what it has seen. You will not be able to do much else.
+@loc wc_call_beasts;Call the Beasts of the Wood
+@loc wc_call_beasts_desc;Fill the woods around your home with teeth for a year. No army will find food there, and that includes yours.
+@loc wc_refused;Turned Away
+@loc wc_refused_desc;The Circle will not see this character again for a while.
+@loc wc_blood_given;Blood in the Bowl
+@loc wc_blood_given_desc;The red bowl has been fed.
+@loc wc_borrowed_eyes;Borrowed Eyes
+@loc wc_borrowed_eyes_desc;Something sits under the windows of this character's enemies, and listens.
+@loc wc_roots;Among the Roots
+@loc wc_roots_desc;This character is sitting under a tree, and is somewhere else.
+@loc wc_green_memory;What the Tree Saw
+@loc wc_green_memory_desc;This character remembers things that happened to other people.
+@loc wc_beasts_in_woods;Beasts in the Woods
+@loc wc_beasts_in_woods_desc;Nobody goes past the last fire to cut wood.
+@loc wc_half_wild;Half Wild
+@loc wc_half_wild_desc;This character prefers to eat outside.
+@loc wc_beast_within;The Beast Within
+@loc wc_beast_within_desc;One of them was going to have to stay out. This character would not choose.
+@loc wc_empty;An Empty Place
+@loc wc_empty_desc;Something used to be there at night.
+@loc wc_other_skin;The Other Skin
+@loc wc_other_skin_desc;This character knows what people are about to say.
+@loc wc_moved_south;Empty Camps
+@loc wc_moved_south_desc;The far camps were emptied in time. The tents were left standing.
+@loc quest_wc_lost_tree;The Forgotten Tree
+@loc quest_wc_lost_tree_fallback;The Forgotten Tree
+@loc quest_wc_lost_tree_desc;There is a heart tree that nobody has sat under in living memory.
+@loc quest_wc_lost_tree_tooltip;Go up the frozen stream. You will have news within three months.
+@loc quest_wc_teach;The One Who Talks at Night
+@loc quest_wc_teach_fallback;The One Who Talks at Night
+@loc quest_wc_teach_desc;Someone in my court has the gift, or something close to it, and nobody to explain it.
+@loc quest_wc_teach_tooltip;Teach them. In a few months they will be ready, or nearly.
+@loc quest_wc_burn_dead;The Dead Against the Woodshed
+@loc quest_wc_burn_dead_fallback;The Dead Against the Woodshed
+@loc quest_wc_burn_dead_desc;The dead of this winter have to be burned, and their families have to agree to it.
+@loc quest_wc_burn_dead_tooltip;Go from hearth to hearth. It will take a month or two.
+@loc quest_wc_peace;The Lake
+@loc quest_wc_peace_fallback;The Lake
+@loc quest_wc_peace_desc;Two chiefs are ready to spill blood over a lake.
+@loc quest_wc_peace_tooltip;Bring both of them to a heart tree. It will take a month or two.
+@loc quest_wc_lawbreaker;The One Law
+@loc quest_wc_lawbreaker_fallback;The One Law
+@loc quest_wc_lawbreaker_desc;Someone has gone into a person.
+@loc quest_wc_lawbreaker_tooltip;Find him in the hills. It will take about two months.
+@loc wc_great_wait_tt;Has not gone out to a great beast in the last five years
+@loc wc_great_beast_tt;You will choose which one, and what you are willing to risk. They hurt most of the people who try. The §YBeast§! in you will grow.
+@loc wc_skin_wait_tt;Has not worn the other skin in the last two years
+@loc wc_tree_teacher_tt;Has been taught by one of the children of the forest, or is at least 60 years old
+@loc wc_tree_room_tt;There are fewer than two of the Circle in the trees already
+@loc wc_tree_heir_tt;Has an heir to rule after them
+@loc wc_give_to_tree_tt;§RThis is the end of the road.§! You will be warned twice before it cannot be undone. Your heir will rule, and you will be part of the tree.
+@loc wc_great_beast;Go Out to a Great Beast
+@loc wc_great_beast_desc;Go to where the great elk, the direwolves, the snow bears and the mammoths live, and open the door from your side.
+@loc wc_give_to_tree;Be Given to the Tree
+@loc wc_give_to_tree_desc;Sit down among the roots, and do not get up again.
+@loc wc_high_eyes;High Eyes
+@loc wc_high_eyes_desc;This character counts other people's fires from above.
+@loc wc_soft_feet;Soft Feet
+@loc wc_soft_feet_desc;This character knows who sleeps lightly.
+@loc wc_tooth_and_claw;Tooth and Claw
+@loc wc_tooth_and_claw_desc;This character has learned how it feels not to be afraid.
+@loc wc_deep_paths;The Old Paths
+@loc wc_deep_paths_desc;This character knows where the herds went, and why.
+@loc wc_grove_oath;The Seven Young Trees
+@loc wc_grove_oath_desc;Nobody touches them. In six hundred years they will have faces.
+@loc wc_grove_felled;Seven Stumps
+@loc wc_grove_felled_desc;It is a good roof.
+@loc wc_black_glass;Black Glass
+@loc wc_black_glass_desc;A skin full of black glass, from someone who has seen this once already.
+@loc ae_skinchanger;Skinchanger
+@loc ae_skinchanger_desc;This character can put on another skin, and leave their own lying on the bed. People have been burned for less.
+@loc ae_greenseer;Greenseer
+@loc ae_greenseer_desc;This character sees through the eyes of the trees. One in a thousand skinchangers comes this far. They are tired, and often answer questions that nobody has asked yet.
+@loc ae_treebound;One with the Tree
+@loc ae_treebound_desc;This character sat down among the roots and did not get up again. It is not dying. It is only that they are not coming back.
+@loc ae_warg_line;Warg Blood of [This.GetTitledFirstName]
+@loc ae_warg_line_desc;Someone in this family went out without a spear to one of the great beasts, and came home with it. Now and then a child of the line wakes up knowing where the deer are.
+@loc ae_greenseer_line;Green Blood of [This.GetTitledFirstName]
+@loc ae_greenseer_line_desc;Someone in this family was given to a heart tree, and is still there. Now and then a child of the line dreams of rooms they have never been in.
+@loc ae_elk;A Great Elk
+@loc ae_elk_desc;A great elk always follows this character. He is taller than the doorway, and moss grows on him.
+@loc ae_mammoth;A Mammoth
+@loc ae_mammoth_desc;An old mammoth always follows this character. She remembers the ice before the Wall. The giants are polite about it.

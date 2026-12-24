@@ -1,4 +1,59 @@
-# Desync do primeiro dia: proposta
+# Desync do primeiro dia
+
+> 24/12/2026: `DESYNC-MAPA.md` relê os dois saves e corrige três pontos daqui: o sorteio começa o dia 4/3 igual, o indício da doença vale, e o nome do título não vem de regra.
+
+## Primeira evidência real (teste-13, 23/12/2026, início em 3/3/8299)
+
+Dois saves da mesma partida e do mesmo dia (4/3/8299): o do anfitrião e o do convidado. Substitui a hipótese antiga, que está abaixo.
+
+**Provado pelos saves**
+- O dia 0 saiu igual: mesmos 27.106 personagens e 2.596 sementes de eventos e focos iguais, inclusive as de tudo que nasceu em 3/3.
+- Todo evento agendado que disparou em 4/3 saiu com outra semente. A separação acontece no primeiro dia que passa, antes ou durante os disparos dele. Joffrey e Margaery, a guerra do Mace, nomes e casamentos diferentes são consequência.
+- As regras gravadas são diferentes. Anfitrião: 11 fora do padrão. Convidado: nenhuma.
+- As regras do anfitrião vêm do `settings.txt`, comum a todos os mods. Duas têm valor que o AGOT não conhece: `aztec_invasion = random` e `culture_conversion = faster_melting_pots`.
+
+**Suspeita, hoje incerta (ver a revisão abaixo): o convidado jogou com as regras no padrão**
+- `6063` (doença) sai de `on_yearly_pulse` e tem metade da chance com `non_epidemic_diseases = fewer`. Estavam agendados 2 no anfitrião e 10 no convidado. É indício, não prova: a amostra é pequena.
+- Também leem essas regras eventos testados todo dia: `6500`, `6501`, `55000`, `55001`, `pirate.3`, `wildling.3`, `RIP.11706`, `ZE.15000`, `SSI.1`, `SSI.3`.
+- Explicaria por que salvar, sair e carregar resolve: o save leva as regras para todos.
+
+**Hipótese, sem prova:** os dois valores desconhecidos impedem as regras de chegar ao convidado. Explicaria por que os outros mods, que conhecem esses valores, não têm o problema.
+
+**Descartado ou sem relação aparente**
+- Idioma do anfitrião: inglês. O nome "Essaria" / "Rhaesh Khadokh" vem, provavelmente, de `cultural_title_names`, regra que o AGOT não tem e que ficou no settings.
+- 478 personagens com DNA diferente: nos do history a variação também aparece entre sessões no mesmo PC. Parece ruído do carregamento.
+
+**Revisão no mesmo dia: a hipótese das regras segue incerta e mais fraca**
+- As regras são do lobby e quem decide é o anfitrião. O jogo tem um comando próprio para isso (`set_game_rules`). O bloco quase vazio no save do convidado não prova que ele jogou no padrão. Não há no PC outro save que se saiba ser de convidado para comparar.
+- O indício da doença (2 contra 10) não vale. Os 12 personagens são da mesma fatia sorteada naquele dia (id com resto 31 na divisão por 84). Em solo, com `fewer`, há de 8 a 13 em 14 dias; 10 num dia só é muito para qualquer uma das duas regras.
+- Resta um indício: `cultural_title_names`, regra que o AGOT não tem, parece ter valido "off" no anfitrião e "on" no convidado. É só nome de título e não prova o desync.
+- Em 4/3 as cadeias comparadas têm os mesmos personagens e a mesma distância entre os sorteios nos dois PCs. Muda só o ponto de partida do sorteio. Não apareceu evento a mais nem fora de ordem nelas.
+- Logo, o sorteio já estava diferente antes desses eventos. Os saves de 4/3 não mostram o que o mudou: pode ser regra, evento testado todo dia, IA ou o próprio motor.
+- Não achei relato público de CK2 com essa causa. Os logs disponíveis não cobrem essa partida.
+- Rascunho para o AGOT aceitar os dois valores: branch local `regras-ck2`, fora do develop, sem teste em jogo.
+
+**Onde os sorteios se separam (24/12/2026)**
+- **Fato:** nos dois saves os 27.077 personagens anteriores a 4/3 estão na mesma ordem. As pessoas criadas pela IA para casar seguem essa ordem.
+- **Fato:** a primeira diferença ligada a sorteio está na posição 398, o personagem 199: a variável `physique_variable` vale 2 num PC e 1 no outro. Quem a muda por sorteio é a rotina de cinco em cinco anos (`HFP.20604`); efeitos de peso (`gain_weight_*`) também a mexem, mas somam 4 ou mais. O mais provável, então, é a rotina. Depois vêm os casamentos escolhidos pela IA (88063, 127300015) e, só na posição 849, a esposa a mais do barão 1879.
+- **Fato:** todos os maridos dessas esposas têm id com resto 3 na divisão por 28, a fatia de personagens que a IA trata naquele dia.
+- **Leitura provável:** o sorteio já estava diferente quando o dia 4/3 começou a ser processado. O estrago aparece na IA e na rotina do jogo, não num evento da configuração. A origem pode estar no carregamento, no dia 0 ou no começo do tique, e os saves não separam essas três.
+- **Não prova** que a configuração inicial seja inocente: o dia 0 pode deixar o sorteio diferente sem mostrar, porque os eventos dele usam uma semente própria, que saiu igual.
+
+**Testes, do mais curto ao mais longo**
+1. Teste-13: ainda no dia 0, pausado, o anfitrião salva; todos fecham o jogo e abrem de novo (voltar ao menu estraga o multiplayer); ele carrega esse save em rede e jogam até o dia 10. Sem desync, a diferença nasce antes do primeiro dia e o save a corrige.
+2. Ramo local `teste-sem-inicio`: sem os 25 eventos de `on_startup` e sem as 214 chamadas de evento do history. Se ainda der desync, a configuração por evento não é a causa.
+3. Regras no padrão, como abaixo.
+
+**Teste que decide**
+1. O anfitrião volta todas as regras ao padrão no lobby. O convidado confere se vê as mesmas.
+2. Mesma data, sem salvar, até o dia 10.
+3. Sem desync: a causa são as regras. Com desync: cada um salva na hora e copia `logs` antes de reabrir o jogo.
+
+**Se confirmar:** fazer o AGOT aceitar os valores que o CK2 base usa nessas regras. Nada foi mudado no mod ainda.
+
+---
+
+## Hipótese antiga (22/12/2026)
 
 22/12/2026, ramo `develop`. **Nada daqui foi aplicado.** É leitura do código: não há log nem pasta de OOS de uma partida em rede, então a causa continua hipótese. Base: seção 1 de `LEVANTAMENTO.md` e `primeiro_dia.csv` (feita antes do corte das regiões).
 

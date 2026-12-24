@@ -1,0 +1,3291 @@
+@file common/societies/AE_cavaleiros.txt
+# A ordem de cavalaria (AGOT Enhancement): gerado de ferramentas/fontes/cavaleiros.txt
+ae_unbroken_oath = {
+	primary_attribute = martial
+	society_ranks_gfx = warriors_ranks
+	opinion_to_other_members = +10
+	opinion_per_rank_above = +5
+	sound = warrior_lodge_ambient_02
+	is_secret = no
+	society_influence = no
+	indestructible = yes
+	non_interference = { always = yes }
+
+	can_join_society = {
+		hidden_trigger = {
+			NAND = {
+				ai = yes
+				is_society_rank_full = { society = ae_unbroken_oath rank = 1 }
+			}
+			NOT_mythical_creature_trigger = yes
+			NOT = { has_character_flag = society_join_block }
+			ko_ai_joins_trigger = yes
+		}
+		is_adult = yes
+		ko_eligible_trigger = yes
+		custom_tooltip = {
+			text = ko_refused_tt
+			hidden_trigger = { NOT = { has_character_modifier = ko_refused } }
+		}
+		trigger_if = {
+			limit = { prisoner = yes }
+			prisoner = no
+		}
+		is_incapable = no
+	}
+
+	show_society = {
+		OR = {
+			trait = knight
+			trait = squire
+			has_knighthood_religion_trigger = yes
+			society_member_of = ae_unbroken_oath
+		}
+	}
+
+	potential = {
+		age = 16
+		ko_eligible_trigger = yes
+	}
+
+	society_rank = {
+		level = 1
+		limit = 60
+		startup_limit = 20
+		modifier = { combat_rating = 5 }
+		decisions = { ko_train ko_order_arms ko_ask_squire }
+		custom_tooltip = ae_unbroken_oath_powers_rank_1
+	}
+	society_rank = {
+		level = 2
+		limit = 30
+		startup_limit = 10
+		modifier = { martial = 1 combat_rating = 5 monthly_character_prestige = 0.1 }
+		decisions = { ko_call_out ko_call_tourney }
+		custom_tooltip = ae_unbroken_oath_powers_rank_2
+	}
+	society_rank = {
+		level = 3
+		limit = 12
+		startup_limit = 4
+		modifier = { martial = 1 combat_rating = 10 monthly_character_prestige = 0.2 }
+		decisions = { ko_name_names ko_speak_for ko_make_example }
+		custom_tooltip = ae_unbroken_oath_powers_rank_3
+	}
+	society_rank = {
+		level = 4
+		limit = 5
+		startup_limit = 2
+		modifier = { martial = 2 combat_rating = 10 monthly_character_prestige = 0.4 }
+		custom_tooltip = ae_unbroken_oath_powers_rank_4
+	}
+
+	plots = {
+	}
+
+	monthly_currency_gain = {
+		name = currency_name_ae_renown
+		per_attribute = { name = martial value = 0.25 }
+		has_trait = { trait = knight value = 1 }
+		has_trait = { trait = trained_warrior value = 1 }
+		has_trait = { trait = skilled_warrior value = 2 }
+		has_trait = { trait = master_warrior value = 3 }
+		has_trait = { trait = brave value = 1 }
+		has_trait = { trait = honorable value = 1 }
+		has_trait = { trait = just value = 1 }
+		has_trait = { trait = craven value = -2 }
+		has_trait = { trait = ae_true_knight value = 1 }
+		has_trait = { trait = ae_song_knight value = 3 }
+		has_trait = { trait = ae_oathkeeper value = 1 }
+		has_trait = { trait = ae_black_oath value = 3 }
+		society_rank = { rank = 4 value = 3 }
+	}
+
+	member_score_per_attribute = 3
+	member_score_per_rank = 100
+	member_score = {
+		value = 10
+		modifier = { factor = 2 trait = skilled_warrior }
+		modifier = { factor = 3 trait = master_warrior }
+		modifier = { factor = 1.5 trait = honorable }
+		modifier = { factor = 1.5 prestige = 500 }
+	}
+
+	startup_populate = {
+		trigger = {
+			age = 18
+			trait = knight
+			ko_ai_joins_trigger = yes
+		}
+	}
+}
+
+@file common/scripted_triggers/27_ae_cavaleiros.txt
+# A ordem de cavalaria e os escudeiros (AGOT Enhancement)
+ko_eligible_trigger = {
+	custom_tooltip = {
+		text = ko_eligible_tt
+		hidden_trigger = {
+			NOT = { trait = kingsguard }
+			NOT = { trait = nightswatch }
+			NOT = { trait = maester }
+			NOT = { trait = archmaester }
+			NOT = { trait = slave }
+			NOT = { has_severe_disability_trigger = yes }
+			OR = {
+				trait = knight
+				trait = squire
+				AND = {
+					is_female = yes
+					has_knighthood_religion_trigger = yes
+					combat_rating = 40
+				}
+			}
+		}
+	}
+}
+# A IA so entra com vontade de lutar por alguma coisa. Reis e imperadores da IA ficam fora
+ko_ai_joins_trigger = {
+	OR = {
+		ai = no
+		AND = {
+			trait = knight
+			NOT = { higher_tier_than = DUKE }
+			NOT = { trait = craven }
+			NOT = { trait = slothful }
+			NOT = { age = 60 }
+			OR = {
+				trait = honorable
+				trait = just
+				trait = brave
+				trait = ambitious
+				trait = duelist
+				trait = cruel
+				trait = proud
+			}
+		}
+	}
+}
+# Torneio continental em nome da ordem: so mestre, de duque para cima (tourney.1)
+ae_order_grand_trigger = {
+	has_character_flag = ko_order_tourney
+	society_member_of = ae_unbroken_oath
+	society_rank == 4
+	higher_tier_than = COUNT
+}
+ko_free_trigger = {
+	prisoner = no
+	is_incapable = no
+	in_command = no
+	NOT = { is_inaccessible_trigger = yes }
+	NOT = { has_character_modifier = ko_in_training }
+}
+ko_hurt_trigger = {
+	OR = {
+		trait = wounded
+		trait = severely_injured
+		has_severe_disability_trigger = yes
+	}
+}
+# Pronto para o manto branco: as mesmas exigencias do AGOT (kingsguard.2), sem depender de ROOT
+ko_white_ready_trigger = {
+	is_female = no
+	is_married = no
+	prisoner = no
+	is_ruler = no
+	trait = knight
+	age = 16
+	NOT = { age = 45 }
+	OR = {
+		trait = skilled_warrior
+		trait = master_warrior
+	}
+	NOT = { trait = kingsguard }
+	can_press_claims_trigger = yes
+	NOT_mythical_creature_trigger = yes
+	NOT = { has_severe_disability_trigger = yes }
+	NOT = { has_character_flag = wikid_companion }
+	NOT = { has_character_modifier = ko_named_white }
+	top_liege = { has_landed_title = e_iron_throne }
+}
+ko_guard_ready_trigger = {
+	ai = yes
+	is_ruler = no
+	is_adult = yes
+	prisoner = no
+	combat_rating = 50
+	is_councillor = no
+	NOT = { trait = kingsguard }
+	NOT = { has_severe_disability_trigger = yes }
+	NOT = { has_minor_title = title_bodyguard }
+	NOT_mythical_creature_trigger = yes
+}
+# Quem a coroa olha primeiro quando falta um manto branco (kingsguard.3)
+ko_white_first_trigger = {
+	OR = {
+		has_ambition = obj_become_kingsguard
+		has_character_modifier = ko_named_white
+	}
+}
+# Menino que pode servir a um cavaleiro. De 7 a 10 e pajem; de 11 a 14, escudeiro
+ko_boy_trigger = {
+	is_alive = yes
+	age = 7
+	NOT = { age = 15 }
+	prisoner = no
+	is_ruler = no
+	NOT = { trait = squire }
+	NOT = { trait = knight }
+	NOT = { has_character_modifier = ko_page }
+	NOT = { has_character_flag = missing_stark_child }
+	NOT = { has_character_flag = brandon_stark }
+	NOT = { has_severe_disability_trigger = yes }
+	NOT = { is_weak_trigger = yes }
+	NOT_mythical_creature_trigger = yes
+}
+# Filho de um senhor da IA que a ordem pode pedir para outro
+ko_lordling_trigger = {
+	NOT = { character = 9001 } # Trystane: o plano de Dorne precisa dele em casa
+	ko_boy_trigger = yes
+	is_female = no
+	age = 11
+	has_guardian = no
+	NOT = { dynasty = 0 }
+}
+ko_can_master_trigger = {
+	is_adult = yes
+	trait = knight
+	prisoner = no
+	is_incapable = no
+	NOT = { ko_hurt_trigger = yes }
+	NOT = { trait = nightswatch }
+	NOT_mythical_creature_trigger = yes
+	ko_room_trigger = yes
+}
+# No maximo dois escudeiros por mestre
+ko_room_trigger = {
+	NOT = {
+		any_ward = {
+			count = 2
+			OR = {
+				trait = squire
+				has_character_modifier = ko_page
+			}
+		}
+	}
+}
+# Pares da historia: o laco ja comeca forte
+ko_lore_pair_trigger = {
+	OR = {
+		AND = { character = 4208 educator = { character = 5190 } } # Podrick e Tyrion
+		AND = { character = 4208 educator = { character = 206054 } } # Podrick e Brienne
+		AND = { character = 9016 educator = { character = 1303 } } # Edric e Beric
+		AND = { character = 77034 educator = { character = 67000 } } # Egg e Dunk
+	}
+}
+
+@file common/scripted_effects/27_ae_cavaleiros.txt
+# A ordem de cavalaria e os escudeiros (AGOT Enhancement)
+# ko_honour: comeca em 10. 16 e 22 levam a honra; abaixo de 6 e de 2, a perdicao. O jogador nunca ve o numero
+ko_init_effect = {
+	if = {
+		limit = { NOT = { has_character_flag = ko_counted } }
+		set_character_flag = ko_counted
+		set_variable = { which = ko_honour value = 10 }
+		if = {
+			limit = { trait = honorable }
+			change_variable = { which = ko_honour value = 2 }
+		}
+		if = {
+			limit = { trait = cruel }
+			change_variable = { which = ko_honour value = -2 }
+		}
+	}
+}
+ko_check_effect = {
+	if = {
+		limit = {
+			check_variable = { which = ko_honour value = 22 }
+			trait = ae_true_knight
+			NOT = { has_character_flag = ko_song }
+		}
+		set_character_flag = ko_song
+		character_event = { id = ko.61 days = 20 random = 20 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { which = ko_honour value = 16 }
+			NOT = { trait = ae_true_knight }
+			NOT = { trait = ae_song_knight }
+			NOT = { trait = ae_black_oath }
+			NOT = { has_character_flag = ko_rising }
+		}
+		set_character_flag = ko_rising
+		character_event = { id = ko.60 days = 20 random = 20 }
+	}
+	else_if = {
+		limit = {
+			NOT = { check_variable = { which = ko_honour value = 2 } }
+			trait = ae_oathkeeper
+			NOT = { has_character_flag = ko_last_door }
+		}
+		set_character_flag = ko_last_door
+		character_event = { id = ko.67 days = 20 random = 20 }
+	}
+	else_if = {
+		limit = {
+			NOT = { check_variable = { which = ko_honour value = 5 } }
+			NOT = { trait = ae_oathkeeper }
+			NOT = { trait = ae_black_oath }
+			has_character_flag = ko_sign
+			NOT = { has_character_flag = ko_sinking }
+		}
+		set_character_flag = ko_sinking
+		character_event = { id = ko.66 days = 20 random = 20 }
+	}
+	else_if = {
+		limit = {
+			NOT = { check_variable = { which = ko_honour value = 8 } }
+			NOT = { has_character_flag = ko_sign }
+		}
+		set_character_flag = ko_sign
+		character_event = { id = ko.65 days = 20 random = 20 }
+	}
+}
+ko_rise_1_effect = {
+	custom_tooltip = { text = ko_rise_tt }
+	hidden_effect = {
+		ko_init_effect = yes
+		change_variable = { which = ko_honour value = 1 }
+		ko_check_effect = yes
+	}
+}
+ko_rise_2_effect = {
+	custom_tooltip = { text = ko_rise_tt }
+	hidden_effect = {
+		ko_init_effect = yes
+		change_variable = { which = ko_honour value = 2 }
+		ko_check_effect = yes
+	}
+}
+ko_sink_1_effect = {
+	custom_tooltip = { text = ko_sink_tt }
+	hidden_effect = {
+		ko_init_effect = yes
+		change_variable = { which = ko_honour value = -1 }
+		ko_check_effect = yes
+	}
+}
+ko_sink_2_effect = {
+	custom_tooltip = { text = ko_sink_tt }
+	hidden_effect = {
+		ko_init_effect = yes
+		change_variable = { which = ko_honour value = -2 }
+		ko_check_effect = yes
+	}
+}
+# Esgrima: tres licoes boas para subir um grau. Mestre das armas so com posto 3, e raro
+ko_lesson_effect = {
+	custom_tooltip = { text = ko_lesson_tt }
+	hidden_effect = {
+		change_variable = { which = ko_sword value = 1 }
+		if = {
+			limit = { check_variable = { which = ko_sword value = 3 } }
+			set_variable = { which = ko_sword value = 0 }
+			if = {
+				limit = { trait = skilled_warrior }
+				if = {
+					limit = {
+						society_member_of = ae_unbroken_oath
+						society_rank >= 3
+					}
+					random = {
+						chance = 35
+						character_event = { id = ko.29 days = 3 }
+					}
+				}
+			}
+			else_if = {
+				limit = { trait = trained_warrior }
+				random = {
+					chance = 60
+					character_event = { id = ko.29 days = 3 }
+				}
+			}
+			else_if = {
+				limit = { NOT = { trait = master_warrior } }
+				character_event = { id = ko.29 days = 3 }
+			}
+		}
+	}
+}
+ko_next_grade_effect = {
+	if = {
+		limit = { trait = skilled_warrior }
+		remove_trait = skilled_warrior
+		add_trait = master_warrior
+	}
+	else_if = {
+		limit = { trait = trained_warrior }
+		remove_trait = trained_warrior
+		add_trait = skilled_warrior
+	}
+	else_if = {
+		limit = { trait = poor_warrior }
+		remove_trait = poor_warrior
+		add_trait = trained_warrior
+	}
+	else_if = {
+		limit = { NOT = { trait = master_warrior } }
+		add_trait = poor_warrior
+	}
+}
+ko_quest_rest_effect = {
+	hidden_effect = {
+		add_character_modifier = { name = quest_cooldown_timer hidden = yes days = 500 }
+	}
+}
+# O laco: escopo do escudeiro. Comeca em 5, vai de 0 a 10
+ko_bond_init_effect = {
+	if = {
+		limit = { NOT = { has_character_flag = ko_bonded } }
+		set_character_flag = ko_bonded
+		set_variable = { which = ko_bond value = 5 }
+		if = {
+			limit = { ko_lore_pair_trigger = yes }
+			set_variable = { which = ko_bond value = 8 }
+		}
+	}
+}
+ko_bond_up_effect = {
+	custom_tooltip = { text = ko_bond_up_tt }
+	hidden_effect = {
+		ko_bond_init_effect = yes
+		change_variable = { which = ko_bond value = 2 }
+	}
+}
+ko_bond_down_effect = {
+	custom_tooltip = { text = ko_bond_down_tt }
+	hidden_effect = {
+		ko_bond_init_effect = yes
+		change_variable = { which = ko_bond value = -2 }
+	}
+}
+# Convites para os outros reinos de Westeros. Uma vez por torneio, no maximo um a cada 10 anos por mestre
+ae_order_grand_invite_effect = {
+	any_society_member = {
+		limit = {
+			society_member_of = ae_unbroken_oath
+			NOT = { character = ROOT }
+			NOT = { same_realm = ROOT }
+			age = 15
+			trait = knight
+		}
+		letter_event = { id = tourney.2 }
+	}
+	any_independent_ruler = {
+		limit = {
+			NOT = { character = ROOT }
+			NOT = { same_realm = ROOT }
+			higher_tier_than = COUNT
+			war = no
+			capital_scope = { region = world_westeros }
+		}
+		if = {
+			limit = { NOT = { society_member_of = ae_unbroken_oath } }
+			clr_character_flag = tournament_has_ended
+			letter_event = { id = 70086 days = 7 }
+		}
+		any_realm_lord = {
+			limit = {
+				higher_tier_than = BARON
+				is_adult = yes
+				NOT = { society_member_of = ae_unbroken_oath }
+				NOT = { trait = dragon }
+				NOT = { trait = white_walker }
+				trait = knight
+				OR = {
+					trait = skilled_warrior
+					trait = master_warrior
+				}
+			}
+			letter_event = { id = tourney.2 }
+		}
+	}
+}
+# Leva o menino de volta para a casa do pai ou da mae que governa. Escopo do menino
+ko_go_home_effect = {
+	hidden_effect = {
+		if = {
+			limit = {
+				is_alive = yes
+				prisoner = no
+				is_ruler = no
+				father = { is_alive = yes is_ruler = yes prisoner = no }
+			}
+			father = { save_event_target_as = ko_home_lord }
+			if = {
+				limit = { NOT = { host = { character = event_target:ko_home_lord } } }
+				move_character = event_target:ko_home_lord
+			}
+		}
+		else_if = {
+			limit = {
+				is_alive = yes
+				prisoner = no
+				is_ruler = no
+				mother = { is_alive = yes is_ruler = yes prisoner = no }
+			}
+			mother = { save_event_target_as = ko_home_lord }
+			if = {
+				limit = { NOT = { host = { character = event_target:ko_home_lord } } }
+				move_character = event_target:ko_home_lord
+			}
+		}
+	}
+}
+# O menino passa a servir ao mestre. Escopo do menino; event_target:ko_master
+ko_enter_service_effect = {
+	set_guardian = event_target:ko_master
+	if = {
+		limit = { age = 11 }
+		add_trait = squire
+	}
+	else = { add_character_modifier = { name = ko_page years = 6 } }
+	hidden_effect = { ko_bond_init_effect = yes }
+	opinion = { who = event_target:ko_master modifier = opinion_happy_with_guardian years = 5 }
+}
+
+@file common/event_modifiers/27_ae_cavaleiros.txt
+# A ordem de cavalaria e os escudeiros (AGOT Enhancement)
+ko_refused = {
+	icon = 18
+}
+ko_in_training = {
+	stewardship = -2
+	diplomacy = -1
+	icon = 1
+}
+ko_named_white = {
+	monthly_character_prestige = 0.2
+	icon = 1
+}
+ko_quiet_roads = {
+	local_revolt_risk = -0.05
+	local_tax_modifier = 0.15
+	levy_size = -0.15
+	icon = 18
+}
+ko_open_gate = {
+	local_revolt_risk = -0.03
+	local_tax_modifier = 0.05
+	icon = 1
+}
+ko_stained_name = {
+	general_opinion = -5
+	monthly_character_prestige = -0.3
+	icon = 18
+}
+ko_sung_name = {
+	general_opinion = 5
+	monthly_character_prestige = 0.3
+	icon = 1
+}
+ko_page = {
+	diplomacy = 1
+	icon = 1
+}
+ko_hostage = {
+	icon = 18
+}
+ko_hostage_parent = {
+	land_morale = -0.05
+	icon = 18
+}
+
+@file common/traits/zzzz_ae_ordem.txt
+# AGOT Enhancement. No fim da lista para nao mudar a ordem dos tracos do AGOT
+# Dois caminhos, dois graus em cada um
+ae_true_knight = {
+	customizer = no
+	random = no
+	opposites = { ae_song_knight ae_oathkeeper ae_black_oath }
+	diplomacy = 1
+	martial = 1
+	general_opinion = 5
+	monthly_character_prestige = 0.2
+	same_opinion = 10
+}
+ae_song_knight = {
+	customizer = no
+	random = no
+	opposites = { ae_true_knight ae_oathkeeper ae_black_oath }
+	diplomacy = 3
+	martial = 3
+	combat_rating = 15
+	general_opinion = 10
+	vassal_opinion = 5
+	monthly_character_prestige = 0.5
+	same_opinion = 20
+	opposite_opinion = -20
+}
+ae_oathkeeper = {
+	customizer = no
+	random = no
+	opposites = { ae_true_knight ae_song_knight ae_black_oath }
+	martial = 2
+	intrigue = 1
+	combat_rating = 5
+	liege_opinion = 10
+	same_opinion = 10
+}
+ae_black_oath = {
+	customizer = no
+	random = no
+	opposites = { ae_true_knight ae_song_knight ae_oathkeeper }
+	martial = 5
+	intrigue = 3
+	diplomacy = -2
+	combat_rating = 25
+	general_opinion = -10
+	liege_opinion = 15
+	fear_modifier = 20
+	opposite_opinion = -20
+}
+
+@file decisions/ae_knightly_order_decisions.txt
+# A ordem de cavalaria e os escudeiros (AGOT Enhancement)
+society_decisions = {
+	ko_train = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 24
+		potential = { society_member_of = ae_unbroken_oath }
+		allow = {
+			society_currency >= 100
+			ko_free_trigger = yes
+			war = no
+			NOT = { ko_hurt_trigger = yes }
+			custom_tooltip = {
+				text = ko_train_wait_tt
+				hidden_trigger = {
+					OR = {
+						NOT = { has_character_flag = ko_trained }
+						had_character_flag = { flag = ko_trained days = 540 }
+					}
+				}
+			}
+		}
+		effect = {
+			change_society_currency = -100
+			hidden_tooltip = {
+				clr_character_flag = ko_trained
+				set_character_flag = ko_trained
+				character_event = { id = ko.20 days = 3 }
+			}
+			custom_tooltip = { text = ko_train_tt }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 trait = master_warrior }
+			modifier = { factor = 0 age = 50 }
+			modifier = { factor = 0.3 trait = content }
+			modifier = { factor = 0.2 trait = slothful }
+		}
+	}
+	ko_order_arms = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 36
+		potential = { society_member_of = ae_unbroken_oath }
+		allow = {
+			society_currency >= 75
+			wealth = 40
+			prisoner = no
+			is_incapable = no
+			custom_tooltip = {
+				text = ko_arms_wait_tt
+				hidden_trigger = {
+					OR = {
+						NOT = { has_character_flag = ko_bought_arms }
+						had_character_flag = { flag = ko_bought_arms days = 1095 }
+					}
+				}
+			}
+		}
+		effect = {
+			hidden_tooltip = { character_event = { id = ko.40 days = 3 } }
+			custom_tooltip = { text = ko_order_arms_tt }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 NOT = { wealth = 200 } }
+			modifier = { factor = 0 has_character_modifier = loan_timer }
+			modifier = { factor = 0 war = yes }
+			modifier = { factor = 0 NOT = { society_currency >= 150 } }
+		}
+	}
+	ko_ask_squire = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 48
+		potential = {
+			society_member_of = ae_unbroken_oath
+			trait = knight
+		}
+		allow = {
+			society_currency >= 100
+			ko_free_trigger = yes
+			custom_tooltip = {
+				text = ko_room_tt
+				hidden_trigger = { ko_room_trigger = yes }
+			}
+			custom_tooltip = {
+				text = ko_ask_wait_tt
+				hidden_trigger = {
+					OR = {
+						NOT = { has_character_flag = ko_asked_squire }
+						had_character_flag = { flag = ko_asked_squire days = 1095 }
+					}
+				}
+			}
+		}
+		effect = {
+			change_society_currency = -100
+			hidden_tooltip = {
+				clr_character_flag = ko_asked_squire
+				set_character_flag = ko_asked_squire
+				character_event = { id = ko.205 days = 20 random = 20 }
+			}
+			custom_tooltip = { text = ko_ask_squire_tt }
+		}
+		ai_will_do = {
+			factor = 0.2
+			modifier = { factor = 0 war = yes }
+			modifier = { factor = 0 any_ward = { trait = squire } }
+		}
+	}
+	ko_call_out = {
+		only_playable = yes
+		is_high_prio = yes
+		ai = no
+		potential = {
+			society_member_of = ae_unbroken_oath
+			society_rank >= 2
+		}
+		allow = {
+			society_currency >= 100
+			ko_free_trigger = yes
+			NOT = { ko_hurt_trigger = yes }
+			custom_tooltip = {
+				text = ko_call_out_wait_tt
+				hidden_trigger = {
+					OR = {
+						NOT = { has_character_flag = ko_called_out }
+						had_character_flag = { flag = ko_called_out days = 365 }
+					}
+				}
+			}
+			custom_tooltip = {
+				text = ko_call_out_who_tt
+				hidden_trigger = {
+					any_society_member = {
+						same_society_as = ROOT
+						NOT = { character = ROOT }
+						prisoner = no
+						in_command = no
+						NOT = { ko_hurt_trigger = yes }
+						same_realm = ROOT
+					}
+				}
+			}
+		}
+		effect = {
+			change_society_currency = -100
+			hidden_tooltip = {
+				clr_character_flag = ko_called_out
+				set_character_flag = ko_called_out
+				character_event = { id = ko.23 days = 5 }
+			}
+			custom_tooltip = { text = ko_call_out_tt }
+		}
+	}
+	ko_call_tourney = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 60
+		potential = {
+			society_member_of = ae_unbroken_oath
+			society_rank >= 2
+			is_landed = yes
+			higher_tier_than = BARON
+		}
+		allow = {
+			society_currency >= 400
+			war = no
+			prisoner = no
+			NOT = { has_character_modifier = holding_epic_tournament }
+			NOT = { has_character_flag = tourny_in_progress }
+			custom_tooltip = {
+				text = ko_tourney_wait_tt
+				hidden_trigger = {
+					OR = {
+						NOT = { has_character_flag = ko_tourney }
+						had_character_flag = { flag = ko_tourney days = 3650 }
+					}
+				}
+			}
+		}
+		effect = {
+			change_society_currency = -400
+			hidden_tooltip = {
+				clr_character_flag = ko_tourney
+				set_character_flag = ko_tourney
+				set_character_flag = ko_order_tourney
+				clr_character_flag = epic_tournament
+			}
+			custom_tooltip = { text = ko_call_tourney_tt }
+			if = {
+				limit = { society_rank == 4 }
+				treasury = 100
+			}
+			else_if = {
+				limit = { society_rank == 3 }
+				treasury = 50
+			}
+			else = { treasury = 25 }
+		}
+		ai_will_do = {
+			factor = 0.3
+			modifier = { factor = 0 NOT = { wealth = 100 } }
+			modifier = { factor = 0 has_character_modifier = loan_timer }
+			modifier = { factor = 0 trait = shy }
+		}
+	}
+	ko_name_names = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 60
+		potential = {
+			society_member_of = ae_unbroken_oath
+			society_rank >= 3
+		}
+		allow = {
+			society_currency >= 200
+			ko_free_trigger = yes
+			custom_tooltip = {
+				text = ko_name_wait_tt
+				hidden_trigger = {
+					OR = {
+						NOT = { has_character_flag = ko_named }
+						had_character_flag = { flag = ko_named days = 1095 }
+					}
+				}
+			}
+		}
+		effect = {
+			change_society_currency = -200
+			hidden_tooltip = {
+				clr_character_flag = ko_named
+				set_character_flag = ko_named
+				character_event = { id = ko.50 days = 5 }
+			}
+			custom_tooltip = { text = ko_name_names_tt }
+		}
+		ai_will_do = {
+			factor = 0.3
+			modifier = { factor = 0 is_ruler = no }
+		}
+	}
+	# Poder da honra
+	ko_speak_for = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 60
+		potential = {
+			society_member_of = ae_unbroken_oath
+			society_rank >= 3
+			OR = { trait = ae_true_knight trait = ae_song_knight }
+			is_landed = yes
+		}
+		allow = {
+			society_currency >= 200
+			ko_free_trigger = yes
+			capital_scope = { NOT = { has_province_modifier = ko_open_gate } }
+		}
+		effect = {
+			change_society_currency = -200
+			capital_scope = { add_province_modifier = { name = ko_open_gate duration = 3650 } }
+			piety = 50
+			any_vassal = {
+				limit = { is_adult = yes }
+				opinion = { who = ROOT modifier = opinion_pleased years = 10 }
+			}
+		}
+		ai_will_do = { factor = 0.5 }
+	}
+	# Poder da perdicao
+	ko_make_example = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 60
+		potential = {
+			society_member_of = ae_unbroken_oath
+			society_rank >= 3
+			OR = { trait = ae_oathkeeper trait = ae_black_oath }
+			is_landed = yes
+		}
+		allow = {
+			society_currency >= 200
+			ko_free_trigger = yes
+			capital_scope = { NOT = { has_province_modifier = ko_quiet_roads } }
+		}
+		effect = {
+			change_society_currency = -200
+			capital_scope = { add_province_modifier = { name = ko_quiet_roads duration = 3650 } }
+			any_vassal = {
+				limit = { is_adult = yes }
+				opinion = { who = ROOT modifier = opinion_upset years = 10 }
+			}
+			ko_sink_1_effect = yes
+		}
+		ai_will_do = { factor = 0.5 }
+	}
+}
+
+targetted_decisions = {
+	# Mandar um filho servir a um cavaleiro
+	ko_send_child = {
+		is_high_prio = yes
+		filter = home_court
+		ai_target_filter = home_court
+		ai = no
+		from_potential = {
+			ai = no
+			is_ruler = yes
+		}
+		potential = {
+			is_child_of = FROM
+			ko_boy_trigger = yes
+			has_guardian = no
+			OR = {
+				is_female = no
+				trait = brave
+				is_strong_trigger = yes
+				martial = 6
+			}
+			OR = {
+				has_knighthood_religion_trigger = yes
+				FROM = { trait = knight }
+			}
+		}
+		allow = {
+			FROM = { prisoner = no is_incapable = no }
+			custom_tooltip = {
+				text = ko_send_wait_tt
+				hidden_trigger = {
+					OR = {
+						NOT = { has_character_flag = ko_sent }
+						had_character_flag = { flag = ko_sent days = 180 }
+					}
+				}
+			}
+		}
+		effect = {
+			hidden_tooltip = {
+				clr_character_flag = ko_sent
+				set_character_flag = ko_sent
+				save_event_target_as = ko_boy
+				FROM = { character_event = { id = ko.200 days = 3 } }
+			}
+			custom_tooltip = { text = ko_send_child_tt }
+		}
+		ai_will_do = { factor = 0 }
+	}
+}
+
+@file common/opinion_modifiers/04_ae_cavaleiros.txt
+# A ordem de cavalaria e os escudeiros (AGOT Enhancement)
+opinion_ko_bond = {
+	opinion = 40
+}
+opinion_ko_bitter = {
+	opinion = -30
+}
+
+@file events/ae_knightly_order_events.txt
+# A ordem de cavalaria e os escudeiros (AGOT Enhancement): gerado de ferramentas/fontes/cavaleiros.txt
+# .1 a .5 entrada; .20 a .29 esgrima e rival; .30 torneio; .40 armas; .50 indicacoes; .60 a .68 os caminhos
+# .80 sorteio; .100 a .143 casos; .200 a .245 escudeiros
+namespace = ko
+
+# Escondido: o jogador pediu para entrar (on_character_ask_to_join_society). FROM: a sociedade
+character_event = {
+	id = ko.1
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		FROM = { any_society_member = { society_member_of = ae_unbroken_oath } }
+	}
+	immediate = {
+		set_character_flag = society_join_block
+		if = {
+			limit = { trait = knight is_female = no }
+			character_event = { id = ko.2 days = 5 }
+		}
+		else = { character_event = { id = ko.3 days = 5 } }
+	}
+}
+character_event = {
+	id = ko.2
+	desc = <<There are three of them at the table and they have already eaten. The oldest does not ask about your battles. He asks you this: your lord gives you an order. You know that it is wrong, and you have sworn to obey him. He asks it kindly, like somebody asking the way. The other two have stopped chewing.>>
+	picture = GFX_knights
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = <<Then I refuse, and take what comes>>
+		join_society = ae_unbroken_oath
+		ko_rise_1_effect = yes
+	}
+	option = {
+		name = <<Then I obey. An oath is an oath>>
+		join_society = ae_unbroken_oath
+		ko_sink_1_effect = yes
+	}
+	option = {
+		name = <<I don't know. I hope I never find out>>
+		join_society = ae_unbroken_oath
+		custom_tooltip = { text = <<The old man writes something down. It takes him a while.>> }
+	}
+	option = {
+		name = <<Go home. I came for supper>>
+		hidden_tooltip = { add_character_modifier = { name = ko_refused days = 730 } }
+	}
+	after = { clr_character_flag = society_join_block }
+}
+# Escudeiros feitos e mulheres: alguem se opoe
+character_event = {
+	id = ko.3
+	picture = GFX_evt_melee
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	desc = {
+		text = <<"She can hold a sword," one of them says, over your head, as if you were a horse that he was thinking of buying. "So can my cook." Someone laughs. The old man at the end of the table does not. He pushes a blunted sword across to you with one finger. "Well," he says, "the cook has never asked.">>
+		trigger = { is_female = yes }
+	}
+	desc = {
+		text = <<You are no knight yet, and they say so, some of them twice. You have cleaned other men's mail since you were a boy. The old man at the end of the table listens to all of it and then pushes a blunted sword across to you with one finger. "Against whichever of them spoke loudest," he says.>>
+		trigger = { is_female = no }
+	}
+	option = {
+		name = <<Pick it up. Him, then>>
+		ai_chance = { factor = 80 }
+		custom_tooltip = { text = <<A good fighter usually wins this. A stubborn one sometimes does not have to.>> }
+		hidden_tooltip = {
+			random_list = {
+				50 = {
+					modifier = { factor = 1.5 trait = trained_warrior }
+					modifier = { factor = 3 trait = skilled_warrior }
+					modifier = { factor = 6 trait = master_warrior }
+					modifier = { factor = 1.5 trait = stubborn }
+					modifier = { factor = 1.5 trait = brave }
+					character_event = { id = ko.4 days = 1 }
+				}
+				40 = { character_event = { id = ko.5 days = 1 } }
+			}
+		}
+	}
+	option = {
+		name = <<Leave it where it is. I have nothing to prove to your cook>>
+		ai_chance = { factor = 20 }
+		clr_character_flag = society_join_block
+		hidden_tooltip = { add_character_modifier = { name = ko_refused days = 730 } }
+	}
+}
+character_event = {
+	id = ko.4
+	desc = <<He gets up slowly, with mud all down one side, looking at his hand as if it had let him down. Nobody says anything about cooks. Two of them leave without finishing their wine, and they will go on leaving rooms that you come into, for years. The old man moves along the bench to make a place.>>
+	picture = GFX_evt_melee
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	immediate = { clr_character_flag = society_join_block }
+	option = {
+		name = <<Sit down in it>>
+		join_society = ae_unbroken_oath
+		prestige = 50
+		hidden_tooltip = {
+			random_society_member = {
+				limit = {
+					NOT = { character = ROOT }
+					is_adult = yes
+					OR = { trait = proud trait = envious trait = wroth }
+				}
+				opinion = { who = ROOT modifier = opinion_insulted years = 10 }
+			}
+		}
+	}
+}
+character_event = {
+	id = ko.5
+	desc = <<You remember the first three blows. They tell you that there were nine, and that you kept getting up, and that after the seventh nobody was enjoying it any more. The old man helps you find your boot. "Next year," he says. He sounds as though he means it.>>
+	picture = GFX_evt_melee
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	immediate = { clr_character_flag = society_join_block }
+	option = {
+		name = <<Next year>>
+		add_character_modifier = { name = ko_refused days = 365 }
+		random = { chance = 30 add_trait = wounded }
+	}
+}
+
+# Esgrima: escolher como treinar
+character_event = {
+	id = ko.20
+	desc = <<The yard is empty at this hour except for a cat. You have half a year, if nobody dies or marries. That is long enough to learn one thing properly.>>
+	picture = GFX_knights
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = <<Footwork, every morning, until I dream about it>>
+		ai_chance = { factor = 50 modifier = { factor = 2 trait = patient } modifier = { factor = 2 trait = diligent } }
+		add_character_modifier = { name = ko_in_training days = 180 }
+		custom_tooltip = { text = <<Slow and safe. You may learn something.>> }
+		hidden_tooltip = { character_event = { id = ko.21 days = 180 } }
+	}
+	option = {
+		name = <<Live steel, against someone better than me>>
+		ai_chance = { factor = 35 modifier = { factor = 3 trait = brave } }
+		add_character_modifier = { name = ko_in_training days = 180 }
+		custom_tooltip = { text = <<You will learn more. People get hurt doing this.>> }
+		hidden_tooltip = { character_event = { id = ko.22 days = 180 } }
+	}
+	option = {
+		name = <<Pay a master from across the Narrow Sea>>
+		trigger = { wealth = 60 }
+		ai_chance = { factor = 15 modifier = { factor = 0 NOT = { wealth = 250 } } }
+		wealth = -60
+		add_character_modifier = { name = ko_in_training days = 180 }
+		hidden_tooltip = { character_event = { id = ko.28 days = 180 } }
+	}
+}
+character_event = {
+	id = ko.21
+	desc = <<Heel, toe, turn. There was a week when you hated the cat, for how easily it did it. This morning a boy threw an apple at your head for a joke, and your feet had moved before you knew there was an apple.>>
+	picture = GFX_knights
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	prisoner = no
+	option = {
+		name = <<Throw it back>>
+		random_list = {
+			70 = { ko_lesson_effect = yes }
+			30 = { change_society_currency = 50 }
+		}
+	}
+}
+character_event = {
+	id = ko.22
+	desc = <<You asked her not to be gentle, or him, or whichever of them it was that day. They took you at your word. You have a new way of holding your shield, and a new reason to.>>
+	picture = GFX_evt_dueling_knights_hf
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	prisoner = no
+	option = {
+		name = <<Again tomorrow>>
+		ai_chance = { factor = 60 }
+		ko_lesson_effect = yes
+		random_list = {
+			70 = { prestige = 10 }
+			25 = { add_trait = wounded }
+			5 = { add_severely_injured_effect = yes }
+		}
+	}
+	option = {
+		name = <<Not tomorrow. Tomorrow I am going to lie down>>
+		ai_chance = { factor = 40 }
+		random = { chance = 60 ko_lesson_effect = yes }
+	}
+}
+character_event = {
+	id = ko.28
+	desc = <<He is small and bald and calls everybody "boy", including your mother. For a month he made you chase cats. For a month he talked about looking and seeing, and not doing one while you thought you were doing the other. On the last day he hit you eleven times and you hit him once. He was so pleased that he kissed you on both cheeks.>>
+	picture = GFX_evt_dueling_knights_hf
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	prisoner = no
+	option = {
+		name = <<Once!>>
+		ko_lesson_effect = yes
+		ko_lesson_effect = yes
+	}
+}
+character_event = {
+	id = ko.29
+	desc = <<It came on an ordinary morning. The other man did everything right, and you were simply not there, and then you were behind him. He laughed out loud. You both stood in the yard a while, looking at the place where you had been.>>
+	picture = GFX_evt_dueling_knights_hf
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = <<Show me what I just did>>
+		ko_next_grade_effect = yes
+		prestige = 25
+	}
+}
+
+# O rival: um membro do mesmo reino. Luta sem morte no sistema de duelos do jogo
+character_event = {
+	id = ko.23
+	desc = <<There is always one. [ko_rival.GetTitledFirstName] has never been rude to you. It is the way your name gets a small pause in front of it. You have asked for the yard at noon, with blunted steel, and half the order has found some reason to be in the yard at noon.>>
+	picture = GFX_evt_melee
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { society_member_of = ae_unbroken_oath }
+	immediate = {
+		random_society_member = {
+			limit = {
+				NOT = { character = ROOT }
+				is_adult = yes
+				prisoner = no
+				in_command = no
+				NOT = { ko_hurt_trigger = yes }
+				same_realm = ROOT
+			}
+			preferred_limit = { is_rival = ROOT }
+			save_event_target_as = ko_rival
+		}
+	}
+	option = {
+		name = <<Noon, then>>
+		trigger = { event_target:ko_rival = { is_alive = yes } }
+		hidden_tooltip = {
+			event_target:ko_rival = { character_event = { id = ko.24 days = 2 } }
+		}
+		custom_tooltip = { text = <<You will fight with blunted swords. Nobody dies of this, but people do get hurt.>> }
+	}
+	option = {
+		name = <<Say that my horse is lame>>
+		trigger = { event_target:ko_rival = { is_alive = yes } }
+		prestige = -50
+		change_society_currency = 100
+	}
+	option = {
+		name = <<Nobody came. Practise alone, and feel a little foolish>>
+		trigger = { NOT = { event_target:ko_rival = { is_alive = yes } } }
+		change_society_currency = 100
+	}
+}
+# FROM: quem chamou. Mesmo molde de ironborn_events.1299
+character_event = {
+	id = ko.24
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		if = { # em dois dias um dos dois pode ter caido, sido preso ou ido para a guerra
+			limit = {
+				ko_free_trigger = yes
+				in_command = no
+				FROM = { is_alive = yes ko_free_trigger = yes in_command = no }
+			}
+			set_character_flag = flag_duel_friendly
+			set_character_flag = mock_duel
+			set_character_flag = duel_can_be_draw
+			set_character_flag = ko_bout
+			FROM = {
+				set_character_flag = flag_duel_friendly
+				set_character_flag = mock_duel
+				set_character_flag = duel_can_be_draw
+				set_character_flag = ko_bout
+			}
+			e_rebels = { holder_scope = { character_event = { id = duel.0 } } }
+			hidden_effect = { character_event = { id = ko.31 days = 60 } FROM = { character_event = { id = ko.31 days = 60 } } }
+		}
+		else = { FROM = { change_society_currency = 100 } }
+	}
+}
+# Escondido: se o duelo nao terminou, a marca nao fica para um duelo de verdade
+character_event = {
+	id = ko.31
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = { has_character_flag = ko_bout }
+	immediate = { clr_character_flag = ko_bout }
+}
+# Venceu (duel_output.1). FROM: ROOT anterior; o vencido vem em ko_beaten
+character_event = {
+	id = ko.25
+	desc = <<It is very quiet for the time that it takes a sword to stop ringing on stone. [ko_beaten.GetFirstName] is on one knee, breathing hard, looking at the ground between you. Everyone is waiting to find out what kind of person you are.>>
+	picture = GFX_evt_dueling_knights_hf
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_beaten = { is_alive = yes } }
+	option = {
+		name = <<Hold out my hand>>
+		ai_chance = { factor = 60 modifier = { factor = 2 trait = kind } modifier = { factor = 2 trait = honorable } }
+		prestige = 50
+		ko_rise_1_effect = yes
+		ko_lesson_effect = yes
+		event_target:ko_beaten = { opinion = { who = ROOT modifier = opinion_pleased years = 10 } }
+	}
+	option = {
+		name = <<Bow to the crowd first>>
+		ai_chance = { factor = 40 modifier = { factor = 2 trait = proud } }
+		prestige = 100
+		ko_sink_1_effect = yes
+		ko_lesson_effect = yes
+		event_target:ko_beaten = { opinion = { who = ROOT modifier = opinion_insulted years = 10 } }
+	}
+}
+character_event = {
+	id = ko.26
+	desc = <<You keep going back to one moment, with your weight on the wrong foot. You knew. There was all the time in the world to know, and none to do anything about it. Later somebody tells you that it was close, and you thank them.>>
+	picture = GFX_evt_dueling_knights_hf
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = <<Go and ask how it was done>>
+		ai_chance = { factor = 60 modifier = { factor = 2 trait = humble } }
+		ko_lesson_effect = yes
+		prestige = -10
+	}
+	option = {
+		name = <<The sun was in my eyes>>
+		ai_chance = { factor = 40 modifier = { factor = 2 trait = proud } }
+		prestige = -25
+	}
+}
+
+character_event = {
+	id = ko.27
+	desc = <<It goes on until neither of you can lift an arm. In the end someone's cook comes out and says that it is getting cold, and there is a general agreement that this is a kind of verdict. You sit against the same wall, not talking. It is not unfriendly.>>
+	picture = GFX_evt_dueling_knights_hf
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = <<Pass the water>>
+		prestige = 20
+		ko_lesson_effect = yes
+	}
+}
+
+# Torneio: um membro venceu (70020)
+character_event = {
+	id = ko.30
+	desc = <<By custom, his horse and his mail are yours. He has come to your tent himself to hand them over. He has polished them. He is about your father's age, and it comes out, a bit at a time, that he has two more tourneys to get through this year, and only the one horse.>>
+	picture = GFX_evt_horse_friend
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = <<Then you had better take him. He doesn't like me>>
+		ai_chance = { factor = 50 modifier = { factor = 2 trait = kind } modifier = { factor = 2 trait = charitable } modifier = { factor = 0.5 trait = greedy } }
+		change_society_currency = 150
+		prestige = 50
+		ko_rise_1_effect = yes
+	}
+	option = {
+		name = <<Name a fair ransom, and drink on it>>
+		ai_chance = { factor = 35 }
+		change_society_currency = 150
+		wealth = 15
+	}
+	option = {
+		name = <<Custom is custom. Leave them by the door>>
+		ai_chance = { factor = 15 modifier = { factor = 3 trait = greedy } }
+		change_society_currency = 100
+		wealth = 40
+		ko_sink_1_effect = yes
+	}
+}
+
+# Armas e armaduras
+character_event = {
+	id = ko.40
+	desc = <<The smith serves the order first and lords afterwards, and takes his time over both. He looks at your hands, not your purse. "One piece," he says. "I have the one apprentice, and he is in love." On the wall behind him hang the things that people have ordered and not lived to collect.>>
+	picture = GFX_smith
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { society_member_of = ae_unbroken_oath }
+	option = {
+		name = <<A plain sword that will not break>>
+		trigger = { wealth = 40 NOT = { has_artifact = sword_tier_1 } NOT = { has_artifact = sword_tier_2 } }
+		ai_chance = { factor = 40 }
+		wealth = -40
+		change_society_currency = -75
+		set_character_flag = ko_want_sword_1
+		hidden_tooltip = { clr_character_flag = ko_bought_arms set_character_flag = ko_bought_arms character_event = { id = ko.41 days = 120 random = 60 } }
+	}
+	option = {
+		name = <<Good mail, with my own measure>>
+		trigger = { wealth = 50 NOT = { has_artifact = armor_tier_1 } NOT = { has_artifact = armor_tier_2 } }
+		ai_chance = { factor = 40 }
+		wealth = -50
+		change_society_currency = -75
+		set_character_flag = ko_want_armor_1
+		hidden_tooltip = { clr_character_flag = ko_bought_arms set_character_flag = ko_bought_arms character_event = { id = ko.41 days = 150 random = 60 } }
+	}
+	option = {
+		name = <<A sword with a name>>
+		trigger = { society_rank >= 2 society_currency >= 150 wealth = 120 NOT = { has_artifact = sword_tier_2 } }
+		ai_chance = { factor = 60 modifier = { factor = 0 NOT = { wealth = 300 } } }
+		wealth = -120
+		change_society_currency = -150
+		set_character_flag = ko_want_sword_2
+		hidden_tooltip = { clr_character_flag = ko_bought_arms set_character_flag = ko_bought_arms character_event = { id = ko.41 days = 240 random = 90 } }
+	}
+	option = {
+		name = <<Plate, and do the shoulders properly>>
+		trigger = { society_rank >= 3 society_currency >= 200 wealth = 180 NOT = { has_artifact = armor_tier_2 } }
+		ai_chance = { factor = 60 modifier = { factor = 0 NOT = { wealth = 400 } } }
+		wealth = -180
+		change_society_currency = -200
+		set_character_flag = ko_want_armor_2
+		hidden_tooltip = { clr_character_flag = ko_bought_arms set_character_flag = ko_bought_arms character_event = { id = ko.41 days = 300 random = 90 } }
+	}
+	option = {
+		name = <<What about that one, on the wall?>>
+		trigger = { wealth = 60 NOT = { has_artifact = sword_tier_2 } }
+		ai_chance = { factor = 10 modifier = { factor = 2 trait = greedy } }
+		wealth = -60
+		change_society_currency = -75
+		custom_tooltip = { text = <<It is a much better sword than you are paying for. He does not say whose it was, and you do not ask.>> }
+		add_artifact = sword_tier_2
+		ko_sink_1_effect = yes
+		hidden_tooltip = { clr_character_flag = ko_bought_arms set_character_flag = ko_bought_arms character_event = { id = ko.42 days = 200 random = 300 } }
+	}
+	option = {
+		name = <<Nothing today. Give my best to the apprentice>>
+		ai_chance = { factor = 5 }
+	}
+}
+character_event = {
+	id = ko.41
+	desc = <<It comes wrapped in sacking, with a note. "Ready at last. She said yes." Inside, under the grease, it is better than you remembered asking for.>>
+	picture = GFX_smith
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = <<Send them something for the wedding>>
+		if = {
+			limit = { has_character_flag = ko_want_sword_1 }
+			add_artifact = sword_tier_1
+		}
+		if = {
+			limit = { has_character_flag = ko_want_sword_2 }
+			add_artifact = sword_tier_2
+		}
+		if = {
+			limit = { has_character_flag = ko_want_armor_1 }
+			add_artifact = armor_tier_1
+		}
+		if = {
+			limit = { has_character_flag = ko_want_armor_2 }
+			add_artifact = armor_tier_2
+		}
+	}
+	after = {
+		clr_character_flag = ko_want_sword_1
+		clr_character_flag = ko_want_sword_2
+		clr_character_flag = ko_want_armor_1
+		clr_character_flag = ko_want_armor_2
+	}
+}
+character_event = {
+	id = ko.42
+	desc = <<She has walked four days. She does not want money. She wants to know if she might see it, and then she wants to know if she might hold it. "He wrote that it was nearly paid for," she says. She holds it like someone holding a baby that belongs to somebody else.>>
+	picture = GFX_evt_peasants
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { has_artifact = sword_tier_2 }
+	option = {
+		name = <<It was his. Take it home>>
+		ai_chance = { factor = 40 modifier = { factor = 3 trait = kind } modifier = { factor = 2 trait = honorable } }
+		destroy_artifact = sword_tier_2
+		prestige = 50
+		ko_rise_2_effect = yes
+	}
+	option = {
+		name = <<Pay her what it was worth>>
+		trigger = { wealth = 60 }
+		ai_chance = { factor = 40 }
+		wealth = -60
+	}
+	option = {
+		name = <<I bought it fairly. Somebody see her to the gate>>
+		ai_chance = { factor = 20 modifier = { factor = 3 trait = greedy } modifier = { factor = 2 trait = cruel } }
+		ko_sink_1_effect = yes
+	}
+}
+
+# Indicacoes: manto branco e guarda-costas. A ordem fala, o rei ou o senhor decide
+character_event = {
+	id = ko.50
+	desc = <<They bring you the lists, and wine, and leave you alone with both. It is only ink. You have seen where it goes, though. A name on the one list stands behind a king in every weather until he dies, and owns nothing. A name on the other sleeps across somebody's door.>>
+	picture = GFX_kingsguard
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { society_member_of = ae_unbroken_oath }
+	immediate = {
+		if = {
+			limit = {
+				top_liege = { has_landed_title = e_iron_throne }
+				is_title_active = d_kingsguard
+			}
+			random_society_member = {
+				limit = {
+					NOT = { character = ROOT }
+					ai = yes
+					ko_white_ready_trigger = yes
+				}
+				preferred_limit = { OR = { trait = master_warrior trait = ae_song_knight trait = ae_true_knight } }
+				save_event_target_as = ko_white
+			}
+		}
+		random_courtier = {
+			limit = {
+				society_member_of = ae_unbroken_oath
+				ko_guard_ready_trigger = yes
+			}
+			save_event_target_as = ko_guard
+		}
+	}
+	option = {
+		name = <<[ko_white.GetFirstName], for the white cloak>>
+		trigger = { event_target:ko_white = { is_alive = yes } }
+		ai_chance = { factor = 60 }
+		event_target:ko_white = {
+			add_character_modifier = { name = ko_named_white years = 5 }
+			opinion = { who = ROOT modifier = opinion_grateful years = 10 }
+		}
+		custom_tooltip = { text = <<When a white cloak falls empty, the king will be told this name first. He does not have to listen.>> }
+		hidden_tooltip = {
+			if = {
+				limit = { NOT = { has_landed_title = e_iron_throne } }
+				e_iron_throne = { holder_scope = { character_event = { id = ko.54 days = 5 } } }
+			}
+		}
+	}
+	option = {
+		name = <<[ko_guard.GetFirstName], for my liege's door>>
+		trigger = {
+			event_target:ko_guard = { is_alive = yes }
+			independent = no
+			liege = {
+				NOT = { has_landed_title = e_iron_throne }
+				is_adult = yes
+			}
+		}
+		ai_chance = { factor = 30 }
+		custom_tooltip = { text = <<Your liege will decide.>> }
+		hidden_tooltip = { liege = { character_event = { id = ko.52 days = 5 } } }
+	}
+	option = {
+		name = <<[ko_guard.GetFirstName], for my own>>
+		trigger = {
+			event_target:ko_guard = { is_alive = yes }
+			NOT = { has_landed_title = e_iron_throne }
+			NOT = { any_courtier = { count = 5 has_minor_title = title_bodyguard } }
+		}
+		ai_chance = { factor = 30 }
+		event_target:ko_guard = {
+			give_minor_title = title_bodyguard
+			opinion = { who = ROOT modifier = opinion_pleased years = 10 }
+		}
+	}
+	option = {
+		name = <<Sell the place. There is a rich man's son who would like it>>
+		ai_chance = { factor = 5 modifier = { factor = 4 trait = greedy } modifier = { factor = 0 trait = honorable } }
+		wealth = 50
+		ko_sink_2_effect = yes
+	}
+	option = {
+		name = <<None of them is ready, and I will not lie about it>>
+		ai_chance = { factor = 5 }
+		change_society_currency = 100
+	}
+}
+# O senhor ouve o nome do guarda. FROM: quem indicou
+character_event = {
+	id = ko.52
+	desc = <<A letter from [From.GetTitledFirstName], and with it, standing very straight in your hall, [ko_guard.GetTitledFirstName] of the Unbroken Oath. The letter says that you should have someone at your door. It does not say why.>>
+	picture = GFX_knight
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = {
+		event_target:ko_guard = {
+			is_alive = yes
+			prisoner = no
+			is_ruler = no
+			NOT = { trait = kingsguard }
+		}
+	}
+	option = {
+		name = <<Find a cot, and put it by the door>>
+		trigger = { NOT = { any_courtier = { count = 5 has_minor_title = title_bodyguard } } }
+		ai_chance = { factor = 70 modifier = { factor = 0.2 trait = paranoid } }
+		event_target:ko_guard = {
+			move_character = ROOT
+			give_minor_title = title_bodyguard
+		}
+		FROM = { opinion = { who = ROOT modifier = opinion_pleased years = 5 } }
+		opinion = { who = FROM modifier = opinion_pleased years = 5 }
+	}
+	option = {
+		name = <<I have doors enough, and people behind them>>
+		ai_chance = { factor = 30 }
+		FROM = { opinion = { who = ROOT modifier = opinion_upset years = 2 } }
+	}
+}
+# O rei ouve o nome do manto. FROM: quem indicou
+character_event = {
+	id = ko.54
+	desc = <<The Unbroken Oath sends its duty, and a name. [ko_white.GetTitledFirstName] is ready to wear white, they say, when there is white to be worn. Your seven, if you have seven, are pretending not to have heard.>>
+	picture = GFX_kingsguard
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_white = { is_alive = yes has_character_modifier = ko_named_white } }
+	option = {
+		name = <<I will remember it on the day>>
+		ai_chance = { factor = 80 }
+		FROM = { opinion = { who = ROOT modifier = opinion_pleased years = 5 } }
+	}
+	option = {
+		name = <<Nobody but me chooses who stands behind me>>
+		ai_chance = { factor = 20 modifier = { factor = 3 trait = paranoid } modifier = { factor = 2 trait = proud } }
+		event_target:ko_white = { remove_character_modifier = ko_named_white }
+		FROM = { opinion = { who = ROOT modifier = opinion_upset years = 5 } }
+	}
+}
+
+# Os caminhos. Honra
+character_event = {
+	id = ko.60
+	desc = <<Two children were playing at knights by the well. The bigger one was the Dragonknight. The smaller one was you. It got your horse wrong, and your voice, and it would not let the other one hit a man who was down, because, it said, you never do. You stood behind the wall until they were called in.>>
+	picture = GFX_evt_child_sword
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = <<I had better not, then>>
+		remove_trait = ae_oathkeeper
+		add_trait = ae_true_knight
+		hidden_tooltip = {
+			clr_character_flag = ko_sign
+			clr_character_flag = ko_sinking
+			clr_character_flag = ko_last_door
+		}
+	}
+}
+character_event = {
+	id = ko.61
+	desc = <<The singer has you nine feet tall. In his song you never sleep and never once eat, and you say a number of fine things that you have never said. You catch his eye in the last verse, the one about the ford. He leaves out the man you did not reach in time. He puts his hand flat on the strings for a moment there, and only you know why.>>
+	picture = GFX_evt_feast
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = <<Buy him a drink, and tell him the man's name>>
+		remove_trait = ae_true_knight
+		add_trait = ae_song_knight
+		add_character_modifier = { name = ko_sung_name years = 10 }
+	}
+}
+# Perdicao: o primeiro sinal
+character_event = {
+	id = ko.65
+	desc = <<The stable boy used to talk to you all the time, about horses mostly. Today he had yours saddled before you were in the yard. He held the stirrup and looked at the ground. You could not think what you had done to him. You had not done anything to him.>>
+	picture = GFX_evt_horse_friend
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = <<Get down again. Ask him what he heard>>
+		ai_chance = { factor = 50 modifier = { factor = 2 trait = humble } modifier = { factor = 2 trait = kind } modifier = { factor = 0.5 trait = proud } }
+		custom_tooltip = { text = <<It takes him a long time to say it. It is all true. You had reasons, but he has not heard about those, and they sound strange out loud.>> }
+		ko_rise_2_effect = yes
+		random = { chance = 25 add_trait = stressed }
+	}
+	option = {
+		name = <<Good. He is learning respect>>
+		ai_chance = { factor = 50 modifier = { factor = 2 trait = proud } }
+		prestige = 25
+		ko_sink_1_effect = yes
+	}
+}
+character_event = {
+	id = ko.66
+	desc = <<You have gone back over it, all of it, the way one checks a harness. Each time there was an oath, and each time you kept it. That some people came to harm is a matter for those who make people swear. You sleep well. You have begun to notice how few men really understand what a vow is.>>
+	picture = GFX_knight
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = <<Someone has to be the one who keeps it>>
+		remove_trait = ae_true_knight
+		add_trait = ae_oathkeeper
+	}
+}
+# A ultima porta
+character_event = {
+	id = ko.67
+	desc = <<The old man who asked you the question has come a long way to see you, and will not sit. "Do you remember what you answered?" You do. "I have written down some four hundred answers," he says. "I go and look at them, from time to time, and at the people. Come away with me for a year. We will mend walls. Nobody will know who you are." He does not say what happens otherwise. He looks as if he has buried several of you.>>
+	picture = GFX_evt_campfire_hf
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = <<Take off the spurs, and go with him>>
+		ai_chance = { factor = 30 modifier = { factor = 2 trait = humble } modifier = { factor = 2 trait = kind } modifier = { factor = 0.3 trait = proud } modifier = { factor = 0.3 trait = cruel } }
+		custom_tooltip = { text = <<A year of mending walls. You will not come back quite as proud, and you will have to begin again.>> }
+		remove_trait = ae_oathkeeper
+		add_character_modifier = { name = ko_in_training days = 365 }
+		prestige = -100
+		piety = 100
+		hidden_tooltip = {
+			set_variable = { which = ko_honour value = 9 }
+			clr_character_flag = ko_sign
+			clr_character_flag = ko_sinking
+			clr_character_flag = ko_last_door
+		}
+	}
+	option = {
+		name = <<I have never broken an oath in my life. Get out of my hall>>
+		ai_chance = { factor = 70 }
+		custom_tooltip = { text = <<There is no way back from this.>> }
+		remove_trait = ae_oathkeeper
+		add_trait = ae_black_oath
+		hidden_tooltip = { character_event = { id = ko.68 days = 200 random = 100 } }
+	}
+}
+character_event = {
+	id = ko.68
+	desc = <<They stand up when you come in now, all of them, all at once. It is what you always thought that you wanted. The songs about you have no words. On your birthday a small boy is sent out with flowers, and he does it very well, and he has wet himself.>>
+	picture = GFX_evt_feast
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = <<Thank him. Tell him that he will make a fine knight>>
+		add_character_modifier = { name = ko_stained_name years = 10 }
+		prestige = 100
+	}
+}
+
+# Escondido, a cada 2 anos (on_society_bi_yearly_pulse)
+character_event = {
+	id = ko.80
+	hide_window = yes
+	is_triggered_only = yes
+	is_in_society = yes
+	trigger = { society_member_of = ae_unbroken_oath }
+	immediate = {
+		if = { # quem vestiu branco, preto ou a corrente ja jurou outra coisa
+			limit = {
+				OR = { trait = kingsguard trait = nightswatch trait = maester }
+			}
+			leave_society = yes
+		}
+		else_if = { # cortesao da IA: sem janela, so o caminho dele
+			limit = { ai = yes is_ruler = no prisoner = no }
+			ko_init_effect = yes
+			random_list = {
+				30 = {
+					modifier = { factor = 2 trait = honorable }
+					modifier = { factor = 2 trait = kind }
+					modifier = { factor = 2 trait = just }
+					modifier = { factor = 0.3 trait = cruel }
+					modifier = { factor = 0.3 trait = ae_oathkeeper }
+					ko_rise_1_effect = yes
+				}
+				30 = {
+					modifier = { factor = 2 trait = ruthless }
+					modifier = { factor = 2 trait = cruel }
+					modifier = { factor = 2 trait = arbitrary }
+					modifier = { factor = 2 trait = greedy }
+					modifier = { factor = 0.2 trait = honorable }
+					modifier = { factor = 0.3 trait = ae_true_knight }
+					ko_sink_1_effect = yes
+				}
+				40 = { change_society_currency = 50 }
+			}
+			random = { chance = 25 ko_lesson_effect = yes }
+		}
+		else_if = {
+			limit = {
+				prisoner = no
+				is_incapable = no
+				has_any_quest = no
+				in_command = no
+				NOT = { has_character_modifier = quest_cooldown_timer }
+				NOT = { has_character_modifier = ko_in_training }
+				NOT = { is_inaccessible_trigger = yes }
+			}
+			random_list = {
+				25 = {
+					trigger = { NOT = { has_character_flag = ko_did_rope } }
+					society_quest_event = { id = ko.100 days = 10 random = 20 }
+				}
+				25 = {
+					trigger = {
+						independent = no
+						NOT = { has_character_flag = ko_did_village }
+						liege = { is_adult = yes }
+					}
+					society_quest_event = { id = ko.120 days = 10 random = 20 }
+				}
+				25 = { society_quest_event = { id = ko.110 days = 10 random = 20 } }
+				25 = { society_quest_event = { id = ko.130 days = 10 random = 20 } }
+				25 = { society_quest_event = { id = ko.140 days = 10 random = 20 } }
+			}
+		}
+	}
+}
+
+# Caso 1: a corda. Prova duvidosa; a verdade sai no sorteio e volta depois
+society_quest_event = {
+	id = ko.100
+	desc = <<A miller is to hang on market day for stealing his lord's seed corn. The village has asked for a knight to stand by and see that it is done decently. They don't ask whether it is right. They are only asking for it to be decent.>>
+	is_triggered_only = yes
+	trigger = { society_member_of = ae_unbroken_oath has_any_quest = no }
+	option = {
+		name = ACCEPT
+		ai_chance = { factor = 100 }
+		set_character_flag = ko_did_rope
+		set_quest = quest_ko_rope
+		hidden_tooltip = { character_event = { id = ko.101 days = 20 random = 10 } }
+	}
+	option = {
+		name = DECLINE
+		ai_chance = { factor = 0 }
+		custom_tooltip = { text = decline_quest_tooltip }
+		add_character_modifier = { name = quest_cooldown_timer hidden = yes days = 1000 }
+	}
+}
+character_event = {
+	id = ko.101
+	desc = <<The sacks were found in his barn. He says he has no idea how. His neighbour, who found them, has wanted the mill for years, and tells you so himself, cheerfully, before anybody else can. The lord's steward would like to be home before the rain. The miller has asked for his good shirt.>>
+	picture = GFX_evt_accused
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { has_quest = quest_ko_rope }
+	option = {
+		name = <<Nobody hangs today. I want to see that barn>>
+		ai_chance = { factor = 45 modifier = { factor = 2 trait = just } modifier = { factor = 2 trait = honorable } }
+		clr_quest = quest_ko_rope
+		change_society_currency = 200
+		prestige = -25
+		ko_rise_2_effect = yes
+		hidden_tooltip = {
+			set_character_flag = ko_rope_spared
+			character_event = { id = ko.102 days = 90 random = 60 }
+		}
+	}
+	option = {
+		name = <<Say that I have doubts. Say it once, and let the steward decide>>
+		ai_chance = { factor = 25 }
+		clr_quest = quest_ko_rope
+		change_society_currency = 150
+		custom_tooltip = { text = <<The steward thanks you for your doubts. It does not rain until evening.>> }
+		random = { chance = 40 add_trait = stressed }
+	}
+	option = {
+		name = <<The law has spoken. Help him with the shirt>>
+		ai_chance = { factor = 25 modifier = { factor = 2 trait = ruthless } modifier = { factor = 2 trait = cruel } }
+		clr_quest = quest_ko_rope
+		change_society_currency = 200
+		prestige = 50
+		ko_sink_1_effect = yes
+		hidden_tooltip = {
+			clr_character_flag = ko_rope_spared
+			character_event = { id = ko.102 days = 300 random = 200 }
+		}
+	}
+	option = {
+		name = <<Take the neighbour's purse. He holds it out so nicely>>
+		ai_chance = { factor = 5 modifier = { factor = 5 trait = greedy } modifier = { factor = 0 trait = honorable } }
+		clr_quest = quest_ko_rope
+		change_society_currency = 100
+		wealth = 30
+		ko_sink_2_effect = yes
+		hidden_tooltip = {
+			clr_character_flag = ko_rope_spared
+			character_event = { id = ko.102 days = 300 random = 200 }
+		}
+	}
+	after = { ko_quest_rest_effect = yes }
+}
+character_event = {
+	id = ko.102
+	picture = GFX_evt_peasants
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	immediate = {
+		random = {
+			chance = 60
+			set_character_flag = ko_rope_innocent
+		}
+	}
+	desc = {
+		text = <<It was the neighbour. He told his wife in his sleep, and she told the septon, awake. The miller has sent you a loaf. It is not a very good loaf. He says that he has been nervous since, and it gets into the bread.>>
+		trigger = { has_character_flag = ko_rope_spared has_character_flag = ko_rope_innocent }
+	}
+	desc = {
+		text = <<It was the miller after all. He has gone, and so has the seed corn, and this spring there are nine families with nothing to put in the ground. One of them walked here to tell you. She was not angry. She only thought that somebody should let you know.>>
+		trigger = { has_character_flag = ko_rope_spared NOT = { has_character_flag = ko_rope_innocent } }
+	}
+	desc = {
+		text = <<It was the neighbour. He told his wife in his sleep, and she told the septon, awake. The mill has stood empty since market day. Somebody has hung a white shirt on the gate, and nobody will take it down.>>
+		trigger = { NOT = { has_character_flag = ko_rope_spared } has_character_flag = ko_rope_innocent }
+	}
+	desc = {
+		text = <<They found the rest of the corn under the miller's floor. So you were right. You have caught yourself telling people about it. You have told it four times, and each time they nod and wait for you to get to the end.>>
+		trigger = { NOT = { has_character_flag = ko_rope_spared } NOT = { has_character_flag = ko_rope_innocent } }
+	}
+	option = {
+		name = <<Eat all of it>>
+		trigger = { has_character_flag = ko_rope_spared has_character_flag = ko_rope_innocent }
+		prestige = 100
+		piety = 50
+	}
+	option = {
+		name = <<Send them seed from my own barns>>
+		trigger = { has_character_flag = ko_rope_spared NOT = { has_character_flag = ko_rope_innocent } wealth = 30 }
+		ai_chance = { factor = 60 modifier = { factor = 0 NOT = { wealth = 100 } } }
+		wealth = -30
+		ko_rise_1_effect = yes
+	}
+	option = {
+		name = <<I did what looked right. I would do it again>>
+		trigger = { has_character_flag = ko_rope_spared NOT = { has_character_flag = ko_rope_innocent } }
+		ai_chance = { factor = 40 }
+		prestige = -50
+	}
+	option = {
+		name = <<Go there. Take the shirt down myself>>
+		trigger = { NOT = { has_character_flag = ko_rope_spared } has_character_flag = ko_rope_innocent }
+		ai_chance = { factor = 40 modifier = { factor = 2 trait = kind } }
+		add_trait = stressed
+		prestige = -50
+		ko_rise_2_effect = yes
+	}
+	option = {
+		name = <<There was a judgement. I did not make it>>
+		trigger = { NOT = { has_character_flag = ko_rope_spared } has_character_flag = ko_rope_innocent }
+		ai_chance = { factor = 60 modifier = { factor = 2 trait = proud } }
+		ko_sink_2_effect = yes
+	}
+	option = {
+		name = <<Stop telling it>>
+		trigger = { NOT = { has_character_flag = ko_rope_spared } NOT = { has_character_flag = ko_rope_innocent } }
+		prestige = 25
+	}
+	after = {
+		clr_character_flag = ko_rope_spared
+		clr_character_flag = ko_rope_innocent
+	}
+}
+
+# Caso 2: a espada a venda
+society_quest_event = {
+	id = ko.110
+	desc = <<Two sisters have fallen out over an orchard. Each has sent to the order for a sword, and each has offered to pay. Go and look, the letter says, and try not to come back with a cherry tree.>>
+	is_triggered_only = yes
+	trigger = { society_member_of = ae_unbroken_oath has_any_quest = no }
+	option = {
+		name = ACCEPT
+		ai_chance = { factor = 100 }
+		set_quest = quest_ko_orchard
+		hidden_tooltip = { character_event = { id = ko.111 days = 20 random = 20 } }
+	}
+	option = {
+		name = DECLINE
+		ai_chance = { factor = 0 }
+		custom_tooltip = { text = decline_quest_tooltip }
+		add_character_modifier = { name = quest_cooldown_timer hidden = yes days = 1000 }
+	}
+}
+character_event = {
+	id = ko.111
+	desc = <<The elder has the paper. The younger has pruned the trees for thirty years. The elder will give you forty dragons to put the younger off the land. The younger has nothing to give, and says so, and then remembers that she does have a mule.>>
+	picture = GFX_evt_peasants
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { has_quest = quest_ko_orchard }
+	option = {
+		name = <<Sit them both down under the oldest tree until it is settled>>
+		ai_chance = { factor = 40 modifier = { factor = 2 trait = patient } modifier = { factor = 2 trait = just } }
+		clr_quest = quest_ko_orchard
+		random_list = {
+			70 = {
+				modifier = { factor = 2 diplomacy = 10 }
+				change_society_currency = 250
+				prestige = 50
+			}
+			30 = { change_society_currency = 100 }
+		}
+		ko_rise_1_effect = yes
+	}
+	option = {
+		name = <<The paper is the paper. I will have the forty>>
+		ai_chance = { factor = 25 modifier = { factor = 3 trait = greedy } }
+		clr_quest = quest_ko_orchard
+		change_society_currency = 100
+		wealth = 40
+		ko_sink_2_effect = yes
+	}
+	option = {
+		name = <<Stand at the younger one's gate, for no pay, until the elder tires of it>>
+		ai_chance = { factor = 25 modifier = { factor = 2 trait = kind } modifier = { factor = 2 trait = brave } }
+		clr_quest = quest_ko_orchard
+		change_society_currency = 200
+		custom_tooltip = { text = <<It takes until the cherries are ripe. You are, strictly speaking, on the wrong side of the law.>> }
+		prestige = -25
+		ko_rise_1_effect = yes
+	}
+	option = {
+		name = <<Take the forty and the mule>>
+		ai_chance = { factor = 5 modifier = { factor = 3 trait = cruel } modifier = { factor = 0 trait = kind } modifier = { factor = 0 trait = honorable } }
+		clr_quest = quest_ko_orchard
+		wealth = 45
+		change_society_currency = 50
+		ko_sink_2_effect = yes
+	}
+	after = { ko_quest_rest_effect = yes }
+}
+
+# Caso 3: a ordem do senhor
+society_quest_event = {
+	id = ko.120
+	desc = <<Your liege has a village that hides outlaws, and wants a knight to go there and deal with it. The order was asked for a name, and gave yours. "Deal with it" are the words. You have turned the letter over to see if there is anything written on the back.>>
+	is_triggered_only = yes
+	trigger = {
+		society_member_of = ae_unbroken_oath
+		has_any_quest = no
+		independent = no
+	}
+	option = {
+		name = ACCEPT
+		ai_chance = { factor = 100 }
+		set_character_flag = ko_did_village
+		set_quest = quest_ko_village
+		hidden_tooltip = {
+			liege = { save_event_target_as = ko_lord }
+			character_event = { id = ko.121 days = 25 random = 15 }
+		}
+	}
+	option = {
+		name = DECLINE
+		ai_chance = { factor = 0 }
+		custom_tooltip = { text = decline_quest_tooltip }
+		add_character_modifier = { name = quest_cooldown_timer hidden = yes days = 1000 }
+	}
+}
+character_event = {
+	id = ko.121
+	desc = <<There are eleven houses. The outlaws left two days ago, with the bread. A captain has ridden out behind you with your liege's seal, and torches, and his orders are written out in full. He is a decent sort. He gives you a moment by yourself to read them. "You did swear, ser," he says, not unkindly. "So did I.">>
+	picture = GFX_evt_burning_house
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { has_quest = quest_ko_village }
+	option = {
+		name = <<Not one house. Tell them that the order was mine>>
+		ai_chance = { factor = 40 modifier = { factor = 2 trait = honorable } modifier = { factor = 2 trait = brave } modifier = { factor = 2 trait = kind } }
+		clr_quest = quest_ko_village
+		change_society_currency = 300
+		if = {
+			limit = { event_target:ko_lord = { is_alive = yes } }
+			event_target:ko_lord = { opinion = { who = ROOT modifier = opinion_angry years = 10 } }
+		}
+		ko_rise_2_effect = yes
+		hidden_tooltip = { character_event = { id = ko.122 days = 300 random = 300 } }
+	}
+	option = {
+		name = <<Get them out first, all of them. Then burn it, and write that it was done>>
+		ai_chance = { factor = 35 }
+		clr_quest = quest_ko_village
+		change_society_currency = 200
+		custom_tooltip = { text = <<It is a hard winter for eleven families. All of them live to complain about it.>> }
+		random = { chance = 40 add_trait = stressed }
+	}
+	option = {
+		name = <<I did swear. Light them>>
+		ai_chance = { factor = 25 modifier = { factor = 3 trait = ruthless } modifier = { factor = 3 trait = cruel } modifier = { factor = 0 trait = kind } }
+		clr_quest = quest_ko_village
+		change_society_currency = 200
+		if = {
+			limit = { event_target:ko_lord = { is_alive = yes } }
+			event_target:ko_lord = { opinion = { who = ROOT modifier = opinion_grateful years = 10 } }
+		}
+		add_character_modifier = { name = ko_stained_name years = 5 }
+		ko_sink_2_effect = yes
+		ko_sink_2_effect = yes
+	}
+	after = { ko_quest_rest_effect = yes }
+}
+character_event = {
+	id = ko.122
+	desc = <<A cart has come, from eleven houses. Turnips mostly. There is a cheese, and a pair of stockings that can't have been measured against any living leg. The captain with the torches drove it here himself. He has left your liege's service, he says, and wonders if you know of anything.>>
+	picture = GFX_evt_peasants
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = <<Put the stockings on>>
+		add_character_modifier = { name = ko_sung_name years = 5 }
+		prestige = 50
+	}
+}
+
+# Caso 4: campeao de um acusado
+society_quest_event = {
+	id = ko.130
+	desc = <<Someone accused of poisoning a brother has asked for trial by combat and has nobody to fight it. The order draws straws for these. You have looked at yours from several angles, and it is still the short one.>>
+	is_triggered_only = yes
+	trigger = { society_member_of = ae_unbroken_oath has_any_quest = no NOT = { ko_hurt_trigger = yes } }
+	option = {
+		name = ACCEPT
+		ai_chance = { factor = 100 }
+		set_quest = quest_ko_champion
+		hidden_tooltip = { character_event = { id = ko.131 days = 20 random = 10 } }
+	}
+	option = {
+		name = DECLINE
+		ai_chance = { factor = 0 }
+		custom_tooltip = { text = decline_quest_tooltip }
+		add_character_modifier = { name = quest_cooldown_timer hidden = yes days = 1000 }
+	}
+}
+character_event = {
+	id = ko.131
+	desc = <<"Did you do it?" you ask, through the bars. It seems the least that you can do. There is a very long silence. "Would you fight better if I told you?" The man you are to fight is young and frightened, and believes in the accusation with all his heart. His mother has come to watch.>>
+	picture = GFX_evt_prisoner_hf
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { has_quest = quest_ko_champion }
+	option = {
+		name = <<Fight as well as I can, and stop when he is down>>
+		ai_chance = { factor = 55 }
+		clr_quest = quest_ko_champion
+		custom_tooltip = { text = <<You may be hurt. It depends on how good you are.>> }
+		hidden_tooltip = {
+			random_list = {
+				60 = {
+					modifier = { factor = 2 trait = skilled_warrior }
+					modifier = { factor = 4 trait = master_warrior }
+					character_event = { id = ko.132 days = 1 }
+				}
+				40 = { character_event = { id = ko.133 days = 1 } }
+			}
+		}
+		ko_rise_1_effect = yes
+	}
+	option = {
+		name = <<Slip on the grass, early on. I did not like that silence>>
+		ai_chance = { factor = 20 }
+		clr_quest = quest_ko_champion
+		change_society_currency = 50
+		prestige = -50
+		ko_sink_2_effect = yes
+	}
+	option = {
+		name = <<Finish it. The dead can't come back and argue>>
+		ai_chance = { factor = 20 modifier = { factor = 3 trait = cruel } modifier = { factor = 0 trait = kind } modifier = { factor = 0 trait = honorable } }
+		clr_quest = quest_ko_champion
+		change_society_currency = 250
+		prestige = 100
+		custom_tooltip = { text = <<The gods have found the accused innocent. His mother has to be carried from the field.>> }
+		ko_sink_2_effect = yes
+	}
+	after = { ko_quest_rest_effect = yes }
+}
+character_event = {
+	id = ko.132
+	desc = <<He yields on his back in the mud, crying with rage, and he is alive, and his mother has her hands over her face. So the gods have spoken. The accused thanks you and rides off quickly. You will never know. You find that you keep turning it over, like a coin with no head on it.>>
+	picture = GFX_evt_dueling_knights_hf
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = <<Help the boy up>>
+		change_society_currency = 250
+		prestige = 100
+		ko_lesson_effect = yes
+	}
+}
+character_event = {
+	id = ko.133
+	desc = <<He was better than he had any right to be. That is what believing does. You heard the crowd go quiet, and then you heard the verdict, from the ground. The accused looked at you across the field. It was not a reproachful look, and you would have preferred one.>>
+	picture = GFX_evt_dueling_knights_hf
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = <<Ask for the name of the family. Write to them>>
+		change_society_currency = 100
+		add_trait = wounded
+		prestige = -25
+	}
+}
+
+# Caso 5: o inimigo que se rendeu
+society_quest_event = {
+	id = ko.140
+	desc = <<There is a robber knight on the kingsroad, and he used to be one of ours. The order would like him stopped. It would like it to be done by one of ours, too.>>
+	is_triggered_only = yes
+	trigger = { society_member_of = ae_unbroken_oath has_any_quest = no NOT = { ko_hurt_trigger = yes } }
+	option = {
+		name = ACCEPT
+		ai_chance = { factor = 100 }
+		set_quest = quest_ko_robber
+		hidden_tooltip = { character_event = { id = ko.141 days = 40 random = 20 } }
+	}
+	option = {
+		name = DECLINE
+		ai_chance = { factor = 0 }
+		custom_tooltip = { text = decline_quest_tooltip }
+		add_character_modifier = { name = quest_cooldown_timer hidden = yes days = 1000 }
+	}
+}
+character_event = {
+	id = ko.141
+	desc = <<He yields before you have your sword all the way out. He is thin. He has your badge still, the old pattern, worn smooth. "I kept my oath to a lord who starved us," he says, "and then I kept the men alive. You tell me which one I should have broken." There are two boys behind him with sharpened sticks. They are waiting for you to tell him too.>>
+	picture = GFX_evt_campfire_hf
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { has_quest = quest_ko_robber }
+	option = {
+		name = <<Bring him in alive, and speak for him>>
+		ai_chance = { factor = 45 modifier = { factor = 2 trait = just } modifier = { factor = 2 trait = honorable } }
+		clr_quest = quest_ko_robber
+		change_society_currency = 250
+		prestige = -25
+		ko_rise_2_effect = yes
+	}
+	option = {
+		name = <<Hang him from the nearest tree. He knew the price>>
+		ai_chance = { factor = 30 modifier = { factor = 2 trait = ruthless } }
+		clr_quest = quest_ko_robber
+		change_society_currency = 200
+		prestige = 75
+		custom_tooltip = { text = <<He had yielded. Nobody but the two boys will ever know.>> }
+		ko_sink_2_effect = yes
+	}
+	option = {
+		name = <<Give him my cloak and an hour. Ride home slowly>>
+		ai_chance = { factor = 25 modifier = { factor = 2 trait = kind } }
+		clr_quest = { id = quest_ko_robber failure = yes }
+		change_society_currency = 50
+		custom_tooltip = { text = <<You have let a robber go. You are not sorry, and you are not sure.>> }
+		ko_rise_1_effect = yes
+	}
+	after = { ko_quest_rest_effect = yes }
+}
+
+# ESCUDEIROS. O pai escolhe para quem mandar (ko_send_child). ko_boy: a crianca
+character_event = {
+	id = ko.200
+	desc = <<[ko_boy.GetFirstName] has been told, and has already packed, badly. You were sent away too, at about that age. You remember the cart, and trying not to look back at it. Whose hall is it going to be?>>
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_boy = { is_alive = yes ko_boy_trigger = yes } }
+	immediate = {
+		top_liege = {
+			random_realm_lord = {
+				limit = {
+					NOT = { character = ROOT }
+					NOT = { is_rival = ROOT }
+					higher_tier_than = BARON
+					ko_can_master_trigger = yes
+				}
+				preferred_limit = { OR = { trait = skilled_warrior trait = master_warrior trait = honorable } }
+				save_event_target_as = ko_great
+			}
+		}
+		random_society_member = {
+			limit = {
+				society_member_of = ae_unbroken_oath
+				NOT = { character = ROOT }
+				NOT = { character = event_target:ko_great }
+				ko_can_master_trigger = yes
+				NOT = { is_rival = ROOT }
+				same_realm = ROOT
+			}
+			save_event_target_as = ko_sword
+		}
+		random_courtier = {
+			limit = {
+				ko_can_master_trigger = yes
+				NOT = { character = event_target:ko_sword }
+			}
+			save_event_target_as = ko_home
+		}
+	}
+	option = {
+		name = <<[ko_great.GetTitledFirstName]. A great house is worth a long road>>
+		trigger = { event_target:ko_great = { is_alive = yes } }
+		custom_tooltip = { text = <<If they accept, your houses will be allies for five years. If there is ever a war between you, they will have your child.>> }
+		hidden_tooltip = { event_target:ko_great = { character_event = { id = ko.201 days = 10 random = 5 } } }
+	}
+	option = {
+		name = <<[ko_sword.GetTitledFirstName], of the Unbroken Oath>>
+		trigger = { event_target:ko_sword = { is_alive = yes } }
+		custom_tooltip = { text = <<A better sword, and a stricter one.>> }
+		hidden_tooltip = { event_target:ko_sword = { character_event = { id = ko.201 days = 10 random = 5 } } }
+	}
+	option = {
+		name = <<[ko_home.GetTitledFirstName]. Just across the yard>>
+		trigger = { event_target:ko_home = { is_alive = yes } }
+		hidden_tooltip = { event_target:ko_home = { character_event = { id = ko.201 days = 2 } } }
+	}
+	option = {
+		name = <<Unpack. One more year>>
+		custom_tooltip = { text = <<There is a noise from the next room that might be disappointment.>> }
+	}
+}
+# O mestre responde. FROM: o pai ou a mae
+character_event = {
+	id = ko.201
+	desc = <<[From.GetTitledFirstName] writes about [ko_boy.GetFirstName], who is [ko_boy.GetAge], and brave, and good with horses. They always are, in the letters. You would be feeding this one for years. You would be the first thing in the morning and the last at night, and most of what a person knows about being a knight.>>
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_boy = { is_alive = yes ko_boy_trigger = yes } }
+	immediate = { save_event_target_as = ko_master }
+	option = {
+		name = <<Send the child. We will see about the horses>>
+		trigger = { ko_room_trigger = yes }
+		ai_chance = {
+			factor = 70
+			modifier = { factor = 0.2 NOT = { opinion = { who = FROM value = -25 } } }
+			modifier = { factor = 1.5 opinion = { who = FROM value = 25 } }
+			modifier = { factor = 0.7 trait = slothful }
+		}
+		event_target:ko_boy = { ko_enter_service_effect = yes }
+		FROM = { opinion = { who = ROOT modifier = opinion_grateful years = 5 } }
+		opinion = { who = FROM modifier = opinion_pleased years = 5 }
+		if = {
+			limit = {
+				is_ruler = yes
+				FROM = { is_ruler = yes }
+				NOT = { liege = { character = FROM } }
+				NOT = { is_liege_of = FROM }
+				NOT = { war_with = FROM }
+			}
+			add_alliance = { who = FROM years = 5 }
+		}
+		hidden_tooltip = { FROM = { character_event = { id = ko.202 days = 5 } } }
+	}
+	option = {
+		name = <<I am no good with children. Say it politely>>
+		ai_chance = { factor = 30 }
+		hidden_tooltip = { FROM = { character_event = { id = ko.203 days = 5 } } }
+	}
+}
+character_event = {
+	id = ko.202
+	desc = <<The cart went at dawn. [ko_boy.GetFirstName] did not look back. You were watching for it. At the bend in the road one hand came up, and it might have been for the horse.>>
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = <<Go in. It is only cold>>
+		prestige = 20
+	}
+}
+character_event = {
+	id = ko.203
+	desc = <<The answer is no. It is a very well written no, and takes up two pages, and says at the end that [ko_boy.GetFirstName] sounds like a fine child. You will have to find somebody else, or wait.>>
+	picture = GFX_evt_courier
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = { name = <<Read out only the last line>> }
+}
+
+# A ordem acha um escudeiro para um membro
+character_event = {
+	id = ko.205
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { ko_room_trigger = yes prisoner = no }
+	desc = {
+		text = <<Two boys, says the letter. The first is [ko_boy.GetFirstName], son of [ko_father.GetTitledFirstName]. Good blood, good teeth, his own pony. The second they found asleep in the stable of the order's house, twice, and the second time he had cleaned all the tack. Nobody has asked him to. He is called Tam, or answers to it.>>
+		trigger = { event_target:ko_boy = { is_alive = yes } }
+	}
+	desc = {
+		text = <<There is one boy, says the letter. They found him asleep in the stable of the order's house, twice, and the second time he had cleaned all the tack. Nobody had asked him to. He is called Tam, or answers to it. He has been told that you may say no.>>
+		trigger = { NOT = { event_target:ko_boy = { is_alive = yes } } }
+	}
+	immediate = {
+		save_event_target_as = ko_master
+		top_liege = {
+			random_realm_lord = {
+				limit = {
+					NOT = { character = ROOT }
+					NOT = { higher_tier_than = DUKE }
+					NOT = { is_rival = ROOT }
+					prisoner = no
+					any_child = { ko_lordling_trigger = yes }
+				}
+				save_event_target_as = ko_father
+				random_child = {
+					limit = { ko_lordling_trigger = yes }
+					save_event_target_as = ko_boy
+				}
+			}
+		}
+	}
+	option = {
+		name = <<Write to the father of the first>>
+		trigger = { event_target:ko_boy = { is_alive = yes } event_target:ko_father = { is_alive = yes } }
+		ai_chance = { factor = 80 modifier = { factor = 0.5 trait = humble } }
+		custom_tooltip = { text = <<His father will decide.>> }
+		hidden_tooltip = {
+			set_character_flag = ko_waiting_boy
+			event_target:ko_father = { character_event = { id = ko.206 days = 5 random = 5 } }
+			character_event = { id = ko.209 days = 60 }
+		}
+	}
+	option = {
+		name = <<Tam. Tell him to bring whatever he owns>>
+		ai_chance = { factor = 20 modifier = { factor = 3 trait = kind } modifier = { factor = 0 is_ruler = no } }
+		trigger = { is_ruler = yes }
+		custom_tooltip = { text = <<He owns a spoon.>> }
+		create_character = {
+			name = "Tam"
+			age = 12
+			dynasty = none
+			female = no
+			trait = diligent
+			religion = ROOT
+			culture = ROOT
+		}
+		new_character = { ko_enter_service_effect = yes }
+		ko_rise_1_effect = yes
+	}
+	option = {
+		name = <<Neither. I polish my own mail>>
+		ai_chance = { factor = 5 }
+		change_society_currency = 50
+	}
+}
+# FROM: o cavaleiro que pede
+character_event = {
+	id = ko.206
+	desc = <<[From.GetTitledFirstName] of the Unbroken Oath asks for your son [ko_boy.GetFirstName] as a squire. It is an honour, everyone says so. Your son has heard about it already. Nobody told him. He is standing very quietly outside the door, on both feet, being good.>>
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = {
+		event_target:ko_boy = { is_alive = yes ko_lordling_trigger = yes }
+		FROM = { ko_can_master_trigger = yes }
+	}
+	option = {
+		name = <<Come in, then, and say thank you>>
+		ai_chance = {
+			factor = 70
+			modifier = { factor = 0.1 NOT = { opinion = { who = FROM value = -10 } } }
+			modifier = { factor = 1.5 opinion = { who = FROM value = 20 } }
+			modifier = { factor = 0.3 trait = paranoid }
+			modifier = { factor = 0 war_with = FROM }
+		}
+		event_target:ko_boy = { ko_enter_service_effect = yes }
+		opinion = { who = FROM modifier = opinion_pleased years = 5 }
+		FROM = {
+			hidden_effect = { clr_character_flag = ko_waiting_boy }
+			opinion = { who = ROOT modifier = opinion_pleased years = 5 }
+			hidden_tooltip = { character_event = { id = ko.207 days = 10 } }
+		}
+	}
+	option = {
+		name = <<Not that one. Not to that house>>
+		ai_chance = { factor = 30 }
+		FROM = {
+			hidden_effect = { clr_character_flag = ko_waiting_boy }
+			opinion = { who = ROOT modifier = opinion_upset years = 2 }
+			hidden_tooltip = { character_event = { id = ko.208 days = 10 } }
+		}
+	}
+}
+# Escondido: o pai morreu ou o menino ja nao serve. Devolve o que o pedido custou
+character_event = {
+	id = ko.209
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = { has_character_flag = ko_waiting_boy }
+	immediate = {
+		clr_character_flag = ko_waiting_boy
+		clr_character_flag = ko_asked_squire
+		if = {
+			limit = { society_member_of = ae_unbroken_oath }
+			change_society_currency = 100
+		}
+	}
+}
+character_event = {
+	id = ko.207
+	desc = <<[ko_boy.GetFirstName] is here. He has bowed to you, and to your steward, and to a man who turned out to be the farrier. Now he is standing in the middle of the yard with his hands behind him. He is waiting to be told what a squire does.>>
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = <<Mostly, he carries things>>
+		prestige = 10
+	}
+}
+character_event = {
+	id = ko.208
+	desc = <<The father has said no. He regrets it, he says, and he gives a reason, and then he gives another one. The boy has written underneath, in a different ink, that he is sorry for the trouble.>>
+	picture = GFX_evt_courier
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = <<Keep the letter, for some reason>>
+		change_society_currency = 50
+	}
+}
+
+# Escondido, uma vez por ano por crianca (on_yearly_childhood_pulse). So abre janela se ha jogador no par
+character_event = {
+	id = ko.210
+	hide_window = yes
+	is_triggered_only = yes
+	min_age = 7
+	max_age = 16
+	prisoner = no
+	trigger = {
+		OR = {
+			trait = squire
+			has_character_modifier = ko_page
+		}
+	}
+	immediate = {
+		if = { # pajem que ficou sem mestre, ou que ja tem idade
+			limit = { has_character_modifier = ko_page OR = { age = 11 has_guardian = no } }
+			remove_character_modifier = ko_page
+			if = {
+				limit = { has_guardian = yes age = 11 }
+				add_trait = squire
+				educator = { save_event_target_as = ko_master }
+				character_event = { id = ko.211 days = 5 }
+			}
+		}
+		if = { # o mestre morreu ou largou o menino: volta para casa, uma vez
+			limit = { has_guardian = no is_adult = no has_character_flag = ko_bonded }
+			clr_character_flag = ko_bonded # mestre novo, laco novo
+			remove_character_modifier = ko_hostage
+			ko_go_home_effect = yes
+		}
+		if = {
+			limit = {
+				has_guardian = yes
+				educator = { trait = knight prisoner = no NOT = { character = ROOT } }
+			}
+			educator = { save_event_target_as = ko_master }
+			save_event_target_as = ko_boy
+			ko_bond_init_effect = yes
+			if = { # guerra entre a casa do menino e a do mestre
+				limit = {
+					NOT = { has_character_modifier = ko_hostage }
+					father = {
+						is_ruler = yes
+						OR = {
+							war_with = event_target:ko_master
+							event_target:ko_master = { liege = { war_with = PREVPREV } }
+						}
+					}
+				}
+				educator = { character_event = { id = ko.215 days = 5 } }
+			}
+			else_if = {
+				limit = { ai = no }
+				random_list = {
+					25 = { character_event = { id = ko.230 days = 10 random = 60 } }
+					25 = { character_event = { id = ko.231 days = 10 random = 60 } }
+					25 = { character_event = { id = ko.232 days = 10 random = 60 } }
+					25 = { change_variable = { which = ko_bond value = 1 } }
+				}
+			}
+			else_if = {
+				limit = { educator = { ai = no } }
+				random_list = {
+					20 = { trigger = { NOT = { has_character_flag = ko_e220 } } set_character_flag = ko_e220 educator = { character_event = { id = ko.220 days = 10 random = 60 } } }
+					20 = { trigger = { NOT = { has_character_flag = ko_e221 } } set_character_flag = ko_e221 educator = { character_event = { id = ko.221 days = 10 random = 60 } } }
+					20 = { trigger = { NOT = { has_character_flag = ko_e222 } } set_character_flag = ko_e222 educator = { character_event = { id = ko.222 days = 10 random = 60 } } }
+					20 = { trigger = { NOT = { has_character_flag = ko_e223 } } set_character_flag = ko_e223 educator = { character_event = { id = ko.223 days = 10 random = 60 } } }
+					20 = { trigger = { NOT = { has_character_flag = ko_e224 } } set_character_flag = ko_e224 educator = { character_event = { id = ko.224 days = 10 random = 60 } } }
+					10 = { change_variable = { which = ko_bond value = 1 } }
+				}
+			}
+			else = {
+				random_list = {
+					40 = {
+						modifier = { factor = 2 educator = { trait = kind } }
+						modifier = { factor = 2 educator = { trait = honorable } }
+						modifier = { factor = 0.3 educator = { trait = cruel } }
+						change_variable = { which = ko_bond value = 1 }
+					}
+					25 = {
+						modifier = { factor = 2 educator = { trait = wroth } }
+						modifier = { factor = 3 educator = { trait = cruel } }
+						modifier = { factor = 0.3 educator = { trait = kind } }
+						change_variable = { which = ko_bond value = -1 }
+					}
+					35 = { change_variable = { which = ko_bond value = 0 } }
+				}
+				if = { # pai jogador: uma carta de vez em quando
+					limit = { father = { ai = no } }
+					random = {
+						chance = 40
+						father = { character_event = { id = ko.235 days = 10 random = 100 } }
+					}
+				}
+			}
+		}
+	}
+}
+character_event = {
+	id = ko.211
+	desc = <<No more carrying cups. They have given you a dagger, not a very sharp one, and a mail shirt that comes down to your knees. Tonight you sleep across the door of [ko_master.GetTitledFirstName], in case of enemies. You stay awake for nearly all of it.>>
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = <<None came>>
+		prestige = 10
+	}
+}
+
+# Refem. ROOT: o mestre; ko_boy
+character_event = {
+	id = ko.215
+	desc = <<So it is war with the house of [ko_boy.GetFirstName]. The hall has gone very polite. The child has worked it out alone, and turned up this morning with everything packed, and the mail shirt folded on top. "I thought that you might want this back," is all that was said.>>
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = {
+		event_target:ko_boy = {
+			is_alive = yes
+			has_guardian = yes
+			educator = { character = ROOT }
+			father = { is_ruler = yes }
+		}
+	}
+	immediate = { event_target:ko_boy = { father = { save_event_target_as = ko_father } } }
+	option = {
+		name = <<Send the child home, with an escort, and the shirt>>
+		ai_chance = { factor = 40 modifier = { factor = 3 trait = honorable } modifier = { factor = 2 trait = kind } modifier = { factor = 0.3 trait = ruthless } }
+		event_target:ko_boy = {
+			ko_bond_up_effect = yes
+			opinion = { who = ROOT modifier = opinion_grateful years = 20 }
+			remove_guardian = yes
+			ko_go_home_effect = yes
+		}
+		event_target:ko_father = { opinion = { who = ROOT modifier = opinion_grateful years = 10 } }
+		ko_rise_2_effect = yes
+	}
+	option = {
+		name = <<Unpack. You are my squire, whatever your father does>>
+		ai_chance = { factor = 40 }
+		custom_tooltip = { text = <<Nobody uses the word hostage. Everybody has thought of it.>> }
+		event_target:ko_boy = { add_character_modifier = { name = ko_hostage years = 3 } }
+		event_target:ko_father = { add_character_modifier = { name = ko_hostage_parent years = 1 } }
+		hidden_tooltip = { event_target:ko_father = { character_event = { id = ko.216 days = 7 } } }
+	}
+	option = {
+		name = <<Write to the father, and enclose the shirt>>
+		ai_chance = { factor = 20 modifier = { factor = 3 trait = ruthless } modifier = { factor = 3 trait = cruel } modifier = { factor = 0 trait = honorable } }
+		event_target:ko_boy = {
+			add_character_modifier = { name = ko_hostage years = 3 }
+			ko_bond_down_effect = yes
+		}
+		event_target:ko_father = {
+			add_character_modifier = { name = ko_hostage_parent years = 2 }
+			opinion = { who = ROOT modifier = opinion_angry years = 20 }
+		}
+		ko_sink_2_effect = yes
+		hidden_tooltip = { event_target:ko_father = { character_event = { id = ko.216 days = 7 } } }
+	}
+}
+character_event = {
+	id = ko.216
+	desc = <<They have [ko_boy.GetFirstName]. You have known it since the first horn, and so has everybody at your table, and none of them has said it. Tonight your captain moved a wooden horse across the map, towards that castle, and then stopped, and moved it back.>>
+	picture = GFX_evt_courier
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = <<Move it again. Slowly>>
+		ai_chance = { factor = 60 }
+		add_trait = stressed
+	}
+	option = {
+		name = <<Leave the horse where it is. Offer gold>>
+		trigger = { wealth = 75 event_target:ko_boy = { has_guardian = yes } }
+		ai_chance = { factor = 40 modifier = { factor = 0 NOT = { wealth = 200 } } }
+		wealth = -75
+		event_target:ko_boy = {
+			educator = { wealth = 75 }
+			remove_guardian = yes
+			ko_go_home_effect = yes
+			remove_character_modifier = ko_hostage
+		}
+		remove_character_modifier = ko_hostage_parent
+	}
+}
+
+# O mestre jogador. ko_boy: o escudeiro
+character_event = {
+	id = ko.220
+	desc = <<[ko_boy.GetFirstName] was carrying your sword across the yard in front of forty people, and has dropped it. Point first, in the mud. It is standing there, swaying a little. So is [ko_boy.GetFirstName].>>
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_boy = { is_alive = yes has_guardian = yes educator = { character = ROOT } } }
+	option = {
+		name = <<Pull it out. "That is how you test the ground," tell them all>>
+		ai_chance = { factor = 50 }
+		event_target:ko_boy = { ko_bond_up_effect = yes }
+		prestige = -5
+	}
+	option = {
+		name = <<Have it cleaned, twice. Then teach the right way to carry it>>
+		ai_chance = { factor = 40 }
+		event_target:ko_boy = { ko_lesson_effect = yes }
+	}
+	option = {
+		name = <<Laugh with the forty>>
+		ai_chance = { factor = 10 }
+		prestige = 10
+		event_target:ko_boy = {
+			ko_bond_down_effect = yes
+			random = { chance = 30 add_trait = shy }
+		}
+	}
+}
+character_event = {
+	id = ko.221
+	desc = <<The cook has caught [ko_boy.GetFirstName] stealing bread. It has been going on for weeks. It turns out that the bread is for an old hound that you ordered to be put down in the spring. The hound is in the loft, and is in excellent health, and wags its tail at you.>>
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_boy = { is_alive = yes has_guardian = yes educator = { character = ROOT } } }
+	option = {
+		name = <<You disobeyed me, and you stole. Muck out the kennels for a month. All of them, including his>>
+		ai_chance = { factor = 45 }
+		event_target:ko_boy = {
+			ko_bond_up_effect = yes
+			random = { chance = 40 add_trait = honest }
+		}
+		ko_rise_1_effect = yes
+	}
+	option = {
+		name = <<An order is an order. Go and fetch the axe>>
+		ai_chance = { factor = 20 modifier = { factor = 3 trait = cruel } modifier = { factor = 2 trait = ruthless } modifier = { factor = 0 trait = kind } }
+		event_target:ko_boy = {
+			ko_bond_down_effect = yes
+			ko_bond_down_effect = yes
+			random = { chance = 40 add_trait = brooding }
+		}
+		ko_sink_2_effect = yes
+	}
+	option = {
+		name = <<What hound?>>
+		ai_chance = { factor = 35 modifier = { factor = 2 trait = kind } }
+		event_target:ko_boy = {
+			ko_bond_up_effect = yes
+			random = { chance = 30 add_trait = kind }
+		}
+	}
+}
+character_event = {
+	id = ko.222
+	desc = <<It was only two men, on the river road, and they ran as soon as the others rode up. But there was a moment first when your foot was caught in the stirrup, and you looked round, and somebody very small was standing between you and them with a dagger held in both hands. [ko_boy.GetFirstName] has not stopped talking since. The hands are still shaking.>>
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_boy = { is_alive = yes has_guardian = yes educator = { character = ROOT } } }
+	option = {
+		name = <<Never do that again. And thank you>>
+		ai_chance = { factor = 50 }
+		event_target:ko_boy = { ko_bond_up_effect = yes }
+	}
+	option = {
+		name = <<Tell it at supper, and tell it properly>>
+		ai_chance = { factor = 40 }
+		event_target:ko_boy = {
+			ko_bond_up_effect = yes
+			prestige = 50
+			random = { chance = 50 add_trait = brave }
+		}
+	}
+	option = {
+		name = <<Tell it at supper, and leave out the stirrup, and the child>>
+		ai_chance = { factor = 10 modifier = { factor = 3 trait = proud } modifier = { factor = 3 trait = deceitful } }
+		prestige = 50
+		event_target:ko_boy = { ko_bond_down_effect = yes }
+		ko_sink_1_effect = yes
+	}
+}
+character_event = {
+	id = ko.223
+	desc = <<It was a bad day, and you drank, and there was a strap that had been left out in the rain. This morning [ko_boy.GetFirstName] is serving at table with one side of the face turned carefully away from the light. Nobody has said a word about it. The strap has been oiled.>>
+	picture = GFX_evt_feast
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_boy = { is_alive = yes has_guardian = yes educator = { character = ROOT } } }
+	option = {
+		name = <<Get up. Say it in front of everyone: I was wrong>>
+		ai_chance = { factor = 45 modifier = { factor = 2 trait = humble } modifier = { factor = 2 trait = honorable } }
+		prestige = -50
+		event_target:ko_boy = { ko_bond_up_effect = yes }
+		ko_rise_1_effect = yes
+	}
+	option = {
+		name = <<Give the child a better dagger, and don't mention why>>
+		trigger = { wealth = 10 }
+		ai_chance = { factor = 30 }
+		wealth = -10
+		custom_tooltip = { text = <<It is accepted, with thanks. It is never worn.>> }
+		event_target:ko_boy = { ko_bond_down_effect = yes }
+	}
+	option = {
+		name = <<My own master did worse, and look at me>>
+		ai_chance = { factor = 25 modifier = { factor = 2 trait = cruel } modifier = { factor = 2 trait = proud } }
+		event_target:ko_boy = {
+			ko_bond_down_effect = yes
+			ko_bond_down_effect = yes
+			random = { chance = 30 add_trait = cruel }
+		}
+		ko_sink_2_effect = yes
+	}
+}
+character_event = {
+	id = ko.224
+	desc = <<A pleasant stranger bought [ko_boy.GetFirstName] a pie at the fair, and asked where you ride in the mornings, and which gate. You know this because you have been told it, all of it, in a rush, by someone who is afraid of having eaten the pie.>>
+	picture = GFX_evt_market
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_boy = { is_alive = yes has_guardian = yes educator = { character = ROOT } } }
+	option = {
+		name = <<You did right. Was it a good pie?>>
+		ai_chance = { factor = 60 }
+		event_target:ko_boy = {
+			ko_bond_up_effect = yes
+			random = { chance = 30 add_trait = honest }
+		}
+	}
+	option = {
+		name = <<Go back. Tell him the wrong gate>>
+		ai_chance = { factor = 40 modifier = { factor = 2 trait = deceitful } }
+		event_target:ko_boy = {
+			change_intrigue = 1
+			random = { chance = 25 add_trait = deceitful }
+		}
+		prestige = 25
+	}
+}
+
+# O escudeiro jogador. ko_master: o mestre
+character_event = {
+	id = ko.230
+	desc = <<"Hold the horse," says [ko_master.GetTitledFirstName], and goes into the house. You hold the horse. You can hear a man's voice in there, and then somebody pleading, and then you can't. The horse is warm. [ko_master.GetFirstName] comes out wiping one glove with the other, and holds out a hand for the reins, and looks at you, to see what you heard.>>
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_master = { is_alive = yes } }
+	option = {
+		name = <<"What did they do?">>
+		custom_tooltip = { text = <<It is a long ride home. About half way, you get an answer.>> }
+		ko_bond_up_effect = yes
+		ko_rise_1_effect = yes
+	}
+	option = {
+		name = <<Give back the reins>>
+		ko_sink_1_effect = yes
+	}
+	option = {
+		name = <<Look into the house>>
+		ko_bond_down_effect = yes
+		ko_rise_2_effect = yes
+		random = { chance = 30 add_trait = brooding }
+	}
+}
+character_event = {
+	id = ko.231
+	desc = <<You found the ford. You were sent back to look for a lost glove, and you found it, and tonight at the lord's table [ko_master.GetTitledFirstName] is telling them how a knight reads a river. It is quite a good story. You are pouring the wine.>>
+	picture = GFX_evt_feast
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_master = { is_alive = yes } }
+	option = {
+		name = <<Go on pouring>>
+		ko_bond_up_effect = yes
+		random = { chance = 30 add_trait = humble }
+	}
+	option = {
+		name = <<Pour a little into the storyteller's lap>>
+		ko_bond_down_effect = yes
+		prestige = 20
+	}
+	option = {
+		name = <<Ask later, when it is only the two of us>>
+		custom_tooltip = { text = <<There is a silence, and then a laugh, and the next evening the story has a squire in it.>> }
+		ko_bond_up_effect = yes
+		prestige = 10
+	}
+}
+character_event = {
+	id = ko.232
+	desc = <<"Again." You have done it forty times. Your arms have stopped being yours. "Again." You hate [ko_master.GetFirstName] more than you have ever hated anybody. "Again." And your sword goes round by itself, quite slowly, and there is a sound that you have not heard before, and [ko_master.GetFirstName] is holding an empty hand and grinning like a boy.>>
+	picture = GFX_evt_child_sword
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_master = { is_alive = yes } }
+	option = {
+		name = <<"Again.">>
+		ko_lesson_effect = yes
+		ko_bond_up_effect = yes
+	}
+	option = {
+		name = <<Fall over. It is allowed now>>
+		ko_lesson_effect = yes
+	}
+}
+
+# Carta ao pai jogador
+character_event = {
+	id = ko.235
+	picture = GFX_evt_courier
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_boy = { is_alive = yes has_guardian = yes is_adult = no } }
+	desc = {
+		text = <<A letter from [ko_boy.GetFirstName]. The hand is better. There is a page about a horse. There is a joke in it that you don't understand, and under it, "[ko_master.GetFirstName] says it is only funny if you were there." You read the whole thing out at supper, and they are very patient with you.>>
+		trigger = { event_target:ko_boy = { check_variable = { which = ko_bond value = 4 } } }
+	}
+	desc = {
+		text = <<A letter from [ko_boy.GetFirstName]. The hand is better. Everything is well. The food is good. [ko_master.GetTitledFirstName] is well. The weather has been good. You turn it over, and there is nothing on the back. It used to be hard to get that child to stop talking.>>
+		trigger = { event_target:ko_boy = { NOT = { check_variable = { which = ko_bond value = 4 } } } }
+	}
+	option = {
+		name = <<Write back. Four pages>>
+		event_target:ko_boy = { opinion = { who = ROOT modifier = opinion_pleased years = 5 } }
+	}
+	option = {
+		name = <<Send for the cart. The child is coming home>>
+		custom_tooltip = { text = <<You are breaking your word to a knight. You could not say exactly why.>> }
+		event_target:ko_boy = {
+			remove_guardian = yes
+			ko_go_home_effect = yes
+			opinion = { who = ROOT modifier = opinion_grateful years = 5 }
+		}
+		event_target:ko_master = { opinion = { who = ROOT modifier = opinion_insulted years = 10 } }
+	}
+}
+
+# A sagracao: chamado por knight.20, quando o escudeiro aceita. ko_master: quem o sagrou
+character_event = {
+	id = ko.240
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		is_alive = yes
+		event_target:ko_master = { is_alive = yes }
+	}
+	immediate = {
+		ko_bond_init_effect = yes
+		if = {
+			limit = { event_target:ko_master = { OR = { trait = ae_true_knight trait = ae_song_knight } } }
+			ko_init_effect = yes
+			change_variable = { which = ko_honour value = 3 }
+		}
+		if = {
+			limit = { event_target:ko_master = { OR = { trait = ae_oathkeeper trait = ae_black_oath } } }
+			ko_init_effect = yes
+			change_variable = { which = ko_honour value = -3 }
+		}
+		if = {
+			limit = { check_variable = { which = ko_bond value = 8 } }
+			opinion = { who = event_target:ko_master modifier = opinion_ko_bond }
+			event_target:ko_master = { opinion = { who = ROOT modifier = opinion_ko_bond } }
+			if = {
+				limit = {
+					NOT = { is_friend = event_target:ko_master }
+					NOT = { is_rival = event_target:ko_master }
+				}
+				add_friend = event_target:ko_master
+			}
+		}
+		else_if = {
+			limit = { NOT = { check_variable = { which = ko_bond value = 3 } } }
+			opinion = { who = event_target:ko_master modifier = opinion_ko_bitter }
+			event_target:ko_master = { opinion = { who = ROOT modifier = opinion_ko_bitter } }
+			random = {
+				chance = 40
+				add_rival = event_target:ko_master
+			}
+		}
+		else = { opinion = { who = event_target:ko_master modifier = opinion_mentor } }
+		remove_character_modifier = ko_hostage
+		if = {
+			limit = { ai = no }
+			character_event = { id = ko.241 days = 1 }
+		}
+		event_target:ko_master = {
+			set_character_flag = ko_made_knight
+			if = {
+				limit = { society_member_of = ae_unbroken_oath }
+				change_society_currency = 300
+			}
+			if = {
+				limit = { ai = no }
+				character_event = { id = ko.242 days = 2 }
+			}
+		}
+	}
+}
+character_event = {
+	id = ko.241
+	desc = <<First there was the bath, and then the white shirt, and then the whole night on your knees on a stone floor with your sword in front of you. You had meant to think about the Seven. You thought about your knees, and about [ko_master.GetFirstName], and about something you did when you were nine. Towards morning they came and asked you for three vows, and you found that one of them was harder to say than the others.>>
+	picture = GFX_knighted
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = <<To defend those who cannot defend themselves>>
+		ko_rise_1_effect = yes
+		piety = 25
+	}
+	option = {
+		name = <<To obey>>
+		ko_sink_1_effect = yes
+		prestige = 25
+	}
+	option = {
+		name = <<To be brave>>
+		prestige = 25
+		random = { chance = 40 add_trait = brave }
+	}
+}
+character_event = {
+	id = ko.242
+	picture = GFX_knighted
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	desc = {
+		text = <<You had a speech ready. Then you laid the sword on that shoulder, which is higher up than it used to be, and forgot it. "Get up," was all you managed. [From.GetFirstName] got up. There was a certain amount of coughing. Later you found that somebody had oiled all your straps, one last time.>>
+		trigger = { FROM = { check_variable = { which = ko_bond value = 8 } } }
+	}
+	desc = {
+		text = <<It was done correctly. The oil, the sword, the words, the kiss on the cheek, which was cold. [From.GetFirstName] thanked you for your instruction, and used that word, and had the horse saddled before the candles were out.>>
+		trigger = { FROM = { NOT = { check_variable = { which = ko_bond value = 3 } } } }
+	}
+	desc = {
+		text = <<So that is one more. You have taught [From.GetFirstName] what you know, or at least all of it that can be taught. The yard is very tidy. It takes you most of a day to work out what is wrong with it, and it is that nobody is dropping anything.>>
+		trigger = { FROM = { check_variable = { which = ko_bond value = 3 } NOT = { check_variable = { which = ko_bond value = 8 } } } }
+	}
+	option = {
+		name = <<Rise, ser>>
+		prestige = 50
+	}
+}
+
+@file interface/AE_cavaleiros.gfx
+spriteTypes = {
+	spriteType = {
+		name = "GFX_society_main_background_ae_unbroken_oath"
+		texturefile = "gfx\\interface\\societies\\society_bg_ae_unbroken_oath.dds"
+	}
+	spriteType = {
+		name = "GFX_society_expansion_background_ae_unbroken_oath"
+		texturefile = "gfx\\interface\\societies\\society_exp_bg_monastic_order_nestorian.dds"
+	}
+	spriteType = {
+		name = "GFX_icon_small_ae_unbroken_oath"
+		texturefile = "gfx\\interface\\societies\\symbol_small_ae_unbroken_oath.dds"
+		noOfFrames = 2
+	}
+	spriteType = {
+		name = "GFX_society_influence_ae_unbroken_oath"
+		texturefile = "gfx\\interface\\societies\\society_influence_secret_society.dds"
+	}
+	spriteType = {
+		name = "GFX_society_portrait_ring_ae_unbroken_oath"
+		texturefile = "gfx\\interface\\societies\\portrait_ring_olympic_champions.dds"
+	}
+	spriteType = {
+		name = "GFX_society_portrait_ring_small_ae_unbroken_oath"
+		texturefile = "gfx\\interface\\societies\\portrait_ring_small_olympic_champions.dds"
+	}
+	spriteType = {
+		name = "GFX_society_currency_ae_unbroken_oath"
+		texturefile = "gfx\\interface\\societies\\society_currency_warriors.dds"
+	}
+	spriteType = {
+		name = "GFX_event_window_society_quest_background_ae_unbroken_oath"
+		texturefile = "gfx\\interface\\society_quest\\mission_bg_secret_society.dds"
+	}
+	spriteType = {
+		name = "GFX_ko_train"
+		texturefile = "gfx\\interface\\decision_icon_ko_train.dds"
+	}
+	spriteType = {
+		name = "GFX_ko_order_arms"
+		texturefile = "gfx\\interface\\decision_icon_ko_order_arms.dds"
+	}
+	spriteType = {
+		name = "GFX_ko_ask_squire"
+		texturefile = "gfx\\interface\\decision_icon_ko_ask_squire.dds"
+	}
+	spriteType = {
+		name = "GFX_ko_call_out"
+		texturefile = "gfx\\interface\\decision_icon_ko_call_out.dds"
+	}
+	spriteType = {
+		name = "GFX_ko_call_tourney"
+		texturefile = "gfx\\interface\\decision_icon_ko_call_tourney.dds"
+	}
+	spriteType = {
+		name = "GFX_ko_name_names"
+		texturefile = "gfx\\interface\\decision_icon_ko_name_names.dds"
+	}
+	spriteType = {
+		name = "GFX_ko_speak_for"
+		texturefile = "gfx\\interface\\decision_icon_ko_speak_for.dds"
+	}
+	spriteType = {
+		name = "GFX_ko_make_example"
+		texturefile = "gfx\\interface\\decision_icon_ko_make_example.dds"
+	}
+	spriteType = {
+		name = "GFX_ko_send_child"
+		texturefile = "gfx\\interface\\decision_icon_ko_send_child.dds"
+	}
+	spriteType = {
+		name = "GFX_trait_ae_true_knight"
+		texturefile = "gfx/traits/ae_true_knight.dds"
+		noOfFrames = 1
+		norefcount = yes
+		effectFile = "gfx/FX/buttonstate.lua"
+	}
+	spriteType = {
+		name = "GFX_trait_ae_song_knight"
+		texturefile = "gfx/traits/ae_song_knight.dds"
+		noOfFrames = 1
+		norefcount = yes
+		effectFile = "gfx/FX/buttonstate.lua"
+	}
+	spriteType = {
+		name = "GFX_trait_ae_oathkeeper"
+		texturefile = "gfx/traits/ae_oathkeeper.dds"
+		noOfFrames = 1
+		norefcount = yes
+		effectFile = "gfx/FX/buttonstate.lua"
+	}
+	spriteType = {
+		name = "GFX_trait_ae_black_oath"
+		texturefile = "gfx/traits/ae_black_oath.dds"
+		noOfFrames = 1
+		norefcount = yes
+		effectFile = "gfx/FX/buttonstate.lua"
+	}
+}
+
+@loc ae_unbroken_oath;the Order of the Unbroken Oath
+@loc ae_unbroken_oath_desc;There is one order of knights that belongs to no king. Its members train together, keep a smith, judge what they are asked to judge, and name those they think fit to guard a lord or wear a white cloak. Everyone in it has sworn the same oath, and no two of them mean the same thing by it. Some of them end up in songs. Some of them end up as the reason why a village has nobody left to sing. Both kinds will tell you, quite sincerely, that they never broke their word.
+@loc ae_unbroken_oath_leader_desc;Master of the Oath
+@loc ae_unbroken_oath_rank_1_male;Sworn Sword
+@loc ae_unbroken_oath_rank_1_female;Sworn Sword
+@loc ae_unbroken_oath_rank_2_male;Knight-Errant
+@loc ae_unbroken_oath_rank_2_female;Knight-Errant
+@loc ae_unbroken_oath_rank_3_male;Banneret
+@loc ae_unbroken_oath_rank_3_female;Banneret
+@loc ae_unbroken_oath_rank_4_male;Master of the Oath
+@loc ae_unbroken_oath_rank_4_female;Master of the Oath
+@loc ae_unbroken_oath_powers_rank_1;Can train at arms, order from the order's smith, and ask for a squire.
+@loc ae_unbroken_oath_powers_rank_2;Can call out a rival in the order, order a sword with a name, and get the order's help to hold a tourney.
+@loc ae_unbroken_oath_powers_rank_3;Can become a master at arms, order plate, and name guards and white cloaks. What else a Banneret can do depends on what they have become.
+@loc ae_unbroken_oath_powers_rank_4;The order gives the most help for a tourney, and a Master's word carries furthest.
+@loc currency_name_ae_renown;Renown
+@loc ko_eligible_tt;Is a knight or a squire, or a woman of a knightly faith who can really fight, and is not sworn to the Kingsguard, the Night's Watch or the Citadel
+@loc ko_refused_tt;Has not walked away from the order, or been turned away, in the last two years
+@loc ko_refused;Turned Away
+@loc ko_refused_desc;It did not work out with the knights. It may, another year.
+@loc ko_rise_tt;§GSomebody will remember this.§!
+@loc ko_sink_tt;§YThis can be explained.§!
+@loc ko_lesson_tt;You learn something with a sword in your hand. After a few of these it shows.
+@loc ko_bond_up_tt;§GThe bond between knight and squire grows.§!
+@loc ko_bond_down_tt;§RThe bond between knight and squire sours.§!
+@loc ko_in_training;Half a Year in the Yard
+@loc ko_in_training_desc;This character is up before the cat, and leaves the accounts to other people.
+@loc ko_named_white;Named for the White
+@loc ko_named_white_desc;The Unbroken Oath has given this name to the king. When a white cloak falls empty, he will hear it first.
+@loc ko_quiet_roads;Quiet Roads
+@loc ko_quiet_roads_desc;Nobody robs anyone here now. Nobody is on the roads after dark, either, or sends their sons when the horns blow.
+@loc ko_open_gate;The Open Gate
+@loc ko_open_gate_desc;Anyone may come to this hall with a grievance, and find somebody who will listen to the end of it.
+@loc ko_stained_name;A Name Said Quietly
+@loc ko_stained_name_desc;People stop talking when this character comes in, and start again after a while about the weather.
+@loc ko_sung_name;A Name in a Song
+@loc ko_sung_name_desc;The song gets most of it wrong, and the important part right.
+@loc ko_page;Page
+@loc ko_page_desc;This child carries cups in a knight's house, and is learning when not to speak.
+@loc ko_hostage;Not Called a Hostage
+@loc ko_hostage_desc;There is a war on, and this child is on the wrong side of it, and everyone is being very kind.
+@loc ko_hostage_parent;They Have the Child
+@loc ko_hostage_parent_desc;It is hard to march on a castle when you know which window is theirs.
+@loc ae_true_knight;True Knight
+@loc ae_true_knight_desc;This character means it. Children have noticed.
+@loc ae_song_knight;Knight of the Songs
+@loc ae_song_knight_desc;There are perhaps five such knights in a hundred years. This one snores, and has bad knees, and would like the singers to stop.
+@loc ae_oathkeeper;Keeper of the Oath
+@loc ae_oathkeeper_desc;This character has never broken an oath. Ask, and you will be told. There was always a reason.
+@loc ae_black_oath;The Oath and Nothing Else
+@loc ae_black_oath_desc;There used to be a person who swore it. This character still believes that they serve honour. Nobody has dared to say otherwise for years.
+@loc opinion_ko_bond;Knight and Squire
+@loc opinion_ko_bitter;Years in That House
+@loc ko_train;Train at Arms
+@loc ko_train_desc;Half a year in the yard. Three good lessons, more or less, make a better fighter, and lessons with sharp steel sometimes make a hurt one.
+@loc ko_train_tt;You will choose how to train. It takes half a year.
+@loc ko_train_wait_tt;Has not trained with the order in the last year and a half
+@loc ko_order_arms;Order from the Smith
+@loc ko_order_arms_desc;The order keeps a smith. He makes one piece at a time, for one person at a time, and will not be hurried.
+@loc ko_order_arms_tt;You will choose what to order. Better work needs a higher rank. It takes months, and he will take one order from you every three years.
+@loc ko_arms_wait_tt;Has not ordered from the smith in the last three years
+@loc ko_ask_squire;Ask for a Squire
+@loc ko_ask_squire_desc;The order knows whose sons are of an age, and who has been sleeping in the stables.
+@loc ko_ask_squire_tt;The order will look for a boy who could squire for you. If he has a father, his father will be asked.
+@loc ko_room_tt;Has fewer than two pages and squires
+@loc ko_ask_wait_tt;Has not asked the order for a squire in the last three years
+@loc ko_call_out;Call Out a Rival
+@loc ko_call_out_desc;Blunted swords, at noon, in the yard, against somebody in the order who has been getting on your nerves.
+@loc ko_call_out_tt;A member of the order in this realm will face you with blunted swords. You will learn from it either way.
+@loc ko_call_out_who_tt;Somebody else in the order, in this realm, is fit to fight
+@loc ko_call_out_wait_tt;Has not called anyone out in the last year
+@loc ko_call_tourney;A Tourney in the Order's Name
+@loc ko_call_tourney_desc;The order lends you its name, and some of its gold. You can hold a tourney again even if your last one was only a few years ago.
+@loc ko_call_tourney_tt;You no longer have to wait before you hold another tourney. The order adds some gold to your treasury: 25 for a Knight-Errant, 50 for a Banneret, 100 for a Master. You call the tourney itself in the usual way, and choose there how large it will be. A Master who is a duke or more can call all of Westeros, whoever sits on the throne.
+@loc ko_grand_invite_tt;Knights of the order and the best swords of every other realm of Westeros at peace are invited as well
+@loc ko_tourney_wait_tt;Has not held a tourney in the order's name in the last ten years
+@loc ko_name_names;Name Guards and White Cloaks
+@loc ko_name_names_desc;The order puts forward names. Kings and lords decide.
+@loc ko_name_names_tt;You will choose a name for the white cloak or for a lord's door. The one who wears the crown, or owns the door, decides.
+@loc ko_name_wait_tt;Has not put forward a name in the last three years
+@loc ko_speak_for;Keep an Open Gate
+@loc ko_speak_for_desc;Let it be known that anyone may come to your hall with a grievance, and that you will hear it to the end. It takes up a great many mornings.
+@loc ko_make_example;Quiet the Roads
+@loc ko_make_example_desc;A few examples, in the right places. After that there is no more trouble. It is for their own good.
+@loc ko_send_child;Send to Serve a Knight
+@loc ko_send_child_desc;From seven a child can be a page, and from eleven a squire. They will live in another house, and come back somebody else's work as well as yours.
+@loc ko_send_child_tt;You will choose between up to three knights. The one you choose may refuse.
+@loc ko_send_wait_tt;Nobody has been asked about this child in the last half year
+@loc quest_ko_rope;Decently
+@loc quest_ko_rope_fallback;Decently
+@loc quest_ko_rope_desc;A miller is to hang for stealing seed corn, and the village wants a knight there.
+@loc quest_ko_rope_tooltip;Be there on market day. It is about three weeks off.
+@loc quest_ko_orchard;Two Sisters
+@loc quest_ko_orchard_fallback;Two Sisters
+@loc quest_ko_orchard_desc;Two sisters have each asked for a sword, over one orchard.
+@loc quest_ko_orchard_tooltip;Go and look. It will take about a month.
+@loc quest_ko_village;Deal with It
+@loc quest_ko_village_fallback;Deal with It
+@loc quest_ko_village_desc;My liege wants a village dealt with. The letter does not say what that means.
+@loc quest_ko_village_tooltip;Go to the village. It will take about a month.
+@loc quest_ko_champion;The Short Straw
+@loc quest_ko_champion_fallback;The Short Straw
+@loc quest_ko_champion_desc;Someone accused of murder needs a champion, and I have drawn the straw.
+@loc quest_ko_champion_tooltip;Fight the trial. It is in about three weeks.
+@loc quest_ko_robber;One of Ours
+@loc quest_ko_robber_fallback;One of Ours
+@loc quest_ko_robber_desc;The robber on the kingsroad used to belong to the order.
+@loc quest_ko_robber_tooltip;Find him. It will take about two months.

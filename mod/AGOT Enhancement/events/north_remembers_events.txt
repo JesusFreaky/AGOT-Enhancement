@@ -1,0 +1,953 @@
+# O Norte se lembra (AGOT Enhancement)
+# Comeca 60 dias depois que Roose recebe o Norte pelo Casamento Vermelho, ou 30 dias depois do inicio em 8300. Uma vez por partida.
+# Nada roda por pulso: cada passo chama o seguinte e para se os Bolton perdem o Norte.
+namespace = north_remembers
+
+# Roose: como segurar o Norte
+character_event = {
+	id = north_remembers.1
+	desc = EVTDESCnorth_remembers.1
+	picture = GFX_evt_council
+	is_triggered_only = yes
+	trigger = {
+		has_landed_title = k_north
+		prisoner = no
+		nr_bolton_north_trigger = yes
+		NOT = { has_global_flag = north_remembers }
+	}
+	immediate = {
+		set_global_flag = north_remembers
+		hidden_tooltip = {
+			d_whiteharbor = {
+				if = {
+					limit = { has_holder = yes holder_scope = { nr_manderly_trigger = yes } }
+					holder_scope = { character_event = { id = north_remembers.2 days = 15 } }
+				}
+			}
+			c_2087 = {
+				if = {
+					limit = { is_alive = yes }
+					character_event = { id = north_remembers.5 days = 45 }
+				}
+			}
+			character_event = { id = north_remembers.8 days = 240 random = 60 }
+			d_theneck = { # o testamento de Robb. Em 8299 quem cuida disso e o AGOT (clash_of_kings.40 a .45)
+				if = {
+					limit = { start_date = 8299.11.5 has_holder = yes holder_scope = { dynasty = 126 } }
+					holder_scope = { character_event = { id = north_remembers.19 days = 120 } }
+				}
+			}
+		}
+	}
+	option = { # medo
+		name = EVTOPTAnorth_remembers.1
+		ai_chance = {
+			factor = 35
+			modifier = { factor = 1.5 trait = cruel }
+			modifier = { factor = 0.6 trait = patient }
+		}
+		set_character_flag = nr_fear
+		any_vassal = {
+			limit = { NOT = { dynasty = 87 } }
+			opinion = { who = ROOT modifier = opinion_afraid years = 5 }
+		}
+		custom_tooltip = { text = TOOLTIPAnorth_remembers.1 }
+	}
+	option = { # refens
+		name = EVTOPTBnorth_remembers.1
+		ai_chance = { factor = 45 }
+		set_character_flag = nr_hostages
+		any_vassal = {
+			limit = { NOT = { dynasty = 87 } }
+			opinion = { who = ROOT modifier = opinion_insulted years = 3 }
+		}
+		custom_tooltip = { text = TOOLTIPBnorth_remembers.1 }
+	}
+	option = { # perdao e prata
+		name = EVTOPTCnorth_remembers.1
+		trigger = { wealth = 150 }
+		ai_chance = {
+			factor = 20
+			modifier = { factor = 0.3 trait = cruel }
+		}
+		wealth = -150
+		set_character_flag = nr_gifts
+		any_vassal = {
+			limit = { NOT = { dynasty = 87 } }
+			opinion = { who = ROOT modifier = opinion_very_grateful years = 5 }
+		}
+		custom_tooltip = { text = TOOLTIPCnorth_remembers.1 }
+	}
+}
+
+# Senhor de Porto Branco: dobrar o joelho
+character_event = {
+	id = north_remembers.2
+	desc = EVTDESCnorth_remembers.2
+	picture = GFX_evt_recieve_letter
+	is_triggered_only = yes
+	trigger = {
+		nr_manderly_trigger = yes
+		nr_bolton_north_trigger = yes
+	}
+	option = { # de verdade
+		name = EVTOPTAnorth_remembers.2
+		ai_chance = {
+			factor = 20
+			modifier = { factor = 2 FROM = { has_character_flag = nr_gifts } }
+		}
+		FROM = { opinion = { who = ROOT modifier = opinion_loyal_vassal years = 10 } }
+		custom_tooltip = { text = TOOLTIPAnorth_remembers.2 }
+	}
+	option = { # finge
+		name = EVTOPTBnorth_remembers.2
+		ai_chance = {
+			factor = 70
+			modifier = { factor = 1.5 trait = deceitful }
+		}
+		custom_tooltip = { text = TOOLTIPBnorth_remembers.2 }
+		hidden_tooltip = {
+			if = { # em 8300 os Frey ja sumiram
+				limit = { start_date = 8299.11.5 }
+				FROM = { character_event = { id = north_remembers.4 days = 45 } }
+				character_event = { id = north_remembers.18 days = 20 }
+			}
+			else_if = {
+				limit = {
+					OR = {
+						c_5127 = { nr_frey_guest_trigger = yes }
+						c_100129 = { nr_frey_guest_trigger = yes }
+						c_5329 = { nr_frey_guest_trigger = yes }
+					}
+				}
+				character_event = { id = north_remembers.3 days = 45 }
+			}
+			character_event = { id = north_remembers.12 days = 240 random = 60 }
+		}
+	}
+	option = { # recusa
+		name = EVTOPTCnorth_remembers.2
+		ai_chance = {
+			factor = 10
+			modifier = { factor = 0.3 trait = deceitful }
+			modifier = { factor = 0.3 FROM = { has_character_flag = nr_hostages } }
+		}
+		prestige = 50
+		FROM = { opinion = { who = ROOT modifier = opinion_traitor } }
+		hidden_tooltip = { character_event = { id = north_remembers.12 days = 20 } }
+	}
+}
+
+# Senhor de Porto Branco: tres Frey a mesa
+character_event = {
+	id = north_remembers.3
+	desc = EVTDESCnorth_remembers.3
+	picture = GFX_evt_feast
+	is_triggered_only = yes
+	trigger = {
+		nr_manderly_trigger = yes
+		nr_bolton_north_trigger = yes
+	}
+	option = { # tortas
+		name = EVTOPTAnorth_remembers.3
+		ai_chance = {
+			factor = 80
+			modifier = { factor = 0.4 trait = kind }
+		}
+		custom_tooltip = { text = TOOLTIPAnorth_remembers.3 }
+		prestige = 50
+		hidden_tooltip = {
+			c_5127 = { if = { limit = { nr_frey_guest_trigger = yes } death = { death_reason = death_missing } } }
+			c_100129 = { if = { limit = { nr_frey_guest_trigger = yes } death = { death_reason = death_missing } } }
+			c_5329 = { if = { limit = { nr_frey_guest_trigger = yes } death = { death_reason = death_missing } } }
+			k_north = { holder_scope = { character_event = { id = north_remembers.4 days = 30 } } }
+		}
+	}
+	option = { # partem em paz
+		name = EVTOPTBnorth_remembers.3
+		ai_chance = { factor = 20 }
+		piety = 25
+	}
+}
+
+# Senhor do Norte: Frey sumidos
+character_event = {
+	id = north_remembers.4
+	desc = EVTDESCnorth_remembers.4
+	picture = GFX_evt_bad_news
+	is_triggered_only = yes
+	trigger = {
+		has_landed_title = k_north
+		nr_bolton_north_trigger = yes
+		d_whiteharbor = { has_holder = yes holder_scope = { nr_manderly_trigger = yes } }
+	}
+	option = { # acusa
+		name = EVTOPTAnorth_remembers.4
+		ai_chance = {
+			factor = 25
+			modifier = { factor = 1.5 trait = paranoid }
+			modifier = { factor = 0.6 trait = patient }
+		}
+		custom_tooltip = { text = TOOLTIPAnorth_remembers.4 }
+		d_thecrossing = {
+			holder_scope = { opinion = { who = ROOT modifier = opinion_grateful years = 2 } }
+		}
+		hidden_tooltip = {
+			d_whiteharbor = { holder_scope = { character_event = { id = north_remembers.12 days = 5 } } }
+		}
+	}
+	option = { # cobra em prata
+		name = EVTOPTBnorth_remembers.4
+		ai_chance = { factor = 30 }
+		wealth = 75
+		d_whiteharbor = {
+			holder_scope = {
+				wealth = -75
+				opinion = { who = ROOT modifier = opinion_angry years = 5 }
+			}
+		}
+	}
+	option = { # a neve engole gente
+		name = EVTOPTCnorth_remembers.4
+		ai_chance = { factor = 45 }
+		d_thecrossing = {
+			holder_scope = { opinion = { who = ROOT modifier = opinion_angry years = 5 } }
+		}
+	}
+}
+
+# Ramsay: a noiva
+character_event = {
+	id = north_remembers.5
+	desc = EVTDESCnorth_remembers.5
+	picture = GFX_evt_winterfell
+	is_triggered_only = yes
+	trigger = {
+		character = 2087
+		prisoner = no
+		nr_bolton_north_trigger = yes
+		any_spouse = { character = 99992095 is_alive = yes }
+	}
+	option = { # cruel, como sempre
+		name = EVTOPTAnorth_remembers.5
+		ai_chance = {
+			factor = 70
+			modifier = { factor = 1.5 trait = cruel }
+		}
+		custom_tooltip = { text = TOOLTIPAnorth_remembers.5 }
+		k_north = {
+			holder_scope = {
+				any_vassal = {
+					limit = { NOT = { dynasty = 87 } }
+					opinion = { who = ROOT modifier = opinion_insulted years = 5 }
+				}
+			}
+		}
+		hidden_tooltip = {
+			random = {
+				chance = 70
+				character_event = { id = north_remembers.6 days = 60 random = 30 }
+			}
+		}
+	}
+	option = { # guardas na porta
+		name = EVTOPTBnorth_remembers.5
+		ai_chance = { factor = 20 }
+		custom_tooltip = { text = TOOLTIPBnorth_remembers.5 }
+		hidden_tooltip = {
+			random = {
+				chance = 25
+				character_event = { id = north_remembers.6 days = 60 random = 30 }
+			}
+		}
+	}
+	option = { # uma Stark honrada vale mais
+		name = EVTOPTCnorth_remembers.5
+		ai_chance = {
+			factor = 10
+			modifier = { factor = 0.2 trait = cruel }
+		}
+		c_99992095 = { opinion = { who = ROOT modifier = opinion_grateful years = 5 } }
+		k_north = {
+			holder_scope = {
+				any_vassal = {
+					limit = { NOT = { dynasty = 87 } }
+					opinion = { who = ROOT modifier = opinion_grateful years = 2 }
+				}
+			}
+		}
+	}
+}
+
+# A fuga de Theon e da noiva (escondido, em Ramsay)
+character_event = {
+	id = north_remembers.6
+	is_triggered_only = yes
+	hide_window = yes
+	trigger = {
+		character = 2087
+		nr_bolton_north_trigger = yes
+		c_8107 = { is_alive = yes ai = yes is_ruler = no host = { character = ROOT } }
+		c_99992095 = { is_alive = yes is_ruler = no host = { character = ROOT } }
+		OR = {
+			k_stormlands = { has_holder = yes holder_scope = { dynasty = 317 prisoner = no } }
+			d_nightswatch = { has_holder = yes }
+		}
+	}
+	immediate = {
+		if = {
+			limit = { k_stormlands = { has_holder = yes holder_scope = { dynasty = 317 prisoner = no } } }
+			k_stormlands = { holder_scope = { save_event_target_as = nr_shelter } }
+		}
+		else = { d_nightswatch = { holder_scope = { save_event_target_as = nr_shelter } } }
+		c_8107 = {
+			prisoner = no
+			remove_character_modifier = the_oubliette
+			move_character = event_target:nr_shelter
+		}
+		c_99992095 = {
+			prisoner = no
+			move_character = event_target:nr_shelter
+		}
+		character_event = { id = north_remembers.7 days = 1 }
+	}
+	option = { name = OK }
+}
+
+# Ramsay: fugiram
+character_event = {
+	id = north_remembers.7
+	desc = EVTDESCnorth_remembers.7
+	picture = GFX_evt_bad_news
+	is_triggered_only = yes
+	trigger = { character = 2087 }
+	option = { # os caes
+		name = EVTOPTAnorth_remembers.7
+		ai_chance = {
+			factor = 45
+			modifier = { factor = 1.5 trait = hunter }
+		}
+		custom_tooltip = { text = TOOLTIPAnorth_remembers.7 }
+		hidden_tooltip = {
+			random = {
+				chance = 30
+				c_99992095 = {
+					if = {
+						limit = { is_alive = yes is_ruler = no }
+						move_character = ROOT
+					}
+				}
+			}
+		}
+	}
+	option = { # carta para a Muralha
+		name = EVTOPTBnorth_remembers.7
+		ai_chance = {
+			factor = 55
+			modifier = { factor = 1.3 trait = proud }
+		}
+		prestige = 25
+		custom_tooltip = { text = TOOLTIPBnorth_remembers.7 }
+		d_nightswatch = {
+			if = {
+				limit = { has_holder = yes }
+				holder_scope = { opinion = { who = ROOT modifier = opinion_vengeance } }
+			}
+		}
+		hidden_tooltip = { # Motim da Patrulha
+			c_1002059 = {
+				if = {
+					limit = { jw_commander_trigger = yes NOT = { has_global_flag = for_the_watch } }
+					set_character_flag = jw_letter
+					character_event = { id = for_the_watch.1 days = 10 }
+				}
+			}
+		}
+	}
+}
+
+# Roose: o herdeiro do Forte do Pavor
+character_event = {
+	id = north_remembers.8
+	desc = {
+		text = EVTDESCAnorth_remembers.8
+		trigger = { any_child = { is_female = no mother = { character = 669137 } } }
+	}
+	desc = {
+		text = EVTDESCBnorth_remembers.8
+		trigger = { NOT = { any_child = { is_female = no mother = { character = 669137 } } } }
+	}
+	picture = GFX_evt_birth
+	is_triggered_only = yes
+	trigger = {
+		character = 87
+		has_landed_title = k_north
+		prisoner = no
+		any_spouse = { character = 669137 is_alive = yes }
+		c_2087 = { is_alive = yes prisoner = no NOT = { trait = nightswatch } }
+	}
+	option = { # Ramsay segue herdeiro
+		name = EVTOPTAnorth_remembers.8
+		ai_chance = { factor = 50 }
+		c_2087 = { opinion = { who = ROOT modifier = opinion_grateful years = 5 } }
+		hidden_tooltip = { c_2087 = { character_event = { id = north_remembers.9 days = 30 } } }
+	}
+	option = { # os filhos de Walda primeiro
+		name = EVTOPTBnorth_remembers.8
+		ai_chance = { factor = 25 }
+		c_2087 = {
+			if = {
+				limit = { NOT = { trait = disinherited } }
+				add_trait = disinherited
+			}
+			opinion = { who = ROOT modifier = opinion_betrayed years = 20 }
+		}
+		d_thecrossing = {
+			holder_scope = { opinion = { who = ROOT modifier = opinion_very_grateful years = 5 } }
+		}
+		hidden_tooltip = { c_2087 = { character_event = { id = north_remembers.9 days = 30 } } }
+	}
+	option = { # vigia o bastardo
+		name = EVTOPTCnorth_remembers.8
+		ai_chance = {
+			factor = 25
+			modifier = { factor = 1.5 trait = elusive_shadow }
+		}
+		wealth = -25
+		set_character_flag = nr_watching
+		custom_tooltip = { text = TOOLTIPCnorth_remembers.8 }
+		hidden_tooltip = { c_2087 = { character_event = { id = north_remembers.9 days = 30 } } }
+	}
+}
+
+# Ramsay: a faca
+character_event = {
+	id = north_remembers.9
+	desc = EVTDESCnorth_remembers.9
+	picture = GFX_evt_dark_prayer
+	is_triggered_only = yes
+	trigger = {
+		character = 2087
+		prisoner = no
+		c_87 = { is_alive = yes prisoner = no has_landed_title = k_north }
+	}
+	option = {
+		name = EVTOPTAnorth_remembers.9
+		ai_chance = {
+			factor = 30
+			modifier = { factor = 2 trait = disinherited }
+			modifier = { factor = 1.5 trait = ambitious }
+		}
+		custom_tooltip = { text = TOOLTIPAnorth_remembers.9 }
+		hidden_tooltip = {
+			if = { # vigiado, ou Roose e de um jogador: tem mais chance de falhar
+				limit = {
+					c_87 = {
+						OR = {
+							has_character_flag = nr_watching
+							ai = no
+						}
+					}
+				}
+				random_list = {
+					40 = { nr_kill_roose_effect = yes }
+					60 = { c_87 = { character_event = { id = north_remembers.10 days = 1 } } }
+				}
+			}
+			else = {
+				random_list = {
+					80 = { nr_kill_roose_effect = yes }
+					20 = { c_87 = { character_event = { id = north_remembers.10 days = 1 } } }
+				}
+			}
+		}
+	}
+	option = { # espera
+		name = EVTOPTBnorth_remembers.9
+		ai_chance = { factor = 60 }
+		hidden_tooltip = { c_87 = { clr_character_flag = nr_watching } }
+	}
+}
+
+# Roose: a faca falhou
+character_event = {
+	id = north_remembers.10
+	desc = EVTDESCnorth_remembers.10
+	picture = GFX_evt_into_the_dungeon
+	is_triggered_only = yes
+	trigger = {
+		character = 87
+		c_2087 = { is_alive = yes }
+	}
+	option = { # morte
+		name = EVTOPTAnorth_remembers.10
+		ai_chance = {
+			factor = 40
+			modifier = { factor = 1.5 trait = ruthless }
+		}
+		if = {
+			limit = { NOT = { trait = kinslayer } }
+			add_trait = kinslayer
+		}
+		c_2087 = { death = { death_reason = death_execution killer = ROOT } }
+	}
+	option = { # a Muralha
+		name = EVTOPTBnorth_remembers.10
+		ai_chance = { factor = 30 }
+		custom_tooltip = { text = TOOLTIPBnorth_remembers.10 }
+		hidden_tooltip = {
+			c_2087 = {
+				imprison = ROOT
+				character_event = { id = nightswatch.20 }
+			}
+		}
+	}
+	option = { # cela
+		name = EVTOPTCnorth_remembers.10
+		ai_chance = { factor = 30 }
+		c_2087 = {
+			if = {
+				limit = { NOT = { trait = disinherited } }
+				add_trait = disinherited
+			}
+			imprison = ROOT
+		}
+	}
+	after = {
+		hidden_tooltip = { clr_character_flag = nr_watching }
+	}
+}
+
+# Ramsay toma o lugar do pai (escondido)
+character_event = {
+	id = north_remembers.11
+	is_triggered_only = yes
+	hide_window = yes
+	trigger = {
+		character = 2087
+		c_87 = { is_alive = no }
+	}
+	immediate = {
+		remove_trait = disinherited
+		k_north = {
+			if = {
+				limit = { has_holder = yes holder_scope = { dynasty = 87 NOT = { character = ROOT } } }
+				usurp_title = { target = ROOT type = claim }
+			}
+		}
+		d_dreadfort = {
+			if = {
+				limit = { has_holder = yes holder_scope = { dynasty = 87 NOT = { character = ROOT } } }
+				usurp_title = { target = ROOT type = claim }
+			}
+		}
+		c_669137 = { # Walda volta as Gemeas
+			if = {
+				limit = {
+					is_alive = yes
+					is_ruler = no
+					prisoner = no
+					d_thecrossing = { has_holder = yes }
+				}
+				d_thecrossing = { holder_scope = { c_669137 = { move_character = PREV } } }
+			}
+		}
+		d_thecrossing = {
+			if = {
+				limit = { has_holder = yes }
+				holder_scope = { opinion = { who = ROOT modifier = opinion_betrayed years = 20 } }
+			}
+		}
+		any_vassal = {
+			limit = { NOT = { dynasty = 87 } }
+			opinion = { who = ROOT modifier = opinion_afraid years = 5 }
+		}
+		d_whiteharbor = {
+			if = {
+				limit = { has_holder = yes holder_scope = { dynasty = 80 } }
+				holder_scope = { character_event = { id = north_remembers.12 days = 60 } }
+			}
+		}
+	}
+	option = { name = OK }
+}
+
+# Senhor de Porto Branco: chamar um Stark
+character_event = {
+	id = north_remembers.12
+	desc = EVTDESCnorth_remembers.12
+	picture = GFX_STARK
+	is_triggered_only = yes
+	trigger = {
+		nr_manderly_trigger = yes
+		nr_bolton_north_trigger = yes
+		NOT = { has_global_flag = nr_banner }
+	}
+	immediate = { nr_find_stark_effect = yes }
+	option = { # o lobo volta
+		name = EVTOPTAnorth_remembers.12
+		trigger = { event_target:nr_stark = { is_alive = yes } }
+		ai_chance = {
+			factor = 60
+			modifier = { factor = 2 k_north = { holder_scope = { trait = kinslayer } } }
+			modifier = { factor = 1.5 k_north = { holder_scope = { has_character_flag = nr_fear } } }
+			modifier = { factor = 0.5 k_north = { holder_scope = { has_character_flag = nr_hostages } } }
+			modifier = { factor = 0.6 k_north = { holder_scope = { has_character_flag = nr_gifts } } }
+			modifier = { factor = 0 nr_stannis_war_trigger = yes }
+			modifier = { factor = 5 event_target:nr_stark = { has_character_flag = nr_will_accepted } }
+		}
+		set_global_flag = nr_banner
+		event_target:nr_stark = { tooltip = { show_portrait = yes } }
+		custom_tooltip = { text = TOOLTIPAnorth_remembers.12 }
+		hidden_tooltip = {
+			if = { # o Stark e de um jogador: a palavra e dele
+				limit = { event_target:nr_stark = { ai = no } }
+				event_target:nr_stark = { character_event = { id = north_remembers.13 days = 3 } }
+			}
+			else = { character_event = { id = north_remembers.17 days = 10 } }
+		}
+	}
+	option = { # abre as portas a Stannis
+		name = EVTOPTBnorth_remembers.12
+		trigger = { nr_stannis_war_trigger = yes }
+		ai_chance = {
+			factor = 60
+			modifier = { factor = 0.5 k_north = { holder_scope = { has_character_flag = nr_hostages } } }
+		}
+		set_global_flag = nr_banner
+		custom_tooltip = { text = TOOLTIPBnorth_remembers.12 }
+		hidden_tooltip = {
+			nr_break_away_effect = yes
+			clr_character_flag = supporting_king
+			set_character_flag = against_king
+			k_north = {
+				holder_scope = {
+					opinion = { who = ROOT modifier = opinion_traitor }
+					random_current_enemy = {
+						limit = { dynasty = 317 has_character_flag = war_for_the_north }
+						ROOT = { join_attacker_wars = PREV }
+						opinion = { who = ROOT modifier = opinion_grateful years = 5 }
+					}
+				}
+			}
+		}
+	}
+	option = { # ainda nao
+		name = EVTOPTCnorth_remembers.12
+		ai_chance = { factor = 40 }
+		prestige = -25
+		hidden_tooltip = {
+			c_1002059 = { # Jon ja deixou a Patrulha: espera aqui
+				if = {
+					limit = { ai = yes has_landed_title = d_deep_lake has_character_flag = nr_will_accepted }
+					nr_end_deep_lake_effect = yes
+					move_character = ROOT
+				}
+			}
+		}
+	}
+}
+
+# O Stark, se for de um jogador: aceitar o chamado
+character_event = {
+	id = north_remembers.13
+	desc = EVTDESCnorth_remembers.13
+	picture = GFX_STARK
+	is_triggered_only = yes
+	trigger = { prisoner = no nr_bolton_north_trigger = yes }
+	option = {
+		name = EVTOPTAnorth_remembers.13
+		ai_chance = { factor = 100 }
+		custom_tooltip = { text = TOOLTIPAnorth_remembers.13 }
+		hidden_tooltip = { FROM = { character_event = { id = north_remembers.17 days = 7 } } }
+	}
+	option = {
+		name = EVTOPTBnorth_remembers.13
+		ai_chance = { factor = 0 }
+		prestige = -100
+		FROM = { opinion = { who = ROOT modifier = opinion_angry years = 10 } }
+	}
+}
+
+# Senhores do Norte: de que lado
+character_event = {
+	id = north_remembers.14
+	desc = EVTDESCnorth_remembers.14
+	picture = GFX_evt_recieve_letter
+	is_triggered_only = yes
+	trigger = {
+		prisoner = no
+		liege = { has_landed_title = k_north }
+		nr_bolton_north_trigger = yes
+		k_north = { holder_scope = { war_with = FROM } }
+	}
+	option = { # o Norte se lembra
+		name = EVTOPTAnorth_remembers.14
+		ai_chance = {
+			factor = 45
+			modifier = { factor = 1.5 liege = { trait = kinslayer } }
+			modifier = { factor = 1.4 liege = { has_character_flag = nr_fear } }
+			modifier = { factor = 0.6 liege = { has_character_flag = nr_hostages } }
+			modifier = { factor = 0.5 liege = { has_character_flag = nr_gifts } }
+			modifier = { factor = 1.5 NOT = { opinion = { who = liege value = 0 } } }
+		}
+		custom_tooltip = { text = TOOLTIPAnorth_remembers.14 }
+		hidden_tooltip = {
+			nr_break_away_effect = yes
+			join_attacker_wars = FROM
+			k_north = { holder_scope = { opinion = { who = ROOT modifier = opinion_traitor } } }
+		}
+	}
+	option = { # fica
+		name = EVTOPTBnorth_remembers.14
+		ai_chance = { factor = 55 }
+		k_north = { holder_scope = { opinion = { who = ROOT modifier = opinion_loyal_vassal years = 5 } } }
+	}
+}
+
+# O novo senhor do Norte: coroa ou joelho
+character_event = {
+	id = north_remembers.15
+	desc = EVTDESCnorth_remembers.15
+	picture = GFX_evt_winterfell
+	is_triggered_only = yes
+	trigger = { has_landed_title = k_north }
+	option = { # livre
+		name = EVTOPTAnorth_remembers.15
+		ai_chance = {
+			factor = 80
+			modifier = { factor = 0.5 e_iron_throne = { holder_scope = { dynasty = 317 } } }
+		}
+		prestige = 200
+		custom_tooltip = { text = TOOLTIPAnorth_remembers.15 }
+		e_iron_throne = {
+			if = {
+				limit = { has_holder = yes }
+				holder_scope = { opinion = { who = ROOT modifier = opinion_traitor } }
+			}
+		}
+	}
+	option = { # jura ao Trono
+		name = EVTOPTBnorth_remembers.15
+		trigger = {
+			independent = yes
+			e_iron_throne = { has_holder = yes holder_scope = { NOT = { war_with = ROOT } } }
+		}
+		ai_chance = { factor = 20 }
+		custom_tooltip = { text = TOOLTIPBnorth_remembers.15 }
+		e_iron_throne = { holder_scope = { opinion = { who = ROOT modifier = opinion_loyal_to_crown years = 10 } } }
+		hidden_tooltip = {
+			e_iron_throne = { holder_scope = { ROOT = { set_defacto_liege = PREV } } }
+			clr_character_flag = against_king
+			set_character_flag = supporting_king
+			any_vassal = {
+				clr_character_flag = against_king
+				set_character_flag = supporting_king
+			}
+		}
+	}
+}
+
+# Senhor do Norte: venceu, e Porto Branco esta em correntes
+character_event = {
+	id = north_remembers.16
+	desc = EVTDESCnorth_remembers.16
+	picture = GFX_evt_into_the_dungeon
+	is_triggered_only = yes
+	trigger = {
+		nr_bolton_north_trigger = yes
+		FROM = { is_alive = yes prisoner = yes }
+	}
+	option = { # morte
+		name = EVTOPTAnorth_remembers.16
+		ai_chance = {
+			factor = 50
+			modifier = { factor = 1.5 trait = cruel }
+		}
+		any_vassal = {
+			limit = { NOT = { dynasty = 87 } }
+			opinion = { who = ROOT modifier = opinion_afraid years = 10 }
+		}
+		FROM = { death = { death_reason = death_execution killer = ROOT } }
+	}
+	option = { # prata
+		name = EVTOPTBnorth_remembers.16
+		ai_chance = { factor = 35 }
+		wealth = 200
+		FROM = {
+			wealth = -200
+			prisoner = no
+		}
+	}
+	option = { # perdao
+		name = EVTOPTCnorth_remembers.16
+		ai_chance = {
+			factor = 15
+			modifier = { factor = 0.2 trait = cruel }
+		}
+		FROM = {
+			prisoner = no
+			opinion = { who = ROOT modifier = opinion_very_grateful years = 10 }
+		}
+	}
+}
+
+# A guerra comeca (escondido, em Porto Branco)
+character_event = {
+	id = north_remembers.17
+	is_triggered_only = yes
+	hide_window = yes
+	trigger = {
+		nr_manderly_trigger = yes
+		nr_bolton_north_trigger = yes
+		event_target:nr_stark = { nr_claimant_trigger = yes }
+	}
+	immediate = {
+		nr_reveal_stark_effect = yes
+		event_target:nr_stark = {
+			set_character_flag = nr_stark_claimant
+			if = {
+				limit = { is_ruler = no }
+				move_character = ROOT
+			}
+		}
+		k_north = {
+			holder_scope = {
+				save_event_target_as = nr_lord
+				opinion = { who = ROOT modifier = opinion_traitor }
+			}
+		}
+		nr_break_away_effect = yes
+		unsafe_war = {
+			target = event_target:nr_lord
+			casus_belli = cb_north_remembers
+			thirdparty_title = k_north
+		}
+		event_target:nr_stark = {
+			if = {
+				limit = { is_ruler = yes }
+				if = {
+					limit = { liege = { character = event_target:nr_lord } }
+					nr_break_away_effect = yes
+				}
+				join_attacker_wars = ROOT
+			}
+		}
+		d_lasthearth = { nr_ask_lord_effect = yes }
+		d_wolfswood = { nr_ask_lord_effect = yes }
+		d_theneck = { nr_ask_lord_effect = yes }
+		d_barrowlands = { nr_ask_lord_effect = yes }
+		d_karhold = { nr_ask_lord_effect = yes }
+		d_rills = { nr_ask_lord_effect = yes }
+		c_bearisland = { nr_ask_lord_effect = yes }
+	}
+	option = { name = OK }
+}
+
+# Senhor de Porto Branco: o contrabandista e o lobo. A busca em si e do AGOT (feast_for_crows.6); aqui ela so ganha quem a pediu
+character_event = {
+	id = north_remembers.18
+	desc = EVTDESCnorth_remembers.18
+	picture = GFX_evt_council
+	is_triggered_only = yes
+	trigger = {
+		nr_manderly_trigger = yes
+		nr_bolton_north_trigger = yes
+		c_1019110 = {
+			is_alive = yes
+			prisoner = no
+			is_incapable = no
+			liege = { war = yes dynasty = 317 has_character_flag = war_for_the_north }
+		}
+		c_9269059 = {
+			is_alive = yes
+			NOT = { has_character_flag = stark_child_found }
+			NOT = { dynasty = 59 }
+		}
+	}
+	option = { # traga o lobo
+		name = EVTOPTAnorth_remembers.18
+		ai_chance = { factor = 85 }
+		wealth = -50
+		custom_tooltip = { text = TOOLTIPAnorth_remembers.18 }
+		c_1019110 = {
+			tooltip = { show_portrait = yes }
+			hidden_tooltip = { character_event = { id = feast_for_crows.6 days = 150 random = 60 } }
+		}
+	}
+	option = { # ele ja nos custou caro
+		name = EVTOPTBnorth_remembers.18
+		ai_chance = { factor = 15 }
+	}
+}
+
+# Espera a guerra do Stannis acabar (escondido, em Atalaia da Agua Cinzenta). Olha a cada 120 dias, ate 8302
+character_event = {
+	id = north_remembers.19
+	is_triggered_only = yes
+	hide_window = yes
+	trigger = {
+		nr_bolton_north_trigger = yes
+		NOT = { has_global_flag = nr_banner }
+		NOT = { has_global_flag = nr_will_sent }
+		NOT = { year = 8303 }
+	}
+	immediate = {
+		if = {
+			limit = {
+				c_1002059 = { nr_jon_may_leave_trigger = yes }
+				OR = { # nao no meio do motim: Jon ja recebe janelas demais nesses meses
+					NOT = { has_global_flag = for_the_watch }
+					had_global_flag = { flag = for_the_watch days = 150 }
+				}
+			}
+			character_event = { id = north_remembers.20 days = 1 }
+		}
+		else = { character_event = { id = north_remembers.19 days = 120 } }
+	}
+	option = { name = OK }
+}
+
+# Howland Reed: o testamento de Robb
+character_event = {
+	id = north_remembers.20
+	desc = EVTDESCnorth_remembers.20
+	picture = GFX_evt_recieve_letter
+	is_triggered_only = yes
+	trigger = { c_1002059 = { nr_jon_may_leave_trigger = yes } }
+	option = { # manda para a Muralha
+		name = EVTOPTAnorth_remembers.20
+		ai_chance = { factor = 80 }
+		set_global_flag = nr_will_sent
+		custom_tooltip = { text = TOOLTIPAnorth_remembers.20 }
+		c_1002059 = {
+			tooltip = { show_portrait = yes }
+			hidden_tooltip = { character_event = { id = north_remembers.21 days = 15 } }
+		}
+	}
+	option = { # o pantano guarda segredos
+		name = EVTOPTBnorth_remembers.20
+		ai_chance = { factor = 20 }
+	}
+}
+
+# Jon: a ultima ordem do Robb
+character_event = {
+	id = north_remembers.21
+	desc = EVTDESCnorth_remembers.21
+	picture = GFX_STARK
+	is_triggered_only = yes
+	trigger = { nr_jon_may_leave_trigger = yes }
+	option = { # jurei
+		name = EVTOPTAnorth_remembers.21
+		ai_chance = { factor = 85 }
+		piety = 100
+	}
+	option = { # a palavra de um rei
+		name = EVTOPTBnorth_remembers.21
+		ai_chance = { factor = 15 }
+		piety = -200
+		custom_tooltip = { text = TOOLTIPBnorth_remembers.21 }
+		hidden_tooltip = { nr_jon_claims_north_effect = yes }
+	}
+}

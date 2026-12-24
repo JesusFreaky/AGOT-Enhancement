@@ -1,0 +1,129 @@
+# O Circulo do Represeiro (AGOT Enhancement)
+# Escopo de todos: o membro. wc_beast: a Fera, de 0 a 9 ou mais; tres avisos, um de cada, uma vez na vida
+wc_beast_check_effect = {
+	hidden_effect = {
+		if = {
+			limit = {
+				check_variable = { which = wc_beast value = 9 }
+				has_character_flag = wc_beast_b
+				NOT = { has_character_flag = wc_beast_c }
+			}
+			set_character_flag = wc_beast_c
+			character_event = { id = circle.62 days = 30 random = 20 }
+		}
+		else_if = {
+			limit = {
+				check_variable = { which = wc_beast value = 6 }
+				has_character_flag = wc_beast_a
+				NOT = { has_character_flag = wc_beast_b }
+			}
+			set_character_flag = wc_beast_b
+			character_event = { id = circle.61 days = 30 random = 20 }
+		}
+		else_if = {
+			limit = {
+				check_variable = { which = wc_beast value = 3 }
+				NOT = { has_character_flag = wc_beast_a }
+			}
+			set_character_flag = wc_beast_a
+			character_event = { id = circle.60 days = 30 random = 20 }
+		}
+	}
+}
+wc_feed_1_effect = {
+	custom_tooltip = { text = wc_feed_1_tt }
+	hidden_effect = { change_variable = { which = wc_beast value = 1 } }
+	wc_beast_check_effect = yes
+}
+wc_feed_2_effect = {
+	custom_tooltip = { text = wc_feed_2_tt }
+	hidden_effect = { change_variable = { which = wc_beast value = 2 } }
+	wc_beast_check_effect = yes
+}
+wc_feed_3_effect = {
+	custom_tooltip = { text = wc_feed_3_tt }
+	hidden_effect = { change_variable = { which = wc_beast value = 3 } }
+	wc_beast_check_effect = yes
+}
+wc_starve_effect = {
+	custom_tooltip = { text = wc_starve_tt }
+	hidden_effect = {
+		change_variable = { which = wc_beast value = -2 }
+		if = {
+			limit = { NOT = { check_variable = { which = wc_beast value = 0 } } }
+			set_variable = { which = wc_beast value = 0 }
+		}
+	}
+}
+wc_cure_effect = {
+	remove_trait = ill
+	remove_trait = flu
+	remove_trait = pneumonic
+	remove_trait = dysentery
+	remove_trait = food_poisoning
+	remove_trait = infection
+	remove_trait = wounded
+	remove_trait = scurvy
+}
+wc_quest_rest_effect = {
+	hidden_effect = {
+		add_character_modifier = { name = quest_cooldown_timer hidden = yes days = 500 }
+	}
+}
+wc_lose_animals_effect = {
+	remove_trait = wolf
+	remove_trait = crow
+	remove_trait = eagle
+	remove_trait = shadowcat
+	remove_trait = boar
+	remove_trait = snowbear
+	remove_trait = brownbear
+	remove_trait = direwolf
+	remove_trait = dog
+	remove_trait = sea_lion
+	remove_trait = whale
+	remove_trait = ae_skinchanger
+	remove_trait = ae_elk
+	remove_trait = ae_mammoth
+}
+wc_become_skinchanger_effect = {
+	if = {
+		limit = { NOT = { trait = ae_skinchanger } }
+		add_trait = ae_skinchanger
+	}
+}
+# O nome do lobo-gigante, do mesmo jeito que o AGOT faz (skinchanger.12)
+wc_name_direwolf_effect = {
+	hidden_effect = {
+		e_rebels = {
+			create_random_steward = {
+				random_traits = yes
+				dynasty = none
+				female = random
+				culture = direwolf_culture
+				religion = ROOT
+			}
+			new_character = {
+				ROOT = { save_persistent_event_target = { name = direwolf_name scope = PREV } }
+				prompt_name = {
+					player = ROOT
+					type = NAME_DIREWOLF_MESSAGE
+					portrait = ROOT
+					culture = direwolf_culture
+				}
+				death = yes
+			}
+		}
+	}
+}
+# Linhagem do troca-peles: quem doma um grande bicho e ainda nao tem linhagem do dom
+wc_warg_line_effect = {
+	if = {
+		limit = { NOT = { any_owned_bloodline = { has_bloodline_flag = ae_gift_line } } }
+		if = {
+			limit = { is_female = yes }
+			create_bloodline = { type = ae_warg_line inheritance = matrilineal }
+		}
+		else = { create_bloodline = { type = ae_warg_line } }
+	}
+}

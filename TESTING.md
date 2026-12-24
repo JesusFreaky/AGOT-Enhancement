@@ -53,4 +53,65 @@ Registrar: commit, versão do jogo, DLCs, data de início, tempos, resultado e l
 | T40 | Teste-12: tentar contratar banqueiro, casamento de luxo, divórcio e outra esposa sem ter o valor | O botão fica bloqueado e a dica mostra quanto falta ter; a IA continua casando |
 | T41 | Teste-13: C, Z e números nas janelas; digitar um nome com C em evento, busca, chat e console | C confirma, Z recusa; digitar C num campo de texto não confirma nada |
 | T42 | Teste-13: tooltips, eventos, menus e descrições dos bookmarks | Texto cabe nas caixas e os acentos aparecem |
+| T43 | Teste-14, campanha nova em 8299 e em 7898: Ny Sar, Skane, Ghozai, Sar Mell, Chroyane e os castelos vazios da Muralha | Continuam em ruína, com dono sem nome e sem suserano; nenhum vira terra comum depois de um mês |
+| T44 | Casamento Roxo: roteiro em `auditoria/CASAMENTO-ROXO.md` | Cada carta chega a quem deve; Tyrion é preso, julgado e não herda o Oeste ao matar Tywin |
+| T45 | O Norte se lembra: roteiro em `auditoria/NORTE-BOLTON.md` | A guerra começa entre Porto Branco e o senhor Bolton; se o Stark vence, fica com o Norte e Winterfell |
+| T57 | Teste-19, campanha nova em 8299 e em 8300, um ano no observador | Nenhum erro novo no `error.log` com `alayne`, `stoneheart` ou `crows_eye` |
+| T56 | Teste-19, consertos: (1) 8299, com Euron rei das Ilhas de Ferro, independente e em paz, `event crows_eye.10`, primeira opção; (2) 8299, Joffrey, trocar o nome da casa quando `clash_of_kings.501` oferecer e seguir o Casamento Roxo | (1) A guerra contra a Campina começa na hora, com Euron no ataque; em 50 dias começa a cadeia de Vilavelha. (2) A cadeia segue até o julgamento do Tyrion |
+| T55 | Euron e Vilavelha, parte K de `auditoria/TESTE-CADEIAS.md` | O eleito fica com a coroa, Pyke e os vassalos; Vilavelha tem um só resultado; o berrante cobra o preço |
+| T54 | Sansa no Vale e Coração de Pedra, partes I e J de `auditoria/TESTE-CADEIAS.md` | Cada cadeia passa no seu "certo se" |
+| T53 | Teste-18: roteiro de `auditoria/TESTE-1-HORA.md` | Cada parte passa no seu "certo se" |
+| T52 | O Jovem Griff, parte H de `auditoria/TESTE-CADEIAS.md` | Um só desembarque, no Poleiro do Grifo; as janelas chegam; Kevan morre ou escapa |
+| T51 | Teste-17: 8300, regra dos White Walkers normal e depois difícil | Um só exército dos Outros em Shivering Forest no dia 1; o da difícil é o dobro |
+| T50 | Teste-16: parte G de `auditoria/TESTE-CADEIAS.md` | O reino reage ao Septo; Jon volta mudado; Jon sai da Patrulha e fica com o Norte, ou preso |
+| T49 | Teste-15, campanha nova em 8299 e em 8300, um ano no observador | Nenhum erro novo no `error.log` com os nomes das cadeias |
+| T48 | O plano de Dorne, parte E de `auditoria/TESTE-CADEIAS.md` | Cartas, prisões, aliança e pretensão da Myrcella funcionam |
+| T47 | Cersei e o Alto Pardal, parte D de `auditoria/TESTE-CADEIAS.md` | Prisões, saídas e o acerto de contas funcionam; o rei continua vivo |
+| T46 | Motim da Patrulha, parte C de `auditoria/TESTE-CADEIAS.md` (as partes A e B resumem T44 e T45) | Jon recebe avisos antes; com Melisandre na Muralha ele sempre volta; sem ela, morre e há outro comandante |
 | T11 | Partida em rede do zero até o dia 5, sem salvar, em duas datas | Sem desync. Se houver, copiar logs e OOS de cada pessoa antes de reabrir o jogo |
+
+## Teste-20 a teste-24 (campanha nova obrigatória, nenhum caso executado)
+
+| Caso | Procedimento | Aceitação |
+|---|---|---|
+| T-29A | Pôr os cinco traços pelo Ruler Designer e olhar a tela do personagem | Ícones do mesmo tamanho e estilo dos do AGOT, sem borda cortada |
+| T-29B | Abrir as decisões, a lista de ambições e a tela das duas sociedades | Cada ícone no seu lugar; o símbolo apagado aparece só onde o AGOT também apaga; a parede da cavalaria sem mancha no meio |
+| T-29C | Olhar a janela de linhagem de quem funda a do troca-peles ou a do sangue verde | Pano com a pata ou com o represeiro |
+| T-28A | Membro da ordem, jogador: fazer um torneio local e olhar o botão depois de 3 anos | O botão volta em 3 anos; fora da ordem, só em 10 |
+| T-28B | Mestre da ordem, duque de um reino independente: "A Tourney in the Order's Name", depois o torneio, opção grande | A opção aparece; chegam cavaleiros de outros reinos em paz; quem está em guerra não vem |
+| T-27A | Ter um escudeiro ou pajem de outra casa e matar o mestre pelo console; esperar um ano | O menino volta para a corte do pai ou da mãe |
+| T-27B | Pedir escudeiro à ordem e matar o pai antes da resposta | Em 60 dias a fama gasta volta e o botão é liberado |
+| T-27C | `event ko.23` e mandar o rival para a prisão antes de 2 dias | Nenhum duelo; 100 de fama de volta |
+| T-27D | `event af.201` com menos de 20 de ouro | A opção de 20 de ouro não aparece |
+| T-27E | Roteiro de `auditoria/TESTE-1-HORA-T23.md` | Cada parte passa em "O que olhar" |
+| T-26A | Ruler Designer: marcar traços bons, atributos altos, filhos | A idade não sobe; só as marcas de idade a mudam |
+| T-26B | Marcar +10 e +5 e começar | O personagem tem 31 anos e as marcas somem no segundo dia |
+| T-26C | Marcar "More Options" | No segundo dia abre o menu; ouro, fama e tropas chegam; ao fechar, não volta |
+| T-26D | Em MP, dois jogadores criam personagem com "More Options" | Cada um vê só o seu menu e não há dessincronização |
+| T-25A | `play` num conde, escolher o foco de governo; usar "Hear Petitions" | Um caso com janela em 1 dia; o botão volta em 2 anos |
+| T-25B | Foco de negócios, 100 de ouro, "Send a Ship East" com grão | Em meio ano a capital tem a reserva de inverno |
+| T-25C | Abrir a lista de ambições | As novas aparecem com ícone, texto e condição legível |
+| T-25D | Escolher "Owe Nobody" com dívida e pagar | A ambição termina e a janela dá duas escolhas |
+| T-24A | 8300, `play` num duque cavaleiro dos Sete Reinos, abrir sociedades, pedir entrada na ordem | A pergunta do velho chega em 5 dias; dá para entrar; fundo e símbolo aparecem |
+| T-24B | Na ordem: treinar, encomendar arma, `event ko.23` | Meio ano de treino; a peça chega em meses; o rival luta sem morte e vem `ko.25`, `ko.26` ou `ko.27` |
+| T-24C | `event ko.100`, `ko.120`, `ko.67` | Missão aparece no painel; escolhas mostram só as frases; a última porta dá o traço |
+| T-24D | Com filho de 7 a 14 anos sem tutor: "Send to Serve a Knight" | Até três nomes; se aceito, o menino vai para a outra corte e vira pajem ou escudeiro; aliança com o mestre |
+| T-24E | Escudeiro faz 16 anos com mestre vivo | AGOT oferece a sagração; depois vem a vigília; amizade ou rancor conforme o laço |
+| T-24F | Observar 10 anos em 8300 | Ordem com cerca de 36 no começo; Guarda Real sem troca de titular |
+| T-23A | Teste curto do Círculo: 8300, `play` num chefe selvagem, abrir a aba de sociedades, pedir entrada, `event circle.3` se demorar | A sociedade aparece com símbolo de árvore; a noite na neve chega em 5 dias; dá para entrar |
+| T-23B | `event circle.30`, `circle.31` e `circle.35` | Os bichos certos para a região; o traço aparece com ícone; a dica diz que a Fera cresce |
+| T-23C | `event circle.80` num governante com herdeiro e com o traço `ae_greenseer`, aceitar os dois avisos | O herdeiro assume, o jogador continua com ele, a linhagem Green Blood existe e o antigo senhor tem "One with the Tree" |
+| T-23D | `event circle.150`, depois `circle.151` e `circle.152` | A guia fala, pede as árvores, e pode ir embora |
+| T-23E | Observar 10 anos em 8300 | Perto de 15 membros no começo; Bran e Jojen fora; ninguém vira árvore em massa |
+| T-22A | Observar 10 anos em 8300 e medir com `ferramentas/mede_ia.py` | Guardas domésticas bem abaixo de 282, vilas e mercados acima de 4, sem mais dívidas que antes (7% dos condes) |
+| T-22B | Jogador: abrir a lista de obras de um castelo e de uma cidade sem nenhuma obra | Quartel, estábulo, estaleiro e reforço continuam liberados |
+| T-22C | Olhar o conselho de cinco duques da IA depois de 2 anos | Menos cargos vagos, sem troca repetida da mesma pessoa |
+| T-20A | Partes L, M e N de `auditoria/TESTE-CADEIAS.md` | O que está em "Certo se" |
+| T-20B | Observar 8300 até o fim do Grande Conselho, com a regra dos Outros ligada | Conselho uma vez só; um final; o jogo continua |
+| T-20C | Repetir com a regra dos Outros desligada | Nenhuma janela da Longa Noite |
+| T-20D | Observar uma data antiga, como 7898, por um ano | Nenhuma janela dos três arcos |
+| T-13A | Single player: pedir empréstimo a um vassalo; olhar o prestígio | Desce uma vez só, quando o dinheiro chega |
+| T-13B | Volantis: tomar os bens de um preso com menos de 10 e de outro com mais de 100 de ouro | Ganha 0 e 100 |
+| T-13C | Tirar um Guardião do cargo, esperar 2 dias, passar por uma guerra civil | O demitido não volta |
+| T-13D | Observar 10 anos em 8299 | Casamentos dos filhos da IA sem trocas repetidas |
+| T-13E | `play` no Alto Septão, `event queens_trial.10`, terceira opção; repetir | Ora escapa, ora morre; se escapa, o texto seguinte fala do rio |

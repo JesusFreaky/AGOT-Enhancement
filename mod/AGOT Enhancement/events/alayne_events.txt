@@ -1,0 +1,550 @@
+# Sansa no Vale (AGOT Enhancement)
+# So na historia que comeca em 8300: alayne.1 no Mindinho, 25 dias depois do inicio (history/characters/vale.txt)
+# Provas contra ele, em marcas globais: va_grain, va_maester, va_lyn, va_truth, va_robert_dead. Nada roda por pulso.
+# Sansa e menor: nada aqui trata de casamento ou romance com ela.
+namespace = alayne
+
+# Mindinho: os Senhores Declarantes
+letter_event = {
+	id = alayne.1
+	desc = EVTDESCalayne.1
+	is_triggered_only = yes
+	trigger = {
+		va_petyr_trigger = yes
+		c_94003 = { va_robert_trigger = yes }
+		c_94068 = { va_yohn_trigger = yes }
+		has_game_rule = { name = shattered_realms value = off }
+		NOT = { has_global_flag = va_started }
+	}
+	immediate = {
+		set_global_flag = va_started
+		hidden_tooltip = {
+			c_9266059 = { character_event = { id = alayne.2 days = 35 } }
+			character_event = { id = alayne.3 days = 75 }
+			c_94068 = { character_event = { id = alayne.4 days = 120 } }
+			c_9266059 = { character_event = { id = alayne.5 days = 175 } }
+			c_94003 = { character_event = { id = alayne.6 days = 215 } }
+			c_94068 = { character_event = { id = alayne.8 days = 290 } }
+		}
+	}
+	option = { # um ano
+		name = EVTOPTAalayne.1
+		ai_chance = { factor = 45 }
+		custom_tooltip = { text = TOOLTIPAalayne.1 }
+		c_94068 = { opinion = { who = ROOT modifier = opinion_disappointed years = 2 } }
+	}
+	option = { # Lyn Corbray puxa a espada na hora certa
+		name = EVTOPTBalayne.1
+		trigger = {
+			wealth = 100
+			c_94050 = { is_alive = yes prisoner = no }
+		}
+		ai_chance = { factor = 45 }
+		wealth = -100
+		custom_tooltip = { text = TOOLTIPBalayne.1 }
+		c_94068 = { prestige = -100 }
+		hidden_tooltip = { set_global_flag = va_lyn_paid }
+	}
+	option = { # entrega o menino a Pedra Runica
+		name = EVTOPTCalayne.1
+		ai_chance = { factor = 10 }
+		prestige = -150
+		custom_tooltip = { text = TOOLTIPCalayne.1 }
+		c_94068 = { opinion = { who = ROOT modifier = opinion_grateful years = 5 } }
+		hidden_tooltip = { set_global_flag = va_robert_safe }
+	}
+}
+
+# Sansa: a licao
+character_event = {
+	id = alayne.2
+	desc = EVTDESCalayne.2
+	picture = GFX_evt_feast
+	is_triggered_only = yes
+	trigger = { va_sansa_trigger = yes }
+	option = { # o que cada um quer
+		name = EVTOPTAalayne.2
+		ai_chance = { factor = 50 }
+		change_intrigue = 1
+		custom_tooltip = { text = TOOLTIPAalayne.2 }
+		hidden_tooltip = { set_character_flag = va_lesson }
+	}
+	option = { # os livros do graos
+		name = EVTOPTBalayne.2
+		ai_chance = { factor = 25 }
+		change_stewardship = 1
+		custom_tooltip = { text = TOOLTIPBalayne.2 }
+		hidden_tooltip = { set_character_flag = va_ledger }
+	}
+	option = { # o menino
+		name = EVTOPTCalayne.2
+		ai_chance = { factor = 25 }
+		change_diplomacy = 1
+		c_94003 = { opinion = { who = ROOT modifier = opinion_grateful years = 10 } }
+		custom_tooltip = { text = TOOLTIPCalayne.2 }
+		hidden_tooltip = { set_character_flag = va_robert_friend }
+	}
+}
+
+# Mindinho: o aviso do meistre
+character_event = {
+	id = alayne.3
+	desc = EVTDESCalayne.3
+	picture = GFX_evt_court_physician
+	is_triggered_only = yes
+	trigger = {
+		va_petyr_trigger = yes
+		c_94003 = { va_robert_trigger = yes ai = yes }
+		c_2001178 = { is_alive = yes }
+		NOT = { has_global_flag = va_robert_safe }
+	}
+	option = { # mais uma dose
+		name = EVTOPTAalayne.3
+		ai_chance = { factor = 55 }
+		custom_tooltip = { text = TOOLTIPAalayne.3 }
+		hidden_tooltip = { set_global_flag = va_dose }
+	}
+	option = { # para
+		name = EVTOPTBalayne.3
+		ai_chance = { factor = 25 }
+		custom_tooltip = { text = TOOLTIPBalayne.3 }
+		prestige = -50
+		c_94003 = { opinion = { who = ROOT modifier = opinion_angry years = 1 } }
+	}
+	option = { # outro meistre
+		name = EVTOPTCalayne.3
+		trigger = { c_94068 = { va_yohn_trigger = yes } }
+		ai_chance = { factor = 20 }
+		custom_tooltip = { text = TOOLTIPCalayne.3 }
+		hidden_tooltip = {
+			set_global_flag = va_dose
+			set_global_flag = va_maester
+			c_2001178 = { c_94068 = { PREV = { move_character = PREV } } }
+		}
+	}
+}
+
+# Yohn Royce: o preco do grao
+character_event = {
+	id = alayne.4
+	desc = EVTDESCalayne.4
+	picture = GFX_evt_market
+	is_triggered_only = yes
+	trigger = {
+		va_yohn_trigger = yes
+		c_94043 = { va_petyr_trigger = yes }
+	}
+	option = { # conta os celeiros
+		name = EVTOPTAalayne.4
+		ai_chance = { factor = 50 }
+		wealth = -50
+		custom_tooltip = { text = TOOLTIPAalayne.4 }
+		hidden_tooltip = { set_global_flag = va_grain }
+	}
+	option = { # vende o proprio
+		name = EVTOPTBalayne.4
+		ai_chance = { factor = 25 }
+		wealth = 100
+		prestige = -50
+		custom_tooltip = { text = TOOLTIPBalayne.4 }
+	}
+	option = { # pergunta a Lyn Corbray quem o paga
+		name = EVTOPTCalayne.4
+		trigger = { c_94050 = { is_alive = yes prisoner = no } }
+		ai_chance = { factor = 25 }
+		custom_tooltip = { text = TOOLTIPCalayne.4 }
+		hidden_tooltip = {
+			if = {
+				limit = { has_global_flag = va_lyn_paid }
+				random = {
+					chance = 60
+					set_global_flag = va_lyn
+				}
+			}
+		}
+	}
+}
+
+# Sansa: uma carta que nao pode ser desfeita
+character_event = {
+	id = alayne.5
+	desc = {
+		text = EVTDESCAalayne.5
+		trigger = { has_global_flag = va_dose }
+	}
+	desc = {
+		text = EVTDESCBalayne.5
+		trigger = { NOT = { has_global_flag = va_dose } }
+	}
+	picture = GFX_evt_shadow
+	is_triggered_only = yes
+	trigger = {
+		va_sansa_trigger = yes
+		c_94068 = { va_yohn_trigger = yes }
+		c_94043 = { va_petyr_trigger = yes }
+	}
+	option = { # conta a verdade a Yohn Royce
+		name = EVTOPTAalayne.5
+		ai_chance = {
+			factor = 30
+			modifier = { factor = 2 has_character_flag = va_robert_friend has_global_flag = va_dose }
+		}
+		custom_tooltip = { text = TOOLTIPAalayne.5 }
+		hidden_tooltip = { set_global_flag = va_truth }
+	}
+	option = { # usa as licoes contra o professor
+		name = EVTOPTBalayne.5
+		trigger = {
+			OR = {
+				has_character_flag = va_lesson
+				has_character_flag = va_ledger
+			}
+		}
+		ai_chance = { factor = 40 }
+		custom_tooltip = { text = TOOLTIPBalayne.5 }
+		hidden_tooltip = {
+			if = {
+				limit = { has_character_flag = va_ledger }
+				set_global_flag = va_grain
+			}
+			if = {
+				limit = { has_character_flag = va_lesson }
+				set_character_flag = va_hidden_hand
+			}
+		}
+	}
+	option = { # cala
+		name = EVTOPTCalayne.5
+		ai_chance = { factor = 30 }
+		change_intrigue = 1
+		custom_tooltip = { text = TOOLTIPCalayne.5 }
+	}
+}
+
+# Robert, escondido: o inverno no Vale
+character_event = {
+	id = alayne.6
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		va_robert_trigger = yes
+		ai = yes
+	}
+	immediate = {
+		random_list = {
+			12 = {
+				modifier = { factor = 4 has_global_flag = va_dose }
+				modifier = { factor = 0.3 has_global_flag = va_robert_safe }
+				modifier = { factor = 0.6 c_9266059 = { has_character_flag = va_robert_friend } }
+				set_global_flag = va_robert_dead
+				c_94068 = { character_event = { id = alayne.7 days = 5 } }
+				death = { death_reason = death_trait }
+			}
+			88 = { }
+		}
+	}
+}
+
+# Yohn Royce: o menino do Ninho morreu
+character_event = {
+	id = alayne.7
+	desc = EVTDESCalayne.7
+	picture = GFX_evt_death
+	is_triggered_only = yes
+	trigger = { va_yohn_trigger = yes }
+	option = { # procura o meistre
+		name = EVTOPTAalayne.7
+		trigger = { c_2001178 = { is_alive = yes } }
+		ai_chance = { factor = 65 }
+		custom_tooltip = { text = TOOLTIPAalayne.7 }
+		hidden_tooltip = {
+			if = {
+				limit = { has_global_flag = va_dose }
+				random = {
+					chance = 70
+					set_global_flag = va_maester
+				}
+			}
+		}
+	}
+	option = { # sempre foi um menino doente
+		name = EVTOPTBalayne.7
+		ai_chance = { factor = 35 }
+		piety = 25
+	}
+}
+
+# Yohn Royce: a conta chega
+character_event = {
+	id = alayne.8
+	desc = {
+		text = EVTDESCAalayne.8
+		trigger = {
+			OR = {
+				has_global_flag = va_grain
+				has_global_flag = va_maester
+				has_global_flag = va_lyn
+				has_global_flag = va_truth
+			}
+		}
+	}
+	desc = {
+		text = EVTDESCBalayne.8
+		trigger = {
+			NOR = {
+				has_global_flag = va_grain
+				has_global_flag = va_maester
+				has_global_flag = va_lyn
+				has_global_flag = va_truth
+			}
+		}
+	}
+	picture = GFX_evt_council_quarrelling
+	is_triggered_only = yes
+	trigger = {
+		va_yohn_trigger = yes
+		c_94043 = { va_petyr_trigger = yes same_liege = ROOT }
+		k_vale = { has_holder = yes }
+	}
+	option = { # acusa diante de todos
+		name = EVTOPTAalayne.8
+		ai_chance = {
+			factor = 20
+			modifier = { factor = 2 has_global_flag = va_grain }
+			modifier = { factor = 2 has_global_flag = va_maester }
+			modifier = { factor = 2 has_global_flag = va_lyn }
+			modifier = { factor = 3 has_global_flag = va_truth }
+		}
+		custom_tooltip = { text = TOOLTIPAalayne.8 }
+		hidden_tooltip = { c_94043 = { character_event = { id = alayne.9 days = 5 } } }
+	}
+	option = { # um acordo calado
+		name = EVTOPTBalayne.8
+		ai_chance = { factor = 25 }
+		wealth = 150
+		prestige = -100
+		c_94043 = { wealth = -150 }
+		custom_tooltip = { text = TOOLTIPBalayne.8 }
+	}
+	option = { # nao basta
+		name = EVTOPTCalayne.8
+		ai_chance = { factor = 30 }
+	}
+}
+
+# Mindinho: a sala cheia
+character_event = {
+	id = alayne.9
+	desc = {
+		text = EVTDESCAalayne.9
+		trigger = { c_9266059 = { has_character_flag = va_hidden_hand } }
+	}
+	desc = {
+		text = EVTDESCBalayne.9
+		trigger = { NOT = { c_9266059 = { has_character_flag = va_hidden_hand } } }
+	}
+	picture = GFX_evt_judged_by_ruler
+	is_triggered_only = yes
+	trigger = {
+		va_petyr_trigger = yes
+		c_94068 = { va_yohn_trigger = yes }
+		k_vale = { has_holder = yes }
+	}
+	option = { # responde a cada acusacao
+		name = EVTOPTAalayne.9
+		ai_chance = { factor = 60 }
+		custom_tooltip = { text = TOOLTIPAalayne.9 }
+		hidden_tooltip = {
+			random_list = {
+				15 = { # cai
+					modifier = { factor = 1.8 has_global_flag = va_grain }
+					modifier = { factor = 1.8 has_global_flag = va_maester }
+					modifier = { factor = 1.8 has_global_flag = va_lyn }
+					modifier = { factor = 2.5 has_global_flag = va_truth }
+					modifier = { factor = 1.5 has_global_flag = va_robert_dead }
+					modifier = { factor = 2 c_9266059 = { has_character_flag = va_hidden_hand } }
+					c_94068 = { character_event = { id = alayne.10 days = 1 } }
+				}
+				50 = { # vence
+					c_94068 = {
+						prestige = -200
+						opinion = { who = ROOT modifier = opinion_angry years = 10 }
+					}
+					prestige = 200
+					c_9266059 = { character_event = { id = alayne.11 days = 3 } }
+				}
+			}
+		}
+	}
+	option = { # devolve o grao e o ouro
+		name = EVTOPTBalayne.9
+		ai_chance = { factor = 20 }
+		wealth = -300
+		prestige = -100
+		custom_tooltip = { text = TOOLTIPBalayne.9 }
+		c_94068 = { opinion = { who = ROOT modifier = opinion_disappointed years = 5 } }
+		hidden_tooltip = { c_9266059 = { character_event = { id = alayne.11 days = 3 } } }
+	}
+	option = { # um navio antes do amanhecer
+		name = EVTOPTCalayne.9
+		ai_chance = { factor = 20 }
+		prestige = -300
+		custom_tooltip = { text = TOOLTIPCalayne.9 }
+		hidden_tooltip = {
+			va_free_sansa_effect = yes
+			set_defacto_liege = THIS
+			c_9266059 = { character_event = { id = alayne.12 days = 5 } }
+		}
+	}
+}
+
+# Yohn Royce: Mindinho caiu
+character_event = {
+	id = alayne.10
+	desc = {
+		text = EVTDESCAalayne.10
+		trigger = { has_global_flag = va_truth }
+	}
+	desc = {
+		text = EVTDESCBalayne.10
+		trigger = { NOT = { has_global_flag = va_truth } }
+	}
+	picture = GFX_evt_theeyrie
+	is_triggered_only = yes
+	trigger = {
+		va_yohn_trigger = yes
+		c_94043 = { is_alive = yes }
+		k_vale = { has_holder = yes }
+	}
+	immediate = {
+		hidden_tooltip = {
+			va_free_sansa_effect = yes
+			c_9266059 = { character_event = { id = alayne.12 days = 5 } }
+		}
+		k_vale = { holder_scope = { c_94043 = { imprison = PREV } } }
+	}
+	option = { # a Porta da Lua
+		name = EVTOPTAalayne.10
+		trigger = { c_94043 = { ai = yes } }
+		ai_chance = { factor = 45 }
+		c_94043 = {
+			death = {
+				death_reason = death_execution
+				killer = ROOT
+			}
+		}
+	}
+	option = { # a cela
+		name = EVTOPTBalayne.10
+		ai_chance = { factor = 40 }
+		custom_tooltip = { text = TOOLTIPBalayne.10 }
+	}
+	option = { # de volta as pedras onde nasceu
+		name = EVTOPTCalayne.10
+		ai_chance = { factor = 15 }
+		piety = 50
+		c_94043 = {
+			prisoner = no
+			prestige = -500
+			wealth = -300
+		}
+	}
+	after = {
+		hidden_tooltip = {
+			if = {
+				limit = { c_94003 = { va_robert_trigger = yes } }
+				gain_regency_effect = yes
+			}
+		}
+	}
+}
+
+# Sansa: ele venceu
+character_event = {
+	id = alayne.11
+	desc = {
+		text = EVTDESCAalayne.11
+		trigger = {
+			OR = {
+				has_global_flag = va_truth
+				has_character_flag = va_hidden_hand
+			}
+		}
+	}
+	desc = {
+		text = EVTDESCBalayne.11
+		trigger = {
+			NOT = { has_global_flag = va_truth }
+			NOT = { has_character_flag = va_hidden_hand }
+		}
+	}
+	picture = GFX_evt_shadowy_cabal
+	is_triggered_only = yes
+	trigger = { va_sansa_trigger = yes }
+	option = { # foge a noite
+		name = EVTOPTAalayne.11
+		trigger = { c_94068 = { va_yohn_trigger = yes } }
+		ai_chance = {
+			factor = 30
+			modifier = { factor = 2 has_global_flag = va_truth }
+		}
+		custom_tooltip = { text = TOOLTIPAalayne.11 }
+		if = { # Brienne procurava por ela
+			limit = { c_206054 = { is_alive = yes prisoner = no has_character_flag = ls_searching } }
+			custom_tooltip = { text = TOOLTIPBalayne.11 }
+		}
+		hidden_tooltip = {
+			random_list = {
+				40 = {
+					modifier = { factor = 3 c_206054 = { is_alive = yes prisoner = no has_character_flag = ls_searching } }
+					va_free_sansa_effect = yes
+					character_event = { id = alayne.12 days = 5 }
+				}
+				60 = { add_trait = stressed }
+			}
+		}
+	}
+	option = { # fica, e aprende
+		name = EVTOPTBalayne.11
+		ai_chance = { factor = 70 }
+		change_intrigue = 2
+		custom_tooltip = { text = TOOLTIPBBalayne.11 }
+	}
+}
+
+# Sansa: um nome
+character_event = {
+	id = alayne.12
+	desc = EVTDESCalayne.12
+	picture = GFX_evt_theeyrie
+	is_triggered_only = yes
+	trigger = {
+		character = 9266059
+		is_alive = yes
+		prisoner = no
+		NOT = { dynasty = 59 }
+		host = { character = 94068 }
+		c_94068 = { va_yohn_trigger = yes }
+	}
+	option = { # Sansa Stark, de Winterfell
+		name = EVTOPTAalayne.12
+		ai_chance = { factor = 65 }
+		custom_tooltip = { text = TOOLTIPAalayne.12 }
+		c_94068 = { opinion = { who = ROOT modifier = opinion_grateful years = 20 } }
+		hidden_tooltip = { c_94068 = { character_event = { id = alayne.13 } } }
+	}
+	option = { # Alayne, por mais um inverno
+		name = EVTOPTBalayne.12
+		ai_chance = { factor = 35 }
+		change_intrigue = 1
+		custom_tooltip = { text = TOOLTIPBalayne.12 }
+	}
+}
+
+# Yohn Royce, escondido: a revelacao usa a do AGOT (feast_for_crows.26)
+character_event = {
+	id = alayne.13
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = { c_9266059 = { character_event = { id = feast_for_crows.26 } } }
+}

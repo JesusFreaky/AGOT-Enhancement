@@ -1,0 +1,862 @@
+# Cersei e o Alto Pardal (AGOT Enhancement)
+# Comeca 60 dias depois do inicio em 8300, ou 150 dias depois que os Tyrell mantem o pacto no Casamento Roxo (clash_of_kings.616).
+# Pede Cersei viva e um filho dela no Trono. Uma vez por partida. Nada roda por pulso.
+namespace = queens_trial
+
+# Cersei: a rosa e os pardais
+character_event = {
+	id = queens_trial.1
+	desc = EVTDESCqueens_trial.1
+	picture = GFX_evt_throne_room
+	is_triggered_only = yes
+	trigger = {
+		qt_queen_trigger = yes
+		prisoner = no
+		c_7253 = { qt_margaery_trigger = yes }
+		k_the_most_devout = { has_holder = yes }
+		NOT = { has_global_flag = queens_trial }
+		has_game_rule = { name = shattered_realms value = off }
+	}
+	immediate = { set_global_flag = queens_trial }
+	option = { # entrega Margaery a Fe
+		name = EVTOPTAqueens_trial.1
+		ai_chance = {
+			factor = 65
+			modifier = { factor = 0.4 c_190 = { is_alive = yes } }
+			modifier = { factor = 1.3 trait = paranoid }
+		}
+		custom_tooltip = { text = TOOLTIPAqueens_trial.1 }
+		hidden_tooltip = {
+			k_the_most_devout = {
+				holder_scope = {
+					if = { # antes de 8300 a Fe ainda nao tem espadas
+						limit = { NOT = { is_title_active = d_warriors_sons } }
+						narrative_event = { id = religious.200 }
+					}
+					character_event = { id = queens_trial.2 days = 15 }
+				}
+			}
+		}
+	}
+	option = { # paz com os Tyrell
+		name = EVTOPTBqueens_trial.1
+		ai_chance = {
+			factor = 15
+			modifier = { factor = 3 c_190 = { is_alive = yes } }
+		}
+		prestige = -50
+		k_reach = {
+			if = {
+				limit = { has_holder = yes }
+				holder_scope = { opinion = { who = ROOT modifier = opinion_grateful years = 5 } }
+			}
+		}
+	}
+	option = { # corta o pao dos pardais
+		name = EVTOPTCqueens_trial.1
+		ai_chance = { factor = 20 }
+		wealth = 100
+		piety = -100
+		custom_tooltip = { text = TOOLTIPCqueens_trial.1 }
+		k_the_most_devout = { holder_scope = { opinion = { who = ROOT modifier = opinion_angry years = 5 } } }
+		hidden_tooltip = { qt_ask_septon_effect = yes }
+	}
+}
+
+# Alto Septao: a denuncia contra Margaery
+character_event = {
+	id = queens_trial.2
+	desc = EVTDESCqueens_trial.2
+	picture = GFX_evt_bishop
+	is_triggered_only = yes
+	trigger = {
+		has_landed_title = k_the_most_devout
+		c_4190 = { qt_queen_trigger = yes }
+		c_7253 = { qt_margaery_trigger = yes }
+	}
+	option = { # prende e investiga
+		name = EVTOPTAqueens_trial.2
+		ai_chance = { factor = 85 }
+		piety = 50
+		c_7253 = { imprison = ROOT }
+		hidden_tooltip = {
+			k_reach = {
+				if = {
+					limit = { has_holder = yes holder_scope = { dynasty = 253 } }
+					holder_scope = { letter_event = { id = queens_trial.3 days = 5 } }
+				}
+			}
+			qt_ask_septon_effect = yes
+		}
+	}
+	option = { # o acusador mente
+		name = EVTOPTBqueens_trial.2
+		ai_chance = {
+			factor = 15
+			modifier = { factor = 2 trait = just }
+		}
+		prestige = 50
+		c_4190 = { prestige = -100 }
+	}
+}
+
+# Senhor da Campina: a filha esta numa cela do Septo
+letter_event = {
+	id = queens_trial.3
+	desc = EVTDESCqueens_trial.3
+	is_triggered_only = yes
+	option = { # marcha sobre a cidade
+		name = EVTOPTAqueens_trial.3
+		ai_chance = {
+			factor = 45
+			modifier = { factor = 1.3 trait = proud }
+		}
+		prestige = 50
+		custom_tooltip = { text = TOOLTIPAqueens_trial.3 }
+		k_the_most_devout = { holder_scope = { opinion = { who = ROOT modifier = opinion_afraid years = 2 } } }
+		hidden_tooltip = { set_character_flag = qt_pressure }
+	}
+	option = { # paga para saber quem comprou a testemunha
+		name = EVTOPTBqueens_trial.3
+		trigger = { wealth = 75 }
+		ai_chance = { factor = 35 }
+		wealth = -75
+		custom_tooltip = { text = TOOLTIPBqueens_trial.3 }
+		hidden_tooltip = { set_character_flag = qt_testimony }
+	}
+	option = { # confia na Fe
+		name = EVTOPTCqueens_trial.3
+		ai_chance = {
+			factor = 15
+			modifier = { factor = 3 trait = zealous }
+		}
+		piety = 50
+	}
+	option = { # rompe com o Trono
+		name = EVTOPTDqueens_trial.3
+		trigger = { NOT = { has_character_flag = against_king } }
+		ai_chance = { factor = 5 }
+		custom_tooltip = { text = TOOLTIPDqueens_trial.3 }
+		hidden_tooltip = { pw_against_throne_effect = yes }
+	}
+}
+
+# Alto Septao: quem pecou
+character_event = {
+	id = queens_trial.4
+	desc = {
+		text = EVTDESCAqueens_trial.4
+		trigger = { c_7253 = { prisoner = yes } }
+	}
+	desc = {
+		text = EVTDESCBqueens_trial.4
+		trigger = { c_7253 = { NOT = { prisoner = yes } } }
+	}
+	picture = GFX_evt_bishop
+	is_triggered_only = yes
+	trigger = {
+		has_landed_title = k_the_most_devout
+		c_4190 = { qt_queen_trigger = yes prisoner = no }
+	}
+	option = { # chama Cersei ao Septo
+		name = EVTOPTAqueens_trial.4
+		ai_chance = {
+			factor = 50
+			modifier = { factor = 2 k_reach = { holder_scope = { has_character_flag = qt_testimony } } }
+			modifier = { factor = 1.5 k_reach = { holder_scope = { has_character_flag = qt_pressure } } }
+		}
+		custom_tooltip = { text = TOOLTIPAqueens_trial.4 }
+		hidden_tooltip = {
+			qt_margaery_freed_effect = yes
+			c_4190 = { character_event = { id = queens_trial.5 days = 7 } }
+		}
+	}
+	option = { # encerra
+		name = EVTOPTBqueens_trial.4
+		ai_chance = { factor = 25 }
+		prestige = -50
+		custom_tooltip = { text = TOOLTIPBqueens_trial.4 }
+		hidden_tooltip = { qt_margaery_freed_effect = yes }
+	}
+	option = { # condena Margaery
+		name = EVTOPTCqueens_trial.4
+		trigger = { c_7253 = { prisoner = yes } }
+		ai_chance = {
+			factor = 15
+			modifier = { factor = 0.3 k_reach = { holder_scope = { has_character_flag = qt_pressure } } }
+			modifier = { factor = 0.3 k_reach = { holder_scope = { has_character_flag = qt_testimony } } }
+		}
+		piety = 100
+		custom_tooltip = { text = TOOLTIPCqueens_trial.4 }
+		hidden_tooltip = {
+			k_reach = {
+				if = {
+					limit = { has_holder = yes holder_scope = { dynasty = 253 } }
+					holder_scope = { letter_event = { id = queens_trial.13 days = 5 } }
+				}
+			}
+		}
+	}
+	after = {
+		hidden_tooltip = {
+			k_reach = {
+				if = {
+					limit = { has_holder = yes }
+					holder_scope = {
+						clr_character_flag = qt_pressure
+						clr_character_flag = qt_testimony
+					}
+				}
+			}
+		}
+	}
+}
+
+# Cersei: o Alto Septao a chama
+character_event = {
+	id = queens_trial.5
+	desc = EVTDESCqueens_trial.5
+	picture = GFX_evt_greatsept
+	is_triggered_only = yes
+	trigger = {
+		qt_queen_trigger = yes
+		prisoner = no
+		k_the_most_devout = { has_holder = yes }
+	}
+	option = { # vai sorrindo
+		name = EVTOPTAqueens_trial.5
+		ai_chance = {
+			factor = 65
+			modifier = { factor = 1.3 trait = proud }
+		}
+		custom_tooltip = { text = TOOLTIPAqueens_trial.5 }
+		hidden_tooltip = { qt_queen_jailed_effect = yes }
+	}
+	option = { # nao vai
+		name = EVTOPTBqueens_trial.5
+		ai_chance = {
+			factor = 25
+			modifier = { factor = 1.3 trait = paranoid }
+		}
+		piety = -200
+		if = {
+			limit = { NOT = { trait = excommunicated } }
+			add_trait = excommunicated
+		}
+		k_the_most_devout = { holder_scope = { opinion = { who = ROOT modifier = opinion_vengeance } } }
+		hidden_tooltip = { qt_queen_freed_effect = yes }
+	}
+	option = { # volta para o Rochedo
+		name = EVTOPTCqueens_trial.5
+		trigger = { has_landed_title = k_westerlands }
+		ai_chance = { factor = 10 }
+		prestige = -250
+		custom_tooltip = { text = TOOLTIPCqueens_trial.5 }
+	}
+}
+
+# Quem governa (Tywin, ou o Trono): Cersei esta presa
+character_event = {
+	id = queens_trial.6
+	desc = EVTDESCqueens_trial.6
+	picture = GFX_evt_council
+	is_triggered_only = yes
+	trigger = {
+		c_4190 = { is_alive = yes prisoner = yes }
+		NOT = { character = 4190 }
+		k_the_most_devout = { has_holder = yes }
+	}
+	option = { # a Fe julga
+		name = EVTOPTAqueens_trial.6
+		ai_chance = { factor = 60 }
+		piety = 50
+		custom_tooltip = { text = TOOLTIPAqueens_trial.6 }
+		c_4190 = { opinion = { who = ROOT modifier = opinion_angry years = 5 } }
+	}
+	option = { # prata
+		name = EVTOPTBqueens_trial.6
+		trigger = { wealth = 200 }
+		ai_chance = { factor = 30 }
+		wealth = -200
+		k_the_most_devout = { holder_scope = { wealth = 200 } }
+		c_4190 = { opinion = { who = ROOT modifier = opinion_grateful years = 5 } }
+		custom_tooltip = { text = TOOLTIPBqueens_trial.6 }
+		hidden_tooltip = { qt_queen_freed_effect = yes }
+	}
+	option = { # tira as espadas da Fe
+		name = EVTOPTCqueens_trial.6
+		ai_chance = {
+			factor = 10
+			modifier = { factor = 2 trait = ruthless }
+			modifier = { factor = 0.3 trait = kind }
+		}
+		piety = -250
+		k_the_most_devout = { holder_scope = { opinion = { who = ROOT modifier = opinion_vengeance } } }
+		custom_tooltip = { text = TOOLTIPCqueens_trial.6 }
+		hidden_tooltip = {
+			k_the_most_devout = { holder_scope = { character_event = { id = religious.290 } } }
+			qt_queen_freed_effect = yes
+		}
+	}
+}
+
+# Cersei: na cela
+character_event = {
+	id = queens_trial.7
+	desc = EVTDESCqueens_trial.7
+	picture = GFX_evt_into_the_dungeon
+	is_triggered_only = yes
+	trigger = {
+		character = 4190
+		prisoner = yes
+		host = { has_landed_title = k_the_most_devout }
+	}
+	option = { # confessa e caminha
+		name = EVTOPTAqueens_trial.7
+		ai_chance = { factor = 55 }
+		prestige = -400
+		piety = 100
+		custom_tooltip = { text = TOOLTIPAqueens_trial.7 }
+		hidden_tooltip = { qt_queen_freed_effect = yes }
+	}
+	option = { # combate
+		name = EVTOPTBqueens_trial.7
+		ai_chance = {
+			factor = 30
+			modifier = { factor = 1.5 c_202081092 = { qt_qyburn_trigger = yes } }
+		}
+		custom_tooltip = {
+			text = TOOLTIPBqueens_trial.7
+			trigger = { c_202081092 = { qt_qyburn_trigger = yes } }
+		}
+		custom_tooltip = {
+			text = TOOLTIPCqueens_trial.7
+			trigger = { c_202081092 = { NOT = { qt_qyburn_trigger = yes } } }
+		}
+		hidden_tooltip = {
+			if = {
+				limit = { c_202081092 = { qt_qyburn_trigger = yes } }
+				random_list = {
+					75 = { qt_queen_freed_effect = yes }
+					25 = { k_the_most_devout = { holder_scope = { character_event = { id = queens_trial.8 days = 3 } } } }
+				}
+			}
+			else = {
+				random_list = {
+					45 = { qt_queen_freed_effect = yes }
+					55 = { k_the_most_devout = { holder_scope = { character_event = { id = queens_trial.8 days = 3 } } } }
+				}
+			}
+		}
+	}
+	option = { # sete septoes
+		name = EVTOPTCqueens_trial.7
+		ai_chance = { factor = 15 }
+		custom_tooltip = { text = TOOLTIPDqueens_trial.7 }
+		hidden_tooltip = {
+			random_list = {
+				30 = { qt_queen_freed_effect = yes }
+				70 = { k_the_most_devout = { holder_scope = { character_event = { id = queens_trial.8 days = 3 } } } }
+			}
+		}
+	}
+}
+
+# Alto Septao: Cersei e culpada
+character_event = {
+	id = queens_trial.8
+	desc = EVTDESCqueens_trial.8
+	picture = GFX_evt_bishop
+	is_triggered_only = yes
+	trigger = {
+		has_landed_title = k_the_most_devout
+		c_4190 = { is_alive = yes prisoner = yes }
+	}
+	option = { # caminhada e perdao
+		name = EVTOPTAqueens_trial.8
+		ai_chance = { factor = 45 }
+		piety = 50
+		c_4190 = { prestige = -400 }
+		custom_tooltip = { text = TOOLTIPAqueens_trial.8 }
+		hidden_tooltip = { qt_queen_freed_effect = yes }
+	}
+	option = { # cela para sempre
+		name = EVTOPTBqueens_trial.8
+		ai_chance = { factor = 45 }
+		piety = 100
+		custom_tooltip = { text = TOOLTIPBqueens_trial.8 }
+		e_iron_throne = {
+			if = {
+				limit = { has_holder = yes }
+				holder_scope = { opinion = { who = ROOT modifier = opinion_angry years = 10 } }
+			}
+		}
+	}
+	option = { # morte
+		name = EVTOPTCqueens_trial.8
+		ai_chance = {
+			factor = 10
+			modifier = { factor = 0.3 trait = kind }
+		}
+		e_iron_throne = {
+			if = {
+				limit = { has_holder = yes }
+				holder_scope = { opinion = { who = ROOT modifier = opinion_vengeance } }
+			}
+		}
+		c_4190 = { death = { death_reason = death_execution_beheading killer = ROOT } }
+	}
+}
+
+# Cersei: o acerto de contas
+character_event = {
+	id = queens_trial.9
+	desc = EVTDESCqueens_trial.9
+	picture = GFX_evt_throne_room
+	is_triggered_only = yes
+	trigger = {
+		qt_queen_trigger = yes
+		prisoner = no
+		k_the_most_devout = { has_holder = yes }
+	}
+	option = { # engole o orgulho
+		name = EVTOPTAqueens_trial.9
+		ai_chance = { factor = 55 }
+		piety = 100
+		k_the_most_devout = { holder_scope = { opinion = { who = ROOT modifier = opinion_grateful years = 2 } } }
+		if = {
+			limit = { trait = excommunicated }
+			remove_trait = excommunicated
+		}
+	}
+	option = { # tira as espadas da Fe
+		name = EVTOPTBqueens_trial.9
+		trigger = {
+			OR = {
+				is_title_active = d_warriors_sons
+				is_title_active = d_poor_fellows
+			}
+		}
+		ai_chance = { factor = 35 }
+		wealth = -150
+		piety = -100
+		custom_tooltip = { text = TOOLTIPBqueens_trial.9 }
+		k_the_most_devout = { holder_scope = { opinion = { who = ROOT modifier = opinion_vengeance } } }
+		hidden_tooltip = { k_the_most_devout = { holder_scope = { character_event = { id = religious.290 } } } }
+	}
+	option = { # fogovivo
+		name = EVTOPTCqueens_trial.9
+		trigger = {
+			has_character_flag = qt_caches
+			c_202081092 = { qt_qyburn_trigger = yes }
+		}
+		ai_chance = {
+			factor = 10
+			modifier = { factor = 2 trait = lunatic }
+			modifier = { factor = 1.5 trait = cruel }
+			modifier = { factor = 0 trait = kind }
+		}
+		custom_tooltip = { text = TOOLTIPCqueens_trial.9 }
+		hidden_tooltip = {
+			k_the_most_devout = { holder_scope = { character_event = { id = queens_trial.10 days = 10 } } }
+			k_reach = {
+				if = { # um jogador recebe aviso
+					limit = { has_holder = yes holder_scope = { ai = no NOT = { character = ROOT } } c_7253 = { is_alive = yes prisoner = no } }
+					holder_scope = { letter_event = { id = queens_trial.14 days = 3 } }
+				}
+			}
+		}
+	}
+	after = {
+		hidden_tooltip = { clr_character_flag = qt_caches }
+	}
+}
+
+# Alto Septao: cheiro estranho nas criptas
+character_event = {
+	id = queens_trial.10
+	desc = EVTDESCqueens_trial.10
+	picture = GFX_evt_greatsept
+	is_triggered_only = yes
+	trigger = {
+		has_landed_title = k_the_most_devout
+		c_4190 = { is_alive = yes }
+	}
+	option = { # manda procurar
+		name = EVTOPTAqueens_trial.10
+		ai_chance = { factor = 50 }
+		custom_tooltip = { text = TOOLTIPAqueens_trial.10 }
+		hidden_tooltip = {
+			random_list = {
+				70 = {
+					piety = 100
+					c_4190 = { imprison = ROOT }
+					character_event = { id = queens_trial.8 days = 3 }
+				}
+				30 = { c_4190 = { character_event = { id = queens_trial.11 days = 3 } } }
+			}
+		}
+	}
+	option = { # segue a cerimonia
+		name = EVTOPTBqueens_trial.10
+		ai_chance = { factor = 50 }
+		custom_tooltip = { text = TOOLTIPBqueens_trial.10 }
+		hidden_tooltip = { c_4190 = { character_event = { id = queens_trial.11 days = 3 } } }
+	}
+	option = { # sai pela porta dos fundos: so para o jogador
+		name = EVTOPTCqueens_trial.10
+		trigger = { ai = no }
+		piety = -200
+		custom_tooltip = { text = TOOLTIPCqueens_trial.10 }
+		hidden_tooltip = {
+			random_list = {
+				65 = { set_character_flag = qt_septon_left }
+				35 = { }
+			}
+			c_4190 = { character_event = { id = queens_trial.11 days = 3 } }
+		}
+	}
+}
+
+# Cersei: o Septo arde
+character_event = {
+	id = queens_trial.11
+	desc = EVTDESCqueens_trial.11
+	picture = GFX_evt_wildfire_city
+	is_triggered_only = yes
+	trigger = { character = 4190 }
+	immediate = { hidden_tooltip = { qt_blast_effect = yes } }
+	option = {
+		name = EVTOPTAqueens_trial.11
+		piety = -1000
+		prestige = -200
+		custom_tooltip = { text = TOOLTIPAqueens_trial.11 }
+		hidden_tooltip = { qt_aftermath_effect = yes }
+	}
+}
+
+# Cersei: o que Qyburn achou
+character_event = {
+	id = queens_trial.12
+	desc = EVTDESCqueens_trial.12
+	picture = GFX_evt_wildfire
+	is_triggered_only = yes
+	trigger = {
+		qt_queen_trigger = yes
+		prisoner = no
+	}
+	immediate = {
+		hidden_tooltip = { character_event = { id = queens_trial.9 days = 20 } }
+	}
+	option = { # tira de la
+		name = EVTOPTAqueens_trial.12
+		ai_chance = { factor = 75 }
+		piety = 50
+		wealth = -25
+	}
+	option = { # guarda o segredo
+		name = EVTOPTBqueens_trial.12
+		ai_chance = {
+			factor = 25
+			modifier = { factor = 1.5 trait = paranoid }
+			modifier = { factor = 0.2 trait = kind }
+		}
+		custom_tooltip = { text = TOOLTIPBqueens_trial.12 }
+		hidden_tooltip = { set_character_flag = qt_caches }
+	}
+}
+
+# Senhor da Campina: Margaery foi condenada
+letter_event = {
+	id = queens_trial.13
+	desc = EVTDESCqueens_trial.13
+	is_triggered_only = yes
+	trigger = { c_7253 = { is_alive = yes prisoner = yes } }
+	option = { # paga pela filha
+		name = EVTOPTAqueens_trial.13
+		trigger = { wealth = 200 }
+		ai_chance = { factor = 55 }
+		wealth = -200
+		k_the_most_devout = {
+			if = {
+				limit = { has_holder = yes }
+				holder_scope = { wealth = 200 }
+			}
+		}
+		c_7253 = { prisoner = no }
+		hidden_tooltip = {
+			c_7253 = {
+				if = {
+					limit = { is_married = no }
+					move_character = ROOT
+				}
+			}
+		}
+	}
+	option = { # culpa o Trono
+		name = EVTOPTBqueens_trial.13
+		ai_chance = { factor = 30 }
+		prestige = 50
+		custom_tooltip = { text = TOOLTIPDqueens_trial.3 }
+		hidden_tooltip = { pw_against_throne_effect = yes }
+	}
+	option = { # aceita
+		name = EVTOPTCqueens_trial.13
+		ai_chance = { factor = 15 }
+		prestige = -150
+		piety = 50
+	}
+}
+
+# Senhor da Campina, se for de um jogador: um aviso
+letter_event = {
+	id = queens_trial.14
+	desc = EVTDESCqueens_trial.14
+	is_triggered_only = yes
+	trigger = { c_7253 = { is_alive = yes prisoner = no } }
+	option = { # tira Margaery da cidade
+		name = EVTOPTAqueens_trial.14
+		ai_chance = { factor = 50 }
+		prestige = -50
+		custom_tooltip = { text = TOOLTIPAqueens_trial.14 }
+		hidden_tooltip = { c_7253 = { move_character = ROOT } }
+	}
+	option = {
+		name = EVTOPTBqueens_trial.14
+		ai_chance = { factor = 50 }
+	}
+}
+
+# ---- Depois do fogo: a cidade, a Campina, a Fe e o rei respondem
+
+# Cersei: a cidade
+character_event = {
+	id = queens_trial.15
+	desc = EVTDESCqueens_trial.15
+	picture = GFX_evt_riots_byzantine
+	is_triggered_only = yes
+	trigger = {
+		character = 4190
+		prisoner = no
+		e_iron_throne = { has_holder = yes }
+	}
+	option = { # os mantos dourados limpam as ruas
+		name = EVTOPTAqueens_trial.15
+		ai_chance = {
+			factor = 50
+			modifier = { factor = 1.5 trait = cruel }
+		}
+		custom_tooltip = { text = TOOLTIPAqueens_trial.15 }
+		226 = { add_province_modifier = { name = peasant_crisis duration = 1825 } }
+		e_iron_throne = {
+			holder_scope = {
+				any_vassal = {
+					limit = { higher_tier_than = COUNT }
+					opinion = { who = PREV modifier = opinion_afraid years = 3 }
+				}
+			}
+		}
+	}
+	option = { # pao
+		name = EVTOPTBqueens_trial.15
+		trigger = { wealth = 200 }
+		ai_chance = {
+			factor = 15
+			modifier = { factor = 2 trait = kind }
+		}
+		wealth = -200
+		226 = { add_province_modifier = { name = peasant_crisis duration = 365 } }
+	}
+	option = { # a culpa e do Rei Louco
+		name = EVTOPTCqueens_trial.15
+		ai_chance = {
+			factor = 35
+			modifier = { factor = 1.5 trait = deceitful }
+		}
+		custom_tooltip = { text = TOOLTIPCqueens_trial.15 }
+		hidden_tooltip = {
+			random_list = {
+				25 = {
+					set_character_flag = qt_believed
+					226 = { add_province_modifier = { name = peasant_crisis duration = 730 } }
+				}
+				75 = {
+					prestige = -200
+					226 = { add_province_modifier = { name = peasant_crisis duration = 1825 } }
+				}
+			}
+		}
+	}
+}
+
+# Senhor da Campina: nossos mortos estao na cinza
+letter_event = {
+	id = queens_trial.16
+	desc = EVTDESCqueens_trial.16
+	is_triggered_only = yes
+	trigger = { qt_reach_vassal_trigger = yes }
+	option = { # sem rei
+		name = EVTOPTAqueens_trial.16
+		ai_chance = {
+			factor = 50
+			modifier = { factor = 1.5 trait = proud }
+			modifier = { factor = 1.5 NOT = { opinion = { who = liege value = 0 } } }
+		}
+		prestige = 100
+		custom_tooltip = { text = TOOLTIPAqueens_trial.16 }
+		hidden_tooltip = { qt_reach_leaves_effect = yes }
+	}
+	option = { # queremos Cersei
+		name = EVTOPTBqueens_trial.16
+		ai_chance = {
+			factor = 45
+			modifier = { factor = 1.5 trait = patient }
+		}
+		custom_tooltip = { text = TOOLTIPBqueens_trial.16 }
+		hidden_tooltip = { set_character_flag = qt_demand }
+	}
+	option = { # fica
+		name = EVTOPTCqueens_trial.16
+		ai_chance = {
+			factor = 5
+			modifier = { factor = 3 trait = craven }
+		}
+		prestige = -200
+	}
+}
+
+# Alto Septao: o que restou da Fe
+character_event = {
+	id = queens_trial.17
+	desc = {
+		text = EVTDESCqueens_trial.17
+		trigger = { NOT = { has_character_flag = qt_septon_left } }
+	}
+	desc = {
+		text = EVTDESCBqueens_trial.17
+		trigger = { has_character_flag = qt_septon_left }
+	}
+	picture = GFX_evt_bishop
+	is_triggered_only = yes
+	trigger = {
+		has_landed_title = k_the_most_devout
+		e_iron_throne = { has_holder = yes holder_scope = { NOT = { character = ROOT } } }
+	}
+	option = { # retira a bencao da coroa
+		name = EVTOPTAqueens_trial.17
+		ai_chance = {
+			factor = 60
+			modifier = { factor = 1.5 trait = zealous }
+			modifier = { factor = 0.4 c_4190 = { has_character_flag = qt_believed } }
+		}
+		piety = 200
+		custom_tooltip = { text = TOOLTIPAqueens_trial.17 }
+		e_iron_throne = {
+			holder_scope = {
+				piety = -300
+				add_character_modifier = { name = general_unrest duration = 1095 }
+				any_vassal = {
+					limit = { religion = ROOT higher_tier_than = COUNT }
+					opinion = { who = PREV modifier = opinion_outraged years = 5 }
+				}
+			}
+		}
+	}
+	option = { # so Cersei e culpada
+		name = EVTOPTBqueens_trial.17
+		ai_chance = { factor = 30 }
+		custom_tooltip = { text = TOOLTIPBqueens_trial.17 }
+		hidden_tooltip = { set_character_flag = qt_demand }
+	}
+	option = { # reza e espera
+		name = EVTOPTCqueens_trial.17
+		ai_chance = {
+			factor = 10
+			modifier = { factor = 3 trait = craven }
+		}
+		piety = -100
+	}
+}
+
+# O rei: minha mae
+character_event = {
+	id = queens_trial.18
+	desc = EVTDESCqueens_trial.18
+	picture = GFX_evt_throne_room
+	is_triggered_only = yes
+	trigger = {
+		has_landed_title = e_iron_throne
+		c_4190 = { is_alive = yes prisoner = no NOT = { character = ROOT } }
+	}
+	option = { # ela e minha mae
+		name = EVTOPTAqueens_trial.18
+		ai_chance = {
+			factor = 50
+			modifier = { factor = 0.5 k_reach = { has_holder = yes holder_scope = { has_character_flag = qt_demand } } }
+			modifier = { factor = 0.7 k_the_most_devout = { has_holder = yes holder_scope = { has_character_flag = qt_demand } } }
+			modifier = { factor = 1.5 c_4190 = { has_character_flag = qt_believed } }
+		}
+		c_4190 = { opinion = { who = ROOT modifier = opinion_grateful years = 5 } }
+		custom_tooltip = { text = TOOLTIPAqueens_trial.18 }
+		any_vassal = {
+			limit = { higher_tier_than = COUNT NOT = { character = 4190 } }
+			opinion = { who = ROOT modifier = opinion_outraged years = 5 }
+		}
+		hidden_tooltip = {
+			k_reach = {
+				if = {
+					limit = { has_holder = yes holder_scope = { has_character_flag = qt_demand qt_reach_vassal_trigger = yes } }
+					holder_scope = { qt_reach_leaves_effect = yes }
+				}
+			}
+		}
+	}
+	option = { # longe daqui
+		name = EVTOPTBqueens_trial.18
+		ai_chance = { factor = 30 }
+		custom_tooltip = { text = TOOLTIPBqueens_trial.18 }
+		c_4190 = {
+			prestige = -300
+			opinion = { who = ROOT modifier = opinion_angry years = 10 }
+			hidden_tooltip = {
+				remove_all_job_titles = yes
+				if = {
+					limit = { is_ruler = no k_westerlands = { has_holder = yes holder_scope = { dynasty = 190 } } }
+					k_westerlands = { holder_scope = { c_4190 = { move_character = PREV } } }
+				}
+			}
+		}
+	}
+	option = { # responde pelo que fez
+		name = EVTOPTCqueens_trial.18
+		ai_chance = {
+			factor = 20
+			modifier = { factor = 2 trait = just }
+			modifier = { factor = 2 k_reach = { has_holder = yes holder_scope = { has_character_flag = qt_demand } } }
+		}
+		piety = 200
+		c_4190 = {
+			imprison = ROOT
+			opinion = { who = ROOT modifier = opinion_betrayed years = 20 }
+		}
+		k_reach = {
+			if = {
+				limit = { has_holder = yes holder_scope = { has_character_flag = qt_demand qt_reach_vassal_trigger = yes } }
+				holder_scope = {
+					opinion = { who = ROOT modifier = opinion_grateful years = 5 }
+					hidden_tooltip = {
+						clr_character_flag = against_king
+						set_character_flag = supporting_king
+					}
+				}
+			}
+		}
+	}
+	after = {
+		hidden_tooltip = {
+			c_4190 = { clr_character_flag = qt_believed }
+			k_reach = { if = { limit = { has_holder = yes } holder_scope = { clr_character_flag = qt_demand } } }
+			k_the_most_devout = { if = { limit = { has_holder = yes } holder_scope = { clr_character_flag = qt_demand } } }
+		}
+	}
+}

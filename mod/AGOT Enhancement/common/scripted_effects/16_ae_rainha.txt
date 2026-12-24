@@ -1,0 +1,120 @@
+# Cersei e o Alto Pardal (AGOT Enhancement)
+qt_ask_septon_effect = { # o Alto Septao decide em 45 dias
+	k_the_most_devout = {
+		if = {
+			limit = { has_holder = yes }
+			holder_scope = { character_event = { id = queens_trial.4 days = 45 } }
+		}
+	}
+}
+qt_queen_jailed_effect = { # presa no Septo. Primeiro decide quem governa, depois ela
+	k_the_most_devout = { holder_scope = { c_4190 = { imprison = PREV } } }
+	if = {
+		limit = { k_westerlands = { has_holder = yes holder_scope = { character = 190 rw_tywin_ready_trigger = yes } } }
+		c_190 = { character_event = { id = queens_trial.6 days = 3 } }
+	}
+	else = {
+		e_iron_throne = { holder_scope = { character_event = { id = queens_trial.6 days = 3 } } }
+	}
+	c_4190 = { character_event = { id = queens_trial.7 days = 25 } }
+}
+qt_queen_freed_effect = {
+	c_4190 = {
+		prisoner = no
+		if = {
+			limit = { c_202081092 = { qt_qyburn_trigger = yes } }
+			character_event = { id = queens_trial.12 days = 15 }
+		}
+		else = { character_event = { id = queens_trial.9 days = 15 } }
+	}
+}
+qt_margaery_freed_effect = {
+	c_7253 = {
+		if = {
+			limit = { is_alive = yes }
+			prisoner = no
+		}
+	}
+}
+qt_blast_effect = { # ROOT = Cersei. So morre quem esta em Porto Real
+	226 = { add_province_modifier = { name = sacked days = 1825 } }
+	c_7253 = {
+		if = {
+			limit = { is_alive = yes ai = yes location = { province_id = 226 } }
+			death = { death_reason = death_accident_wildfire killer = ROOT }
+		}
+	}
+	c_7190 = {
+		if = {
+			limit = { is_alive = yes ai = yes location = { province_id = 226 } }
+			death = { death_reason = death_accident_wildfire killer = ROOT }
+		}
+	}
+	c_1253 = {
+		if = {
+			limit = { is_alive = yes ai = yes location = { province_id = 226 } }
+			death = { death_reason = death_accident_wildfire killer = ROOT }
+		}
+	}
+	d_warriors_sons = {
+		if = {
+			limit = { has_holder = yes }
+			holder_scope = {
+				if = {
+					limit = { ai = yes location = { province_id = 226 } }
+					death = { death_reason = death_accident_wildfire killer = ROOT }
+				}
+			}
+		}
+	}
+	k_the_most_devout = {
+		if = {
+			limit = { has_holder = yes holder_scope = { NOT = { has_character_flag = qt_septon_left } } } # o jogador pode ter saido a tempo
+			holder_scope = { death = { death_reason = death_accident_wildfire killer = ROOT } }
+		}
+	}
+	k_reach = {
+		if = {
+			limit = { has_holder = yes holder_scope = { dynasty = 253 } }
+			holder_scope = {
+				opinion = { who = ROOT modifier = opinion_vengeance }
+				pw_against_throne_effect = yes
+			}
+		}
+	}
+	e_iron_throne = { holder_scope = { opinion = { who = ROOT modifier = opinion_betrayed years = 20 } } }
+	if = {
+		limit = { NOT = { trait = excommunicated } }
+		add_trait = excommunicated
+	}
+}
+qt_aftermath_effect = { # ROOT = Cersei. Quem responde ao fogo, um de cada vez
+	character_event = { id = queens_trial.15 days = 7 }
+	k_reach = {
+		if = {
+			limit = { has_holder = yes holder_scope = { qt_reach_vassal_trigger = yes } }
+			holder_scope = { letter_event = { id = queens_trial.16 days = 10 } }
+		}
+	}
+	k_the_most_devout = {
+		if = {
+			limit = { has_holder = yes }
+			holder_scope = { character_event = { id = queens_trial.17 days = 20 } }
+		}
+	}
+	e_iron_throne = {
+		if = {
+			limit = { has_holder = yes }
+			holder_scope = { character_event = { id = queens_trial.18 days = 35 } }
+		}
+	}
+}
+qt_reach_leaves_effect = { # a Campina deixa o reino, com os seus
+	pw_against_throne_effect = yes
+	any_vassal = {
+		clr_character_flag = neutral
+		clr_character_flag = supporting_king
+		set_character_flag = against_king
+	}
+	set_defacto_liege = THIS
+}

@@ -137,3 +137,49 @@ Sociedades, governos e empregos de conselho: todos são citados em algum lugar. 
 - Quanto tempo de jogo cada item economiza.
 - Se o jogo para sempre no primeiro teste que falha, que é a base do item 2.
 - Se encurtar "Cresceram juntos" muda amizades ou casamentos da IA além dos +5.
+
+## Pausa em 24/12/2026: começo do jogo no history e desync
+
+Nada foi mudado no mod nesta etapa. Pergunta do Arthur: por que não fixar tudo no history, sem a configuração inicial do mundo?
+
+**Levantamento do dia 0 ao 10: começado**
+- `primeiro_dia.csv` foi refeito com a versão atual (756 eventos que podem rodar; dia 0: 90, 36 com sorteio; dia 1: 70, 32 com sorteio).
+- Falta: separar em fixo, sorteado que pode virar fixo, impossível no history e dispensável; e contar personagens tocados. Base já pronta: seções 4 a 7 de `INICIO.md`.
+
+**Versão de teste sem a configuração inicial: não começada**
+- Ideia: ramo próprio, com a lista de `on_startup` vazia em `common/on_actions/00_on_actions.txt`. Falta ver os eventos chamados de dentro do history (`ferramentas/historia_eventos.py`) e listar o que some do mundo.
+
+**Achado novo nos saves do desync, para retomar por aqui**
+- Pessoas criadas são iguais nos dois PCs até a 999011176. A primeira diferente é a 999011177: no anfitrião é uma esposa para o barão 1879; no convidado esse barão segue solteiro e a esposa seguinte da fila ocupa o número.
+- Os 9 maridos conferidos dessas esposas novas têm id com resto 3 na divisão por 28. Os outros 7 personagens conferidos, que receberam gente nova sem casamento, não têm. **Hipótese:** é a fatia diária da IA do jogo, que cria esposa para solteiro, e não um evento do mod.
+- Falta: achar por que a IA casou 1879 só no anfitrião, conferir se algum script cria essas esposas e ver se isso vem antes dos eventos do dia. Se vier da IA do jogo, tirar a configuração inicial pode não resolver o desync.
+
+### Retomado em 24/12/2026
+
+- Levantamento terminado: `INICIO.md`, seção 8, e `classes_inicio.csv`.
+- Pista do desync conferida: `DESYNC.md`, "Onde os sorteios se separam". A diferença começa antes da esposa do barão 1879.
+- Versão de teste no ramo local `teste-sem-inicio`, sem tag, instalação nem push. Não juntar ao develop.
+- Esperando: teste do save no dia 0 com a teste-13. Migração para o history: só com aprovação.
+- Ruínas levadas para o history e marcadas como teste-14, só local. Dos 11 eventos dados como fixos, só esse cabia (`INICIO.md`, seção 8). Falta T43 e a escolha sobre os 24 sorteados.
+
+## Eventos dos livros e da série (escolha do Arthur, 24/12/2026)
+
+**Foco atual: só 8299 e 8300**, por decisão do Arthur. Levantamento e ordem em `EVENTOS-8299-8300.md`. As linhas 4, 7, 8 e 9 estão fora da fila por enquanto.
+
+Ordem por impacto; o número de eventos é estimativa.
+
+| # | Momento | Bookmark | Hoje | Eventos |
+|---|---|---|---|---|
+| 1 | Casamento Roxo, Tyrion e Tywin | 8299 | Escrito, sem teste em jogo (`CASAMENTO-ROXO.md`) | 21 |
+| 2 | Norte contra os Bolton | 8299, 8300 | Escrito, sem teste em jogo (`NORTE-BOLTON.md`) | 17 |
+| 3 | Motim contra o Jon | 8300 | Escrito, sem teste em jogo (`MOTIM-PATRULHA.md`) | 9 |
+| 4 | Morte do Robert, prisão do Ned, começo dos Cinco Reis | 8284, 8289 | Nada encontrado | 18 |
+| 5 | Cersei e o Alto Pardal | 8299, 8300 | Escrito, sem teste em jogo (`CERSEI-ALTO-PARDAL.md`) | 14 |
+| 6 | Plano de Dorne | 8299, 8300 | Escrito, sem teste em jogo (`PLANO-DORNE.md`) | 10 |
+| 7 | Dança: fim do Aegon II e regência | 8129 | `dance_of_dragons.1` a `.17` | 8 |
+| 8 | Blackfyre: Capim Vermelho e Corvo de Sangue | 8195 | A guerra e a Companhia Dourada | 7 |
+| 9 | Valdocaso e torneio de Harrenhal | 8259 | Só no history | 10 |
+
+**Ressurreição no AGOT:** já existe, por R'hllor (`red_god_resurrect_effect`, `red_priest.38`, batalhas) e por um meistre (`battle_events`). A de R'hllor pede a religião dele, o traço de favorecido ou escolhido e magia forte, com 10% de chance de base; quem já voltou uma vez só precisa da religião. Jon começa nos Deuses Antigos, então não volta. Se ele se converte pelo evento que queima o bosque sagrado, recebe o traço de favorecido e passa a poder voltar. O motim tem uma tentativa própria da Melisandre, aprovada pelo Arthur.
+
+**Idioma:** todo texto novo é só em inglês, repetido nas outras colunas.

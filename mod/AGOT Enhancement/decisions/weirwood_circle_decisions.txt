@@ -1,0 +1,295 @@
+# O Circulo do Represeiro (AGOT Enhancement): poderes
+society_decisions = {
+	wc_read_leaves = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 24
+		potential = { society_member_of = ae_weirwood_circle }
+		allow = {
+			society_currency >= 50
+			wc_free_trigger = yes
+			custom_tooltip = {
+				text = wc_leaves_wait_tt
+				hidden_trigger = {
+					OR = {
+						NOT = { has_character_flag = wc_read_leaves }
+						had_character_flag = { flag = wc_read_leaves days = 365 }
+					}
+				}
+			}
+		}
+		effect = {
+			change_society_currency = -50
+			hidden_tooltip = {
+				clr_character_flag = wc_read_leaves
+				set_character_flag = wc_read_leaves
+				character_event = { id = circle.20 days = 3 }
+			}
+			custom_tooltip = { text = wc_read_leaves_tt }
+		}
+		ai_will_do = {
+			factor = 0.3
+			modifier = { factor = 3 trait = paranoid }
+			modifier = { factor = 0 trait = stressed }
+			modifier = { factor = 0 NOT = { society_currency >= 150 } }
+		}
+	}
+	wc_red_bowl = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 12
+		potential = {
+			society_member_of = ae_weirwood_circle
+			society_rank >= 2
+		}
+		allow = {
+			society_currency >= 100
+			wc_free_trigger = yes
+			NOT = { has_character_modifier = wc_blood_given }
+			custom_tooltip = {
+				text = wc_someone_sick_tt
+				hidden_trigger = {
+					OR = {
+						wc_sick_trigger = yes
+						any_courtier_or_vassal = { wc_sick_trigger = yes }
+					}
+				}
+			}
+		}
+		effect = {
+			change_society_currency = -100
+			hidden_tooltip = { character_event = { id = circle.25 days = 1 } }
+			custom_tooltip = { text = wc_red_bowl_tt }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				factor = 0
+				NOT = { wc_sick_trigger = yes }
+				NOT = { any_close_relative = { wc_sick_trigger = yes } }
+				NOT = { any_spouse = { wc_sick_trigger = yes } }
+			}
+		}
+	}
+	wc_call_animal = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 24
+		potential = {
+			society_member_of = ae_weirwood_circle
+			society_rank >= 2
+			wc_animal_trigger = no
+			NOT = { has_character_flag = wc_gift_buried }
+		}
+		allow = {
+			society_currency >= 300
+			wc_free_trigger = yes
+			war = no
+		}
+		effect = {
+			change_society_currency = -300
+			hidden_tooltip = { character_event = { id = circle.30 days = 10 } }
+			custom_tooltip = { text = wc_call_animal_tt }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 trait = craven }
+			modifier = { factor = 0.3 trait = content }
+		}
+	}
+	wc_great_beast = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 60
+		potential = {
+			society_member_of = ae_weirwood_circle
+			society_rank == 4
+			wc_animal_trigger = yes
+			wc_great_beast_trigger = no
+			NOT = { wc_three_animals_trigger = yes }
+			wc_north_trigger = yes
+			NOT = { has_character_flag = wc_gift_buried }
+		}
+		allow = {
+			society_currency >= 500
+			wc_free_trigger = yes
+			war = no
+			NOT = { trait = wounded }
+			NOT = { trait = severely_injured }
+			custom_tooltip = {
+				text = wc_great_wait_tt
+				hidden_trigger = {
+					OR = {
+						NOT = { has_character_flag = wc_sought_great }
+						had_character_flag = { flag = wc_sought_great days = 1825 }
+					}
+				}
+			}
+		}
+		effect = {
+			change_society_currency = -500
+			hidden_tooltip = {
+				clr_character_flag = wc_sought_great
+				set_character_flag = wc_sought_great
+				character_event = { id = circle.31 days = 20 }
+			}
+			custom_tooltip = { text = wc_great_beast_tt }
+		}
+		ai_will_do = {
+			factor = 0.3
+			modifier = { factor = 0 NOT = { trait = brave } }
+		}
+	}
+	wc_borrow_skin = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 24
+		potential = {
+			society_member_of = ae_weirwood_circle
+			society_rank >= 3
+			OR = { wc_animal_trigger = yes wc_great_beast_trigger = yes }
+			NOT = { has_character_flag = wc_gift_buried }
+		}
+		allow = {
+			society_currency >= 75
+			wc_free_trigger = yes
+			custom_tooltip = {
+				text = wc_skin_wait_tt
+				hidden_trigger = {
+					OR = {
+						NOT = { has_character_flag = wc_wore_skin }
+						had_character_flag = { flag = wc_wore_skin days = 730 }
+					}
+				}
+			}
+		}
+		effect = {
+			change_society_currency = -75
+			hidden_tooltip = {
+				clr_character_flag = wc_wore_skin
+				set_character_flag = wc_wore_skin
+				character_event = { id = circle.35 days = 1 }
+			}
+			custom_tooltip = { text = wc_borrow_skin_tt }
+		}
+		ai_will_do = {
+			factor = 0.5
+			modifier = { factor = 2 war = yes }
+			modifier = { factor = 0.2 check_variable = { which = wc_beast value = 5 } NOT = { has_character_flag = wc_beast_c } }
+			modifier = { factor = 0 NOT = { society_currency >= 200 } }
+		}
+	}
+	wc_enter_tree = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 36
+		potential = {
+			society_member_of = ae_weirwood_circle
+			society_rank >= 3
+		}
+		allow = {
+			society_currency >= 300
+			wc_free_trigger = yes
+			war = no
+			custom_tooltip = {
+				text = wc_tree_wait_tt
+				hidden_trigger = {
+					OR = {
+						NOT = { has_character_flag = wc_entered_tree }
+						had_character_flag = { flag = wc_entered_tree days = 1825 }
+					}
+				}
+			}
+		}
+		effect = {
+			change_society_currency = -300
+			hidden_tooltip = {
+				clr_character_flag = wc_entered_tree
+				set_character_flag = wc_entered_tree
+				character_event = { id = circle.40 days = 1 }
+			}
+			custom_tooltip = { text = wc_enter_tree_tt }
+		}
+		ai_will_do = {
+			factor = 0.5
+			modifier = { factor = 0 NOT = { health = 3 } }
+			modifier = { factor = 0 trait = craven }
+		}
+	}
+	wc_give_to_tree = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 60
+		potential = {
+			society_member_of = ae_weirwood_circle
+			society_rank == 4
+			trait = ae_greenseer
+		}
+		allow = {
+			society_currency >= 500
+			wc_free_trigger = yes
+			war = no
+			age = 40
+			custom_tooltip = {
+				text = wc_tree_teacher_tt
+				hidden_trigger = {
+					OR = {
+						has_character_flag = wc_guide_met
+						age = 60
+					}
+				}
+			}
+			custom_tooltip = {
+				text = wc_tree_room_tt
+				hidden_trigger = { NOT = { society = { any_society_member = { count = 2 trait = ae_treebound } } } }
+			}
+			trigger_if = {
+				limit = { is_ruler = yes }
+				custom_tooltip = {
+					text = wc_tree_heir_tt
+					hidden_trigger = { current_heir = { is_alive = yes } }
+				}
+			}
+		}
+		effect = {
+			hidden_tooltip = { character_event = { id = circle.80 } }
+			custom_tooltip = { text = wc_give_to_tree_tt }
+		}
+		ai_will_do = {
+			factor = 0.1
+			modifier = { factor = 0 NOT = { age = 60 } }
+			modifier = { factor = 0 NOT = { trait = zealous } }
+		}
+	}
+	wc_call_beasts = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 3
+		potential = {
+			society_member_of = ae_weirwood_circle
+			society_rank == 4
+			is_landed = yes
+			war = yes
+		}
+		allow = {
+			society_currency >= 250
+			wc_free_trigger = yes
+			capital_scope = { NOT = { has_province_modifier = wc_beasts_in_woods } }
+		}
+		effect = {
+			change_society_currency = -250
+			capital_scope = {
+				add_province_modifier = { name = wc_beasts_in_woods duration = 365 }
+			}
+			hidden_tooltip = { character_event = { id = circle.45 days = 5 } }
+			wc_feed_3_effect = yes
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				factor = 0
+				NOT = { any_war = { defender = { character = ROOT } } }
+			}
+		}
+	}
+}

@@ -1,0 +1,153 @@
+# O Circulo do Represeiro (AGOT Enhancement)
+wc_animal_trigger = {
+	OR = {
+		trait = wolf
+		trait = crow
+		trait = eagle
+		trait = shadowcat
+		trait = boar
+		trait = snowbear
+		trait = brownbear
+		trait = direwolf
+		trait = dog
+		trait = sea_lion
+		trait = whale
+	}
+}
+wc_gifted_trigger = {
+	OR = {
+		trait = greensight
+		wc_animal_trigger = yes
+	}
+}
+# Limite de tres bichos ao todo, tambem para quem ja nasceu com varios
+wc_three_animals_trigger = {
+	calc_true_if = {
+		amount = 3
+		trait = wolf
+		trait = crow
+		trait = raven
+		trait = eagle
+		trait = shadowcat
+		trait = boar
+		trait = snowbear
+		trait = brownbear
+		trait = direwolf
+		trait = dog
+		trait = sea_lion
+		trait = whale
+		trait = ae_elk
+		trait = ae_mammoth
+	}
+}
+wc_eligible_trigger = {
+	custom_tooltip = {
+		text = wc_eligible_tt
+		hidden_trigger = {
+			NOT = { trait = kingsguard }
+			NOT = { trait = nightswatch }
+			NOT = { trait = maester }
+			NOT = { trait = archmaester }
+			OR = {
+				wildling_culture_trigger = yes
+				religion_group = wildling_religion
+				AND = { is_old_gods_religion_trigger = yes wc_gifted_trigger = yes }
+			}
+		}
+	}
+}
+# A IA so entra com motivo, e nenhum duque ou rei (Mance e outros nomes das cadeias) entra sozinho
+wc_ai_joins_trigger = {
+	OR = {
+		ai = no
+		AND = {
+			NOT = { higher_tier_than = COUNT }
+			NOT = { trait = cynical }
+			NOT = { has_character_flag = brandon_stark }
+			NOT = { character = 2126 } # Jojen
+			OR = {
+				wc_gifted_trigger = yes
+				trait = mystic
+				trait = zealous
+				learning = 8
+			}
+		}
+	}
+}
+wc_sick_trigger = {
+	OR = {
+		trait = ill
+		trait = flu
+		trait = pneumonic
+		trait = dysentery
+		trait = food_poisoning
+		trait = infection
+		trait = wounded
+		trait = scurvy
+	}
+}
+wc_far_north_trigger = {
+	OR = {
+		AND = { is_landed = yes capital_scope = { region = world_beyond_the_wall } }
+		AND = { is_landed = no location = { region = world_beyond_the_wall } }
+	}
+}
+wc_north_trigger = {
+	OR = {
+		AND = { is_landed = yes capital_scope = { OR = { region = world_beyond_the_wall region = world_north region = world_the_wall } } }
+		AND = { is_landed = no location = { OR = { region = world_beyond_the_wall region = world_north region = world_the_wall } } }
+	}
+}
+wc_great_beast_trigger = {
+	OR = {
+		trait = snowbear
+		trait = direwolf
+		trait = ae_mammoth
+		trait = ae_elk
+	}
+}
+# Pai ou mae com o dom, ou sangue de uma das duas linhagens
+wc_gift_in_blood_trigger = {
+	OR = {
+		father = { OR = { trait = ae_skinchanger trait = ae_greenseer trait = ae_treebound trait = greensight } }
+		mother = { OR = { trait = ae_skinchanger trait = ae_greenseer trait = ae_treebound trait = greensight } }
+		any_owned_bloodline = { has_bloodline_flag = ae_gift_line }
+	}
+}
+# Aluno: adulto da corte, da IA, com o dom ou com cabeca para ele
+wc_pupil_trigger = {
+	NOT = { has_character_flag = brandon_stark }
+	NOT = { character = 2126 } # Jojen
+	ai = yes
+	is_adult = yes
+	prisoner = no
+	is_incapable = no
+	is_ruler = no
+	wc_eligible_trigger = yes
+	NOT_mythical_creature_trigger = yes
+	OR = {
+		society_member_of = ae_weirwood_circle
+		AND = {
+			is_in_society = no
+			OR = { wc_gifted_trigger = yes trait = mystic learning = 8 }
+		}
+	}
+}
+# Chefe selvagem independente, da IA; ROOT: quem cumpre a missao
+wc_clan_trigger = {
+	ai = yes
+	is_adult = yes
+	prisoner = no
+	is_incapable = no
+	wildling_culture_trigger = yes
+	NOT = { character = ROOT }
+	NOT = { war_with = ROOT }
+	NOT = { culture_group = winter_group }
+	NOT = { culture_group = unoccupied_group }
+}
+wc_free_trigger = {
+	prisoner = no
+	is_incapable = no
+	NOT = { is_inaccessible_trigger = yes }
+	NOT = { has_character_modifier = wc_roots }
+}

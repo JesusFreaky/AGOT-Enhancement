@@ -2,6 +2,68 @@
 
 ## Em develop
 
+- **Teste-24, publicada em 24/12/2026. Exige campanha nova. Não foi testada em jogo.** Teste-23 mais os torneios da ordem e os ícones próprios.
+- **Ícones próprios (depois da teste-23, sem teste em jogo).** 56 ícones desenhados por nós, no molde de cada família do AGOT: traços, marcas do Ruler Designer, decisões, ações de foco, ambições, linhagens e símbolos das duas sociedades. As telas das sociedades usam fundos do AGOT. Não exige campanha nova em relação à teste-23. Lista em `auditoria/icones/INVENTARIO.md`.
+- **Torneios da ordem de cavalaria (depois da teste-23, sem teste em jogo).** Usa os três tamanhos que o AGOT já tem. Quem joga e é da ordem espera 3 anos depois de um torneio local, 6 depois de um regional e 10 depois de um grande (fora da ordem, sempre 10). O mestre da ordem, de duque para cima, pode chamar toda Westeros em nome dela, mesmo sem imperador. Exige campanha nova.
+- **Teste-23, candidata local, não instalada, sem teste em jogo.** Teste-21 mais a IA, as duas sociedades, os escudeiros, os focos e ambições, o Ruler Designer e a revisão de tudo isso. A teste-22 é um marco só com a IA. Exige campanha nova. Roteiro em `auditoria/TESTE-1-HORA-T23.md`.
+- **Revisão do que entrou depois da teste-21.** Escudeiro sem mestre volta para casa, pedidos sem resposta devolvem o custo, opções pagas exigem o valor, limite de três bichos em todo caminho, e a IA espera 60 dias para usar focos e ambições novos. Lista em `auditoria/REVISAO-T23.md`.
+- **Ruler Designer livre (depois da teste-22, sem teste em jogo).** Nada custa idade, a idade é escolhida por marcas, os traços estão em grupos e um menu de partida dá ouro, prestígio, piedade e tropas. Exige campanha nova. Lista e motivos em `auditoria/RULER-DESIGNER.md`.
+- **Focos pessoais e ambições (depois da teste-22, sem teste em jogo).** Seis ações novas de foco, vinte eventos curtos, doze ambições novas e prêmio à escolha em dez antigas. Exige campanha nova. Detalhes em `auditoria/FOCOS-AMBICOES.md`.
+  - Conserto: a ambição de ter uma filha pagava sempre o prêmio cheio.
+- **A ordem de cavalaria e os escudeiros (depois da teste-22, sem teste em jogo).** Uma ordem só, em quatro postos. Exige campanha nova. Desenho em `auditoria/SOCIEDADES.md`.
+  - Caminho de honra ou de perdição, que nasce das escolhas; treino, rival, cinco casos, torneios, armas sob encomenda, indicação para o manto branco e guarda-costas.
+  - Pajem, escudeiro e cavaleiro: laço com o mestre, cartas, refém em guerra, vigília e votos.
+  - Muda o AGOT em três pontos: preferência na escolha da Guarda Real, fama ao vencer torneio, e a sagração chama o nosso evento.
+- **O Círculo do Represeiro (depois da teste-22, sem teste em jogo).** Sociedade nova de além da Muralha, em quatro postos. Exige campanha nova. Desenho em `auditoria/SOCIEDADES.md`.
+  - Dez bichos para domar, cada um com região, risco e uso; escada troca-peles, vidente verde e um com a árvore; duas linhagens; uma guia dos filhos da floresta; cinco missões; ligação com a Longa Noite.
+  - Os traços dos bichos ficam bem mais fortes em todo o jogo e perdem a queda de opinião; no máximo três por pessoa (eram seis).
+  - Roda a cada 2 anos por membro, mais um evento curto quando alguém fica adulto.
+- **A IA administra melhor o reino (depois da teste-21, sem teste em jogo).** Exige campanha nova. Medidas e valores em `auditoria/IA.md`.
+  - Obras: renda antes de quartel, estaleiro e reforço de muralha; guarda doméstica só com 250 de ouro.
+  - Uma vez por ano, a IA investe o ouro parado pelo preço cheio e com o tempo normal, guardando reserva para a guerra.
+  - Conselho: cargo vago é ocupado, e cortesão muito fraco dá lugar a um bem melhor.
+  - Em 324 eventos, mais 15 opções de resgate e chantagem, a IA olha o ouro antes de pagar. O herdeiro preterido mede forças antes de ir à guerra, e quem deve evita guerra de conquista.
+- **Teste-21, candidata local, não instalada, sem teste em jogo.** Teste-20 mais as janelas espaçadas e os 13 consertos. Exige campanha nova. Conferida por script: nenhum erro ou aviso novo. Roteiro em `auditoria/TESTE-1-HORA-T21.md`.
+- **Os 13 consertos do mapa de erros (entram na teste-21, a pedido do Arthur, sem teste em jogo).** Um commit por item; detalhes em `auditoria/ERROS-AGOT.md`. Exige campanha nova.
+  - Ouro e prestígio: a Patrulha vencida paga ao rei selvagem (G-01); empréstimo de vassalo cobra o prestígio uma vez (E-02); a IA só recebe o ouro extra se um banco empresta (E-03); em Volantis, quem toma os bens ganha o que o preso perde, de 0 a 100 (E-04).
+  - IA, guerra e terras: casamentos ruins de parentes próximos também são corrigidos (M-01); só o rei louco perde apoio (G-03); aviso ao suserano se quem cobra a justiça morre (G-04); o condado onde estão os Outros vai para eles (O-01).
+  - Cargos e sucessão: guardião demitido não volta depois da guerra civil (C-01); a lei criada pelo Grande Conselho do AGOT é sempre desfeita (S-01).
+  - Outros: a carta do imposto tem sempre uma resposta (E-05); 365 dias de espera nos dois botões do dragão (D-01); o Alto Septão jogador pode sair antes da explosão, com 65% de chance e 200 de piedade (W-05).
+- **Janelas mais espaçadas (entram na teste-21, sem teste em jogo).** Para ninguém passar de 3 janelas nossas por mês. Exige campanha nova. A ordem das cadeias não muda:
+  - Dorne: 30 dias, e não 25, entre a notícia de Myrcella e a conversa com Arianne; a resposta sobre o Estrela Negra em 35, e não 25.
+  - Casamento Vermelho: 5 dias a mais entre o convite aceito e as Gêmeas.
+  - Motim: 3 dias a mais entre a audiência dos oficiais e os punhais; o testamento do Robb espera 150 dias depois do começo do motim.
+  - Longa Noite: começa no dia 345 em 8300, e não 330; a carta da Muralha espera se outra cadeia ocupa aquele senhor.
+- **Teste-20, candidata local, não instalada, sem teste em jogo.** Teste-19 mais os três arcos finais da história. Exige campanha nova. Conferida por script: nenhum erro ou aviso novo.
+- **Daenerys e a segunda Dança (entra na teste-20, sem teste em jogo).** De Meereen ao Trono em 8299 e 8300, com a sombra que cresce pelas escolhas dela. Detalhes em `auditoria/DANCA-DAENERYS.md`.
+- **A Longa Noite (entra na teste-20, sem teste em jogo).** A Patrulha pede ajuda a reinos em guerra, a Muralha cai por descuido, o Norte recua e o sul abre ou fecha os portões. Segue a regra dos Outros do AGOT. Detalhes em `auditoria/LONGA-NOITE.md`.
+- **O Grande Conselho (entra na teste-20, sem teste em jogo).** Os sobreviventes votam, as escolhas das outras cadeias pesam, e a história termina. Detalhes em `auditoria/GRANDE-CONSELHO.md`.
+- **Consertos nas nossas cadeias (entram na teste-20, sem teste em jogo).** A assembleia das Ilhas termina mesmo se o rei morre no meio (W-03). Doze ordens que apontavam o personagem por `c_<número>` do lado direito, forma que o AGOT nunca usa, passam a usar o alvo direto.
+- **Teste-19, candidata local, não instalada, sem teste em jogo.** Teste-18 mais Sansa no Vale, Coração de Pedra, Euron e Vilavelha, e os cinco consertos do mapa de erros. Exige campanha nova. Conferida por script: nenhum erro ou aviso novo.
+- **Mapa de erros por leitura (24/12/2026, entra na teste-19, sem teste em jogo).** Lista em `auditoria/ERROS-AGOT.md`; causas de desync em `auditoria/DESYNC-MAPA.md`. Cinco consertos pequenos:
+  - Euron: em 8299 a guerra contra a Campina não era declarada (`crows_eye.10`), e o ataque a Vilavelha sumia.
+  - Cadeias do Casamento Roxo, Dorne, Jovem Griff e Coração de Pedra paravam se um jogador no Trono trocasse o nome da casa.
+  - Banquete: os eventos de trama 8150 e 8151 procuravam o alvo e o conspirador no banquete errado.
+  - Escravos: senhor da IA que liberta um escravo comprado sem parentesco perde prestígio, como o texto diz (`slavery.253`).
+  - Conselho: pedir ajuda com os títulos chama o chanceler quando não há castelão (`councillor_decision.txt:374`; pode ser que já valesse).
+- **Euron e Vilavelha (entra na teste-19, sem teste em jogo).** Cadeia de 24 eventos em 8299 e 8300: a assembleia com Euron, Asha e Victarion, o berrante e o preço de quem toca, o ataque a Vilavelha, e uma segunda assembleia. Muda pesos da viagem de Victarion e da escolha da Campina na cadeia do Jovem Griff. Detalhes em `auditoria/EURON-VILAVELHA.md`.
+- **Sansa no Vale (entra na teste-19, sem teste em jogo).** Cadeia de 13 eventos em 8300: Senhores Declarantes, grão, Robert doente, a queda ou a vitória de Mindinho e a escolha de Sansa. A IA não revela Sansa durante a cadeia. Detalhes em `auditoria/SANSA-VALE.md`.
+- **Coração de Pedra (entra na teste-19, sem teste em jogo).** Cadeia de 13 eventos em 8300: os Frey na estrada, Brienne, o julgamento de Jaime e um casamento em Correrrio. Detalhes em `auditoria/CORACAO-DE-PEDRA.md`.
+- **Teste-18, instalada no CK2 do Arthur em 24/12/2026, sem teste em jogo.** Junta tudo: teste-17 (exércitos dos Outros) e o Jovem Griff. Exige campanha nova. Roteiro de uma hora em `auditoria/TESTE-1-HORA.md`.
+- **O Jovem Griff (entra na teste-18, sem teste em jogo).** Cadeia de 18 eventos em 8299 e 8300: o desembarque, a escamagris do Connington, a dúvida sobre Aegon, Varys contra Kevan, e as respostas do Trono, de Dorne e da Campina. Em 8299 a invasão deixa de ser sorteio de décadas e vem perto do começo de 8300, no Poleiro do Grifo. Em 8300 a decisão de Dorne passa para depois da conversa com Arianne. Detalhes em `auditoria/JOVEM-GRIFF.md`.
+- **Os Outros em 8300 (teste-17, sem teste em jogo).** Corrige um erro do AGOT no exército inicial. Regra normal: de dois exércitos, 9 a 75 mil homens somados, para um, de 3 a 25 mil. Regra difícil: de nenhum para um, de 6 a 50 mil. Só muda campanha nova começada em 8300.
+- **Teste-16, candidata local, sem teste em jogo.** Passo 1 da história nova, em cima da teste-15:
+  - Se o Septo explode, a cidade, a Campina, a Fé e o rei respondem (4 eventos).
+  - Jon volta com um preço: humor, medo dos irmãos e uma fase vazia.
+  - Em 8300, Manderly pode mandar Davos atrás de Rickon, e o testamento do Robb pode chegar a Jon (4 eventos).
+- **Teste-15, candidata local, sem teste em jogo.** Junta as cinco cadeias novas, as ruínas da teste-14 e a revisão das cadeias: contradições, textos, chances e janelas. Detalhes em `auditoria/REVISAO-CADEIAS.md`.
+- **O plano de Dorne (sem teste em jogo).** Cadeia de 10 eventos em 8299 e 8300: Arianne e Myrcella, as filhas do Oberyn, o Estrela Negra e a decisão final do Doran. Detalhes em `auditoria/PLANO-DORNE.md`.
+- **Cersei e o Alto Pardal (sem teste em jogo).** Cadeia de 14 eventos em 8299 e 8300: a denúncia contra Margaery, a prisão da rainha, a caminhada ou o julgamento, e o fogovivo como saída rara e avisada. Detalhes em `auditoria/CERSEI-ALTO-PARDAL.md`.
+- **Motim da Patrulha (sem teste em jogo).** Cadeia de 11 eventos em 8300: a carta do Ramsay, os avisos e os punhais. Se Melisandre está na Muralha, Jon sempre volta. Detalhes em `auditoria/MOTIM-PATRULHA.md`.
+- **O Norte se lembra (sem teste em jogo).** Cadeia de 17 eventos depois que os Bolton recebem o Norte: Manderly, a noiva do Ramsay, Roose contra Ramsay e a guerra para devolver Winterfell a um Stark. Detalhes em `auditoria/NORTE-BOLTON.md`.
+- **Textos novos só em inglês**, por decisão do Arthur. As traduções que o AGOT trazia e as já publicadas ficam.
+- **Casamento Roxo (sem teste em jogo).** Cadeia de 21 eventos em 8299: festa de Joffrey, julgamento do Tyrion, Oberyn contra Gregor e morte do Tywin, com desvios do cânone. Detalhes em `auditoria/CASAMENTO-ROXO.md`.
+- **Ruínas no history (teste-14, sem teste em jogo).** 70 donos de ruína passam a ser personagens fixos; antes eram criados por evento no dia 0. Sai também um evento sem efeito. Detalhes em `auditoria/INICIO.md`, seção 8.
 - Atalhos iguais aos do Vanilla Enhancement, com C no lugar do Enter; fontes, tooltips, cores de texto e ícones coloridos (`auditoria/ATALHOS.md`). Sem teste em jogo.
 
 - **Casamento Vermelho (teste-12, sem teste em jogo).** Se Robb quebra a promessa aos Frey em 8299, começa uma cadeia de até 17 eventos: Walder, Tywin, Roose e o convite às Gêmeas. Detalhes em `auditoria/CASAMENTO-VERMELHO.md`.

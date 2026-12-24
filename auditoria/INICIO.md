@@ -214,3 +214,35 @@ Contagem do que *pode* rodar por dia (cadeia de `on_startup`, com condições n�
 - **Ficou de fora:** `valyria.998` escolhe condado que não seja de jogador. Só roda antes de 7886, fora dos 22 cenários, e o resto de `valyria.999` depende dele na hora. Adiar poderia quebrar as colônias sem ganho.
 - **Ficou de fora:** adiar os escravos (`slavery.4004`). Parte já espera de 1 a 3 dias, e o resto alimenta mercadores no começo.
 - **Ficou de fora:** as janelas dos dias 2 a 10. Muitas escolhas dão ouro, prestígio ou guerra, mas quem escolhe é o jogador e o jogo transmite a escolha.
+
+## 8. O que cabe no history (24/12/2026)
+
+Leitura do código, sem teste em jogo. Lista em `classes_inicio.csv`, feita por `ferramentas/classes_inicio.py`.
+
+A cadeia que sai de `on_startup` pode alcançar 755 eventos até o dia 10. Só 79 são configuração; os outros 676 são consequência ou jogo normal.
+
+| Classe | Eventos |
+|---|---|
+| Fixo, cabe no history | 1 (`unoccupied.1`, as ruínas) |
+| Sorteado, pode virar fixo | 24 |
+| Não cabe no history | 41 |
+| Não roda em campanha nova comum | 13 |
+
+**Correção:** a primeira contagem dava 11 fixos. Lendo os eventos inteiros, dez não são:
+- `wildling.1`, `pirate.1` e `pirate.199` valem também para governantes que o jogo gera na hora, que não têm history.
+- `HF.20372` (coroação) e `HFP.24025` (anciões) sorteiam.
+- `dragon.0` depende da amizade com o dragão, que não vale no dia 0. `nightswatch.21` só roda sem comandante, com escolhido sorteado. `dothraki.900` depende da regra de escravidão e de cortesãs geradas.
+- `maintenance.41` e `.53` rodam também ao carregar um jogo salvo.
+
+**Ruínas, aplicado (`ferramentas/ruinas_history.py`), sem teste em jogo**
+- 73 dos 123 comandos que criavam donos de ruína saem do evento. Em 8299, de 90 criações no dia 0 sobram 17.
+- Entram 70 personagens fixos (123461 a 123530) em `unoccupied.txt`, no modelo que o AGOT já usava em 123456 a 123460. Os três a menos eram donos que perdiam o condado e morriam no dia seguinte (`c_ghozai`, `c_sar_mell`, `c_tyvis`).
+- **Gabarito:** no save de 8299.3.4, os 90 donos criados batem um a um com o código, na ordem.
+- **Conferência:** 842 datas de 7898 a 8305, entre elas as 22 dos cenários e cada virada: mesmos títulos em ruína, mesmas marcas, construções e vassalagem. Zero diferença. Compara os arquivos, não o jogo.
+- **Muda um pouco:** os donos podem ganhar traços de personalidade sorteados pelo jogo, como os cinco do AGOT já ganham, e aparecem muito velhos. São imortais e incapazes, então isso não deve ter efeito.
+- **Continua sorteado:** os cortesãos de cada condado em ruína (`unoccupied.101`).
+- **Ficam no evento:** península valiriana (cinco condados, não mexer), `c_qal` (tem governantes no history), `b_essaria1` e `b_ghardaq2` (o history delas mudaria o governo do dono), e os blocos de antes de 7886.
+
+**Tirado:** `roberts_rebellion.20`, uma janela escondida sem nenhum efeito. Os outros 13 da última classe servem a jogo salvo, mundo despedaçado, começo aleatório ou single player, e ficam.
+
+**Escolha do Arthur:** os 24 sorteados, como rivais, escravos, alquimistas e famílias. As famílias (`.150` e `.151`) por último: só as mães seriam 9.728 pessoas a mais, e parentes de uma época apareceriam nas seguintes, mudando herdeiros.

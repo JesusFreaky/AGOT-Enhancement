@@ -2,7 +2,7 @@
 
 Rework independente do mod "A Game of Thrones" 2.2 (AGOT) para Crusader Kings II. A base é o próprio AGOT; o CleanSlate não entra.
 
-**Estado:** versão de desenvolvimento, não é um lançamento. A base é o AGOT 2.2, com correções e cortes listados no [CHANGELOG](CHANGELOG.md). As mudanças foram conferidas por script, mas ainda foram pouco testadas em jogo, e nada em multiplayer. Exige campanha nova. Dragões e bosques sagrados se acertam quando o tempo começa a andar, não com o jogo pausado no primeiro dia. Problemas conhecidos: [KNOWN_ISSUES](KNOWN_ISSUES.md).
+**Estado: teste-24, versão de desenvolvimento, não é um lançamento. Exige campanha nova e ainda não foi testada em jogo.** A base é o AGOT 2.2, com correções e cortes listados no [CHANGELOG](CHANGELOG.md). As mudanças desta versão foram conferidas só por leitura e script; versões anteriores tiveram pouco teste em jogo. Em multiplayer há um desync no primeiro dia, sem conserto. Dragões e bosques sagrados se acertam quando o tempo começa a andar, não com o jogo pausado no primeiro dia. Problemas conhecidos: [KNOWN_ISSUES](KNOWN_ISSUES.md).
 
 ## Estrutura
 
@@ -20,6 +20,8 @@ ferramentas/               # scripts de manifesto e auditoria
 A cópia da Oficina não traz descritor. Os `replace_path` vieram do descritor original, `A Game of Thrones.mod`, que está na pasta de mods do jogo (não foram deduzidos). Mudaram nome, caminho e `user_dir`, e saiu `supported_checksums = { FYIO }`, que amarrava o mod a um checksum do jogo.
 
 ## Instalação
+
+**Requisito: todas as DLCs do Crusader Kings II.** O mod é feito e testado contando com elas.
 
 Copiar `AGOT Enhancement` e `AGOT Enhancement.mod`, de `mod/`, para a pasta `mod` do CK2 em Documentos. Não ativar junto com o AGOT original. Fazer backup dos saves antes.
 

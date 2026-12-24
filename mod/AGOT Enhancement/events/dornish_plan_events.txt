@@ -1,0 +1,505 @@
+# O plano de Dorne (AGOT Enhancement)
+# 8299: 60 dias depois que Dorne responde a morte de Oberyn sem romper com o Trono (clash_of_kings.613) -> dornish_plan.1
+# 8300: a trama da Arianne ja falhou no history; comeca 100 dias depois do inicio, em dornish_plan.3
+# So uma dessas entradas existe em cada partida. Nada roda por pulso.
+namespace = dornish_plan
+
+# Senhor de Dorne: Arianne quer coroar Myrcella
+character_event = {
+	id = dornish_plan.1
+	desc = EVTDESCdornish_plan.1
+	picture = GFX_evt_whispers
+	is_triggered_only = yes
+	trigger = {
+		dp_lord_trigger = yes
+		dp_throne_trigger = yes
+		dp_arianne_trigger = yes
+		c_4001 = { prisoner = no father = { character = ROOT } }
+		dp_myrcella_trigger = yes
+		NOT = { has_global_flag = dornish_plan }
+		has_game_rule = { name = shattered_realms value = off }
+	}
+	immediate = {
+		set_global_flag = dornish_plan
+		set_character_flag = ae_busy # a carta da Muralha espera (long_night.11)
+	}
+	option = { # impede hoje
+		name = EVTOPTAdornish_plan.1
+		ai_chance = { factor = 30 }
+		c_4001 = { opinion = { who = ROOT modifier = opinion_angry years = 2 } }
+		hidden_tooltip = { character_event = { id = dornish_plan.3 days = 25 } }
+	}
+	option = { # deixa partir e espera no rio
+		name = EVTOPTBdornish_plan.1
+		ai_chance = {
+			factor = 65
+			modifier = { factor = 1.3 trait = patient }
+		}
+		custom_tooltip = { text = TOOLTIPBdornish_plan.1 }
+		hidden_tooltip = { character_event = { id = dornish_plan.2 days = 15 } }
+	}
+	option = { # coroa Myrcella
+		name = EVTOPTCdornish_plan.1
+		ai_chance = {
+			factor = 5
+			modifier = { factor = 2 trait = wroth }
+			modifier = { factor = 0.2 trait = patient }
+		}
+		prestige = 100
+		c_4001 = { opinion = { who = ROOT modifier = opinion_very_grateful years = 10 } }
+		c_8316 = { e_iron_throne = { add_pressed_claim = PREV } }
+		custom_tooltip = { text = TOOLTIPCdornish_plan.1 }
+		hidden_tooltip = {
+			dp_against_throne_effect = yes
+			character_event = { id = dornish_plan.6 days = 30 }
+			character_event = { id = dornish_plan.9 days = 75 }
+		}
+	}
+}
+
+# Senhor de Dorne: o que houve no rio
+character_event = {
+	id = dornish_plan.2
+	desc = {
+		text = EVTDESCAdornish_plan.2
+		trigger = { c_8316 = { has_character_flag = dp_hurt } }
+	}
+	desc = {
+		text = EVTDESCBdornish_plan.2
+		trigger = { c_8316 = { NOT = { has_character_flag = dp_hurt } } }
+	}
+	picture = GFX_evt_sand_desert
+	is_triggered_only = yes
+	trigger = {
+		dp_lord_trigger = yes
+		dp_arianne_trigger = yes
+		dp_myrcella_trigger = yes
+	}
+	immediate = {
+		hidden_tooltip = {
+			c_1237 = { # Arys Oakheart
+				if = {
+					limit = { is_alive = yes ai = yes is_ruler = no prisoner = no trait = kingsguard }
+					death = { death_reason = death_battle killer = 99001 }
+				}
+			}
+			random_list = {
+				50 = {
+					c_8316 = {
+						set_character_flag = dp_hurt
+						if = {
+							limit = { has_dlc = "Reapers" NOT = { trait = disfigured } }
+							add_trait = disfigured
+						}
+						if = {
+							limit = { NOT = { has_dlc = "Reapers" } NOT = { trait = scarred } }
+							add_trait = scarred
+						}
+					}
+				}
+				50 = { }
+			}
+			character_event = { id = dornish_plan.3 days = 30 }
+			if = {
+				limit = { dp_throne_trigger = yes c_8316 = { has_character_flag = dp_hurt } }
+				e_iron_throne = { holder_scope = { letter_event = { id = dornish_plan.4 days = 15 } } }
+			}
+		}
+	}
+	option = { # a torre
+		name = EVTOPTAdornish_plan.2
+		ai_chance = { factor = 70 }
+		c_4001 = { imprison = ROOT }
+	}
+	option = { # os proprios aposentos
+		name = EVTOPTBdornish_plan.2
+		ai_chance = {
+			factor = 30
+			modifier = { factor = 1.5 trait = kind }
+		}
+		prestige = -50
+		c_4001 = { opinion = { who = ROOT modifier = opinion_grateful years = 2 } }
+	}
+}
+
+# Senhor de Dorne: Arianne pergunta por que
+character_event = {
+	id = dornish_plan.3
+	desc = EVTDESCdornish_plan.3
+	picture = GFX_evt_council
+	is_triggered_only = yes
+	trigger = {
+		dp_lord_trigger = yes
+		dp_arianne_trigger = yes
+		c_4001 = { father = { character = ROOT } }
+		has_game_rule = { name = shattered_realms value = off }
+	}
+	immediate = {
+		set_character_flag = ae_busy # a carta da Muralha espera (long_night.11)
+		hidden_tooltip = {
+			character_event = { id = dornish_plan.6 days = 30 }
+			character_event = { id = dornish_plan.9 days = 75 }
+			if = { # entrada de 8300: o Trono ainda nao sabe o que houve com Myrcella
+				limit = { NOT = { has_global_flag = dornish_plan } }
+				set_global_flag = dornish_plan
+				if = {
+					limit = {
+						dp_throne_trigger = yes
+						dp_myrcella_trigger = yes
+						c_8316 = {
+							OR = {
+								trait = disfigured
+								trait = scarred
+							}
+						}
+					}
+					e_iron_throne = { holder_scope = { letter_event = { id = dornish_plan.4 days = 15 } } }
+				}
+			}
+		}
+	}
+	option = { # conta tudo
+		name = EVTOPTAdornish_plan.3
+		ai_chance = { factor = 70 }
+		custom_tooltip = { text = TOOLTIPAdornish_plan.3 }
+		c_4001 = {
+			opinion = { who = ROOT modifier = opinion_very_grateful years = 20 }
+			if = {
+				limit = { prisoner = yes }
+				prisoner = no
+			}
+		}
+		hidden_tooltip = { set_character_flag = dp_trusted }
+	}
+	option = { # solta sem explicar
+		name = EVTOPTBdornish_plan.3
+		ai_chance = { factor = 20 }
+		c_4001 = {
+			opinion = { who = ROOT modifier = opinion_angry years = 2 }
+			if = {
+				limit = { prisoner = yes }
+				prisoner = no
+			}
+		}
+	}
+	option = { # ainda nao
+		name = EVTOPTCdornish_plan.3
+		ai_chance = { factor = 10 }
+		c_4001 = {
+			opinion = { who = ROOT modifier = opinion_betrayed years = 10 }
+			if = {
+				limit = { NOT = { prisoner = yes } }
+				imprison = ROOT
+			}
+		}
+	}
+}
+
+# Trono: Myrcella foi ferida em Dorne
+letter_event = {
+	id = dornish_plan.4
+	desc = EVTDESCdornish_plan.4
+	is_triggered_only = yes
+	trigger = {
+		has_landed_title = e_iron_throne
+		ae_crown_family_trigger = yes
+		dp_myrcella_trigger = yes
+	}
+	option = { # quer Myrcella de volta
+		name = EVTOPTAdornish_plan.4
+		ai_chance = { factor = 50 }
+		hidden_tooltip = { k_dorne = { holder_scope = { letter_event = { id = dornish_plan.5 days = 10 } } } }
+	}
+	option = { # quer a cabeca do Estrela Negra
+		name = EVTOPTBdornish_plan.4
+		trigger = { c_8016 = { is_alive = yes ai = yes prisoner = no } }
+		ai_chance = { factor = 30 }
+		hidden_tooltip = { k_dorne = { holder_scope = { letter_event = { id = dornish_plan.7 days = 10 } } } }
+	}
+	option = { # finge acreditar
+		name = EVTOPTCdornish_plan.4
+		ai_chance = { factor = 20 }
+		prestige = -100
+	}
+}
+
+# Senhor de Dorne: o Trono quer Myrcella
+letter_event = {
+	id = dornish_plan.5
+	desc = EVTDESCdornish_plan.5
+	is_triggered_only = yes
+	trigger = {
+		dp_lord_trigger = yes
+		dp_throne_trigger = yes
+		dp_myrcella_trigger = yes
+	}
+	option = { # devolve
+		name = EVTOPTAdornish_plan.5
+		ai_chance = { factor = 45 }
+		e_iron_throne = {
+			holder_scope = {
+				opinion = { who = ROOT modifier = opinion_grateful years = 5 }
+				c_8316 = { move_character = PREV }
+			}
+		}
+	}
+	option = { # doente demais para viajar
+		name = EVTOPTBdornish_plan.5
+		ai_chance = {
+			factor = 55
+			modifier = { factor = 1.5 trait = deceitful }
+		}
+		e_iron_throne = { holder_scope = { opinion = { who = ROOT modifier = opinion_angry years = 5 } } }
+	}
+}
+
+# Senhor de Dorne: Obara, Nymeria e Tyene querem vinganca
+character_event = {
+	id = dornish_plan.6
+	desc = EVTDESCdornish_plan.6
+	picture = GFX_evt_council
+	is_triggered_only = yes
+	trigger = {
+		dp_lord_trigger = yes
+		dp_throne_trigger = yes
+		c_3001 = { is_alive = no }
+		OR = {
+			c_690013 = { dp_snake_trigger = yes }
+			c_690113 = { dp_snake_trigger = yes }
+			c_690213 = { dp_snake_trigger = yes }
+		}
+	}
+	option = { # uma tarefa para cada uma
+		name = EVTOPTAdornish_plan.6
+		trigger = { NOT = { has_character_flag = against_king } }
+		ai_chance = {
+			factor = 55
+			modifier = { factor = 1.5 has_character_flag = dp_trusted }
+		}
+		custom_tooltip = { text = TOOLTIPAdornish_plan.6 }
+		hidden_tooltip = {
+			set_character_flag = dp_eyes
+			c_690113 = { # Nymeria vai para a corte
+				if = {
+					limit = { dp_snake_trigger = yes }
+					opinion = { who = ROOT modifier = opinion_grateful years = 10 }
+					e_iron_throne = { holder_scope = { PREVPREV = { move_character = PREV } } }
+				}
+			}
+			c_690213 = { # Tyene vai para o Alto Septao
+				if = {
+					limit = { dp_snake_trigger = yes k_the_most_devout = { has_holder = yes } }
+					opinion = { who = ROOT modifier = opinion_grateful years = 10 }
+				}
+			}
+			k_the_most_devout = {
+				if = {
+					limit = { has_holder = yes c_690213 = { is_alive = yes prisoner = no } }
+					holder_scope = { opinion = { who = ROOT modifier = opinion_grateful years = 10 } }
+				}
+			}
+		}
+	}
+	option = { # tranca as tres
+		name = EVTOPTBdornish_plan.6
+		ai_chance = {
+			factor = 35
+			modifier = { factor = 1.5 trait = patient }
+		}
+		c_690013 = { dp_lock_snake_effect = yes }
+		c_690113 = { dp_lock_snake_effect = yes }
+		c_690213 = { dp_lock_snake_effect = yes }
+	}
+	option = { # lancas
+		name = EVTOPTCdornish_plan.6
+		ai_chance = {
+			factor = 10
+			modifier = { factor = 2 trait = wroth }
+			modifier = { factor = 0.3 trait = patient }
+			modifier = { factor = 8 has_character_flag = against_king }
+		}
+		prestige = 100
+		custom_tooltip = { text = TOOLTIPCdornish_plan.6 }
+		hidden_tooltip = {
+			dp_against_throne_effect = yes
+			c_690013 = {
+				if = {
+					limit = { dp_snake_trigger = yes }
+					opinion = { who = ROOT modifier = opinion_very_grateful years = 10 }
+				}
+			}
+		}
+	}
+}
+
+# Senhor de Dorne: o Trono quer o Estrela Negra
+letter_event = {
+	id = dornish_plan.7
+	desc = EVTDESCdornish_plan.7
+	is_triggered_only = yes
+	trigger = {
+		dp_lord_trigger = yes
+		dp_throne_trigger = yes
+		c_8016 = { is_alive = yes ai = yes prisoner = no }
+	}
+	option = { # manda cacar
+		name = EVTOPTAdornish_plan.7
+		ai_chance = { factor = 75 }
+		custom_tooltip = { text = TOOLTIPAdornish_plan.7 }
+		hidden_tooltip = {
+			random_list = {
+				60 = { c_8016 = { death = { death_reason = death_execution killer = ROOT } } }
+				40 = { c_8016 = { opinion = { who = ROOT modifier = opinion_vengeance } } }
+			}
+			character_event = { id = dornish_plan.8 days = 35 }
+		}
+	}
+	option = { # justica de Dorne e assunto de Dorne
+		name = EVTOPTBdornish_plan.7
+		ai_chance = { factor = 25 }
+		prestige = 50
+		e_iron_throne = { holder_scope = { opinion = { who = ROOT modifier = opinion_angry years = 5 } } }
+	}
+}
+
+# Senhor de Dorne: o fim da cacada
+character_event = {
+	id = dornish_plan.8
+	desc = {
+		text = EVTDESCAdornish_plan.8
+		trigger = { c_8016 = { is_alive = no } }
+	}
+	desc = {
+		text = EVTDESCBdornish_plan.8
+		trigger = { c_8016 = { is_alive = yes } }
+	}
+	picture = GFX_evt_sand_desert
+	is_triggered_only = yes
+	trigger = { dp_lord_trigger = yes }
+	option = {
+		name = EVTOPTAdornish_plan.8
+		trigger = { c_8016 = { is_alive = no } }
+		e_iron_throne = {
+			if = {
+				limit = { has_holder = yes }
+				holder_scope = { opinion = { who = ROOT modifier = opinion_grateful years = 5 } }
+			}
+		}
+	}
+	option = {
+		name = EVTOPTBdornish_plan.8
+		trigger = { c_8016 = { is_alive = yes } }
+		prestige = -50
+	}
+}
+
+# Senhor de Dorne: o que tantos anos de espera compraram
+character_event = {
+	id = dornish_plan.9
+	desc = {
+		text = EVTDESCAdornish_plan.9
+		trigger = { has_character_flag = dp_eyes }
+	}
+	desc = {
+		text = EVTDESCBdornish_plan.9
+		trigger = { NOT = { has_character_flag = dp_eyes } }
+	}
+	picture = GFX_evt_council
+	is_triggered_only = yes
+	trigger = {
+		dp_lord_trigger = yes
+		dp_throne_trigger = yes
+		NOT = { has_character_flag = supporting_young_griff } # ja escolheu Aegon
+	}
+	option = { # espera o dragao
+		name = EVTOPTAdornish_plan.9
+		trigger = { c_77041 = { is_alive = yes dynasty = 496 } }
+		ai_chance = {
+			factor = 55
+			modifier = { factor = 1.3 trait = patient }
+		}
+		c_77041 = { reverse_opinion = { who = ROOT modifier = opinion_grateful years = 20 } }
+		c_77041 = { opinion = { who = ROOT modifier = opinion_grateful years = 20 } }
+		custom_tooltip = { text = TOOLTIPAdornish_plan.9 }
+	}
+	option = { # Trystane e Myrcella
+		name = EVTOPTBdornish_plan.9
+		trigger = {
+			NOT = { has_character_flag = against_king }
+			dp_myrcella_trigger = yes
+			c_9001 = { is_alive = yes is_married = no }
+		}
+		ai_chance = { factor = 25 }
+		custom_tooltip = { text = TOOLTIPBdornish_plan.9 }
+		hidden_tooltip = { e_iron_throne = { holder_scope = { letter_event = { id = dornish_plan.10 days = 10 } } } }
+	}
+	option = { # agora
+		name = EVTOPTCdornish_plan.9
+		trigger = { NOT = { has_character_flag = against_king } }
+		ai_chance = {
+			factor = 15
+			modifier = { factor = 1.5 has_character_flag = dp_eyes }
+			modifier = { factor = 0.4 trait = patient }
+		}
+		prestige = 100
+		custom_tooltip = { text = TOOLTIPCdornish_plan.6 }
+		if = {
+			limit = { has_character_flag = dp_eyes }
+			custom_tooltip = { text = TOOLTIPCdornish_plan.9 }
+			hidden_tooltip = { e_iron_throne = { holder_scope = { prestige = -200 } } }
+		}
+		hidden_tooltip = { dp_against_throne_effect = yes }
+	}
+	option = { # nada
+		name = EVTOPTDdornish_plan.9
+		ai_chance = { factor = 5 }
+		piety = 25
+	}
+	after = {
+		hidden_tooltip = {
+			clr_character_flag = dp_eyes
+			clr_character_flag = dp_trusted
+			c_8316 = { clr_character_flag = dp_hurt }
+		}
+	}
+}
+
+# Trono: Dorne quer confirmar Trystane e Myrcella
+letter_event = {
+	id = dornish_plan.10
+	desc = EVTDESCdornish_plan.10
+	is_triggered_only = yes
+	trigger = {
+		has_landed_title = e_iron_throne
+		ae_crown_family_trigger = yes
+		k_dorne = { has_holder = yes }
+	}
+	option = {
+		name = EVTOPTAdornish_plan.10
+		ai_chance = { factor = 80 }
+		k_dorne = {
+			holder_scope = {
+				opinion = { who = ROOT modifier = opinion_loyal_to_crown years = 10 }
+				reverse_opinion = { who = ROOT modifier = opinion_loyal_to_crown years = 10 }
+				add_alliance = { who = ROOT years = 10 }
+			}
+		}
+		hidden_tooltip = {
+			if = { # os dois ja adultos: casam agora
+				limit = {
+					c_9001 = { is_alive = yes age = 16 is_married = no prisoner = no }
+					c_8316 = { is_alive = yes age = 16 is_married = no prisoner = no }
+				}
+				c_8316 = { c_9001 = { add_spouse = PREV } }
+			}
+		}
+	}
+	option = {
+		name = EVTOPTBdornish_plan.10
+		ai_chance = {
+			factor = 20
+			modifier = { factor = 1.5 trait = proud }
+		}
+		k_dorne = { holder_scope = { opinion = { who = ROOT modifier = opinion_angry years = 10 } } }
+	}
+}

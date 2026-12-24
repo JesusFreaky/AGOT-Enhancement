@@ -2098,4 +2098,4 @@ FORZA DJURGÅR'N!
 ## Fontes e ícones trazidos do Vanilla Enhancement 2.0
 
 - Fontes em `gfx/fonts`: os arquivos citam Century Gothic, fonte comercial de terceiros. Licença não verificada.
-- Ícones `topbar_folder_*`, `mapmode_*` e `set_tech_focus`: vieram do Vanilla Enhancement 2.0. Autor original não confirmado.
+- Ícones `topbar_folder_*`, `mapmode_*` e `set_tech_focus`: vieram do Vanilla Enhancement 2.0. O CREDITS.md do Vanilla Enhancement lista os mods "Colored Buttons" (origem provável destes ícones, pelo nome), "Interface: Stellaris Colors" (cores de texto), "Interface: Century Gothic" e "Tooltip: Century Gothic Bold 18" (fontes) e "Internal Tabs Shortcuts" (atalhos). Os autores não estão citados lá.

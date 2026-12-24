@@ -1,0 +1,119 @@
+# Euron e Vilavelha (AGOT Enhancement)
+eu_find_horn_effect = { # ROOT = Euron. O berrante sai dos feiticeiros de Qarth, se forem da IA
+	if = {
+		limit = { NOT = { has_artifact = dragon_binder } }
+		d_warlocks = {
+			if = {
+				limit = {
+					has_holder = yes
+					holder_scope = { ai = yes has_artifact = dragon_binder }
+				}
+				holder_scope = {
+					any_artifact = {
+						limit = { artifact_type = dragon_binder }
+						transfer_artifact = { from = PREV to = ROOT }
+					}
+				}
+			}
+		}
+		if = {
+			limit = { NOT = { any_character = { has_artifact = dragon_binder } } }
+			add_artifact = dragon_binder
+		}
+	}
+}
+eu_crown_effect = { # quem recebe vence a assembleia
+	save_event_target_as = eu_new_king
+	if = {
+		limit = { NOT = { has_landed_title = e_iron_isles } }
+		e_iron_isles = { holder_scope = { save_event_target_as = eu_old_king } }
+		event_target:eu_old_king = {
+			any_war = { # os capitaes voltam para casa
+				limit = { attacker = { character = event_target:eu_old_king } }
+				end_war = whitepeace
+			}
+		}
+		e_iron_isles = { usurp_title = { target = event_target:eu_new_king type = claim } }
+		d_pyke = {
+			if = {
+				limit = { has_holder = yes holder_scope = { character = event_target:eu_old_king } }
+				usurp_title = { target = event_target:eu_new_king type = claim }
+			}
+		}
+		c_pyke = {
+			if = {
+				limit = {
+					has_holder = yes
+					holder_scope = {
+						NOT = { character = event_target:eu_new_king }
+						OR = {
+							ai = yes
+							character = event_target:eu_old_king
+						}
+					}
+				}
+				usurp_title = { target = event_target:eu_new_king type = claim }
+			}
+		}
+		event_target:eu_old_king = {
+			if = {
+				limit = { is_ruler = yes }
+				set_defacto_liege = event_target:eu_new_king
+			}
+			if = {
+				limit = { NOT = { character = 2107 } } # Euron recebe o .9
+				character_event = { id = crows_eye.7 days = 3 }
+			}
+		}
+	}
+	if = { # Euron da IA, que ja estava sentado, larga a guerra do Balon e olha para a Campina
+		limit = { character = 2107 ai = yes }
+		any_war = {
+			limit = { attacker = { character = 2107 } }
+			end_war = whitepeace
+		}
+	}
+	add_character_modifier = { name = elected_in_kingsmoot duration = 1825 }
+	character_event = { id = crows_eye.6 days = 1 }
+}
+eu_asha_to_harlaw_effect = { # Asha com o Leitor, nas Dez Torres
+	c_122 = {
+		if = {
+			limit = { is_alive = yes is_ruler = yes }
+			c_7107 = { move_character = PREV }
+		}
+	}
+}
+eu_captains_effect = { # ROOT = Euron
+	any_vassal = {
+		limit = { culture = ironborn }
+		opinion = { who = ROOT modifier = opinion_impressed years = 5 }
+	}
+}
+eu_captains_mutter_effect = {
+	any_vassal = {
+		limit = { culture = ironborn }
+		opinion = { who = ROOT modifier = opinion_disappointed years = 5 }
+	}
+}
+eu_drown_aeron_effect = { # so se for da IA e estiver nas maos de Euron
+	c_4107 = {
+		if = {
+			limit = {
+				is_alive = yes
+				ai = yes
+				is_ruler = no
+				host = { character = 2107 }
+			}
+			death = {
+				death_reason = death_sacrificed_drowned
+				killer = 2107
+			}
+		}
+	}
+}
+eu_oldtown_news_effect = { # ROOT = Euron
+	character_event = { id = crows_eye.18 days = 2 }
+	c_285 = { character_event = { id = crows_eye.17 days = 1 } }
+	k_reach = { holder_scope = { character_event = { id = crows_eye.19 days = 6 } } }
+}

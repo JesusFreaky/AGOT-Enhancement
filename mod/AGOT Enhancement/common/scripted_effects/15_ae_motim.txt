@@ -1,0 +1,80 @@
+# Motim da Patrulha (AGOT Enhancement)
+jw_find_leader_effect = { # ROOT = Jon. Guarda em jw_leader quem conduz os punhais
+	clear_event_target = jw_leader
+	if = {
+		limit = { c_3336 = { jw_leader_trigger = yes } }
+		c_3336 = { save_event_target_as = jw_leader }
+	}
+	else_if = {
+		limit = { c_121004 = { jw_leader_trigger = yes } }
+		c_121004 = { save_event_target_as = jw_leader }
+	}
+	else = {
+		random_courtier = {
+			limit = { jw_leader_trigger = yes }
+			save_event_target_as = jw_leader
+		}
+	}
+}
+jw_wildlings_ride_effect = { # ROOT = Jon. Cumpre a promessa: selvagens voluntarios para a guerra de Stannis
+	if = {
+		limit = { has_character_flag = jw_ride }
+		clr_character_flag = jw_ride
+		if = {
+			limit = {
+				nr_stannis_war_trigger = yes
+				k_stormlands = { has_holder = yes holder_scope = { dynasty = 317 has_character_flag = war_for_the_north } }
+			}
+			k_stormlands = {
+				holder_scope = {
+					opinion = { who = ROOT modifier = opinion_grateful years = 5 }
+					spawn_unit = {
+						province = 17
+						home = 17
+						owner = THIS
+						troops = {
+							light_infantry = { 600 600 }
+							archers = { 200 200 }
+						}
+						attrition = 1.0
+					}
+				}
+			}
+		}
+	}
+}
+jw_clear_effect = {
+	set_variable = { which = "jw_danger" value = 0 }
+	clr_character_flag = jw_guarded
+	clr_character_flag = jw_letter
+	clr_character_flag = jw_returned
+	clr_character_flag = jw_mutiny
+}
+jw_survives_effect = { # ROOT = Jon
+	if = {
+		limit = { NOT = { trait = wounded } }
+		add_trait = wounded
+	}
+	character_event = { id = for_the_watch.6 days = 2 }
+}
+jw_wake_effect = { # ROOT = Jon. Tira o estado de viagem, sempre, volte ele ou nao
+	remove_trait = travelling
+	clr_character_flag = do_not_disturb
+	clr_character_flag = jw_dead
+}
+jw_dies_effect = { # ROOT = Jon. O aviso ao novo comandante sai antes da morte
+	event_target:jw_leader = { character_event = { id = for_the_watch.8 days = 2 } }
+	death = { death_reason = death_murder killer = event_target:jw_leader }
+}
+jw_falls_effect = { # ROOT = Jon
+	if = { # morto so na historia: fora de acao, como em viagem, ate o rito
+		limit = { jw_melisandre_trigger = yes }
+		set_character_flag = jw_dead
+		set_character_flag = do_not_disturb
+		add_trait = travelling
+		character_event = { id = for_the_watch.10 days = 1 }
+		character_event = { id = for_the_watch.7 days = 5 }
+		character_event = { id = for_the_watch.11 days = 30 } # rede de seguranca
+	}
+	else = { jw_dies_effect = yes }
+}

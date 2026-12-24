@@ -1,0 +1,820 @@
+# O Jovem Griff (AGOT Enhancement)
+# 8299: young_griff.1 no Aegon, 300 dias depois do inicio; a cada 45 dias confere se a Companhia pode partir, ate 8304
+# 8300: Aegon ja esta em terra; comeca em young_griff.5
+# O desembarque continua sendo o do AGOT (invasions.1 e invasions.2). Nada roda por pulso.
+# O jogo nunca diz se Aegon e quem ele acha que e.
+namespace = young_griff
+
+# Aegon, escondido: a Companhia pode partir?
+character_event = {
+	id = young_griff.1
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		character = 125009
+		is_alive = yes
+		NOT = { has_global_flag = yg_landed }
+		NOT = { year = 8304 }
+		has_game_rule = { name = shattered_realms value = off }
+		NOT = { has_game_rule = { name = dod_spoiler_remover value = on } }
+	}
+	immediate = {
+		if = { # o AGOT ja o trouxe por outro caminho
+			limit = { yg_aegon_trigger = yes has_character_flag = young_griff_claimant }
+			character_event = { id = young_griff.5 days = 5 }
+			break = yes
+		}
+		if = {
+			limit = {
+				yg_waiting_trigger = yes
+				yg_company_trigger = yes
+				NOT = { has_global_flag = yg_refused }
+			}
+			d_golden_company = { holder_scope = { character_event = { id = young_griff.2 } } }
+			break = yes
+		}
+		character_event = { id = young_griff.1 days = 45 }
+	}
+}
+
+# Capitao da Companhia Dourada: oeste ou leste
+character_event = {
+	id = young_griff.2
+	desc = {
+		text = EVTDESCAyoung_griff.2
+		trigger = { NOT = { has_global_flag = yg_waited } }
+	}
+	desc = {
+		text = EVTDESCByoung_griff.2
+		trigger = { has_global_flag = yg_waited }
+	}
+	picture = GFX_evt_war_planning
+	is_triggered_only = yes
+	trigger = { has_landed_title = d_golden_company }
+	immediate = {
+		hidden_tooltip = {
+			c_316 = { # o preco da viagem pelo Roine
+				if = {
+					limit = {
+						yg_connington_trigger = yes
+						NOT = { trait = has_greyscale }
+						NOT = { trait = greyscale_scarred }
+					}
+					add_trait = has_greyscale
+				}
+			}
+		}
+	}
+	option = { # oeste, agora
+		name = EVTOPTAyoung_griff.2
+		ai_chance = { factor = 70 }
+		custom_tooltip = { text = TOOLTIPAyoung_griff.2 }
+		hidden_tooltip = {
+			e_iron_throne = { holder_scope = { character_event = { id = young_griff.3 days = 10 } } }
+			c_125009 = { character_event = { id = young_griff.4 days = 45 } }
+		}
+	}
+	option = { # espera o dragao
+		name = EVTOPTByoung_griff.2
+		trigger = {
+			NOT = { has_global_flag = yg_waited }
+			c_77041 = { is_alive = yes }
+		}
+		ai_chance = { factor = 25 }
+		custom_tooltip = { text = TOOLTIPByoung_griff.2 }
+		hidden_tooltip = {
+			set_global_flag = yg_waited
+			c_125009 = { character_event = { id = young_griff.1 days = 150 } }
+		}
+	}
+	option = { # a Companhia nao vai
+		name = EVTOPTCyoung_griff.2
+		ai_chance = { factor = 5 }
+		prestige = -200
+		custom_tooltip = { text = TOOLTIPCyoung_griff.2 }
+		c_125009 = { opinion = { who = ROOT modifier = opinion_betrayed years = 20 } }
+		hidden_tooltip = {
+			set_global_flag = yg_refused
+			c_125009 = { character_event = { id = young_griff.1 days = 45 } }
+		}
+	}
+}
+
+# Trono: o sinal antes do desembarque
+character_event = {
+	id = young_griff.3
+	desc = EVTDESCyoung_griff.3
+	picture = GFX_evt_whispers
+	is_triggered_only = yes
+	trigger = { yg_throne_trigger = yes }
+	immediate = {
+		set_character_flag = ae_busy # a carta da Muralha espera (long_night.11)
+	}
+	option = { # nada disso importa
+		name = EVTOPTAyoung_griff.3
+		ai_chance = { factor = 60 }
+	}
+	option = { # ouro para os capitaes
+		name = EVTOPTByoung_griff.3
+		trigger = {
+			wealth = 400
+			NOT = { has_global_flag = yg_bribed }
+		}
+		ai_chance = { factor = 15 }
+		wealth = -400
+		custom_tooltip = { text = TOOLTIPByoung_griff.3 }
+		hidden_tooltip = {
+			set_global_flag = yg_bribed
+			d_golden_company = { holder_scope = { wealth = 400 } }
+			random = {
+				chance = 35
+				set_global_flag = yg_bought
+			}
+		}
+	}
+	option = { # vigias na costa
+		name = EVTOPTCyoung_griff.3
+		trigger = { wealth = 100 }
+		ai_chance = { factor = 25 }
+		wealth = -100
+		custom_tooltip = { text = TOOLTIPCyoung_griff.3 }
+		add_character_modifier = { name = yg_coast_watch duration = 365 }
+	}
+}
+
+# Aegon, escondido: a frota parte
+character_event = {
+	id = young_griff.4
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		character = 125009
+		NOT = { has_global_flag = yg_landed }
+	}
+	immediate = {
+		if = { # o ouro do Trono falou mais alto, por enquanto
+			limit = { has_global_flag = yg_bought }
+			clr_global_flag = yg_bought
+			character_event = { id = young_griff.1 days = 180 }
+			break = yes
+		}
+		if = {
+			limit = { yg_waiting_trigger = yes yg_company_trigger = yes }
+			set_global_flag = yg_roost_landing # invasions.2 usa o Poleiro do Grifo
+			d_golden_company = { holder_scope = { narrative_event = { id = invasions.1 } } }
+		}
+		character_event = { id = young_griff.1 days = 15 }
+	}
+}
+
+# Aegon, escondido: em terra. Marca o que vem depois
+character_event = {
+	id = young_griff.5
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		yg_aegon_trigger = yes
+		NOT = { has_global_flag = yg_landed }
+	}
+	immediate = {
+		set_global_flag = yg_landed
+		clr_global_flag = yg_roost_landing
+		c_316 = {
+			if = {
+				limit = { yg_connington_trigger = yes trait = has_greyscale }
+				character_event = { id = young_griff.6 days = 15 }
+			}
+		}
+		e_iron_throne = {
+			if = {
+				limit = { has_holder = yes }
+				holder_scope = { character_event = { id = young_griff.10 days = 20 } }
+			}
+		}
+		character_event = { id = young_griff.9 days = 105 }
+		character_event = { id = young_griff.16 days = 200 }
+		k_dorne = {
+			if = {
+				limit = { has_holder = yes }
+				holder_scope = {
+					if = { # em 8300 a trama da Arianne vem antes
+						limit = { has_global_flag = yg_late_start }
+						letter_event = { id = young_griff.12 days = 130 }
+					}
+					if = {
+						limit = { NOT = { has_global_flag = yg_late_start } }
+						letter_event = { id = young_griff.12 days = 40 }
+					}
+				}
+			}
+		}
+		if = { # Varys contra Kevan: so na historia que comeca em 8300
+			limit = { has_global_flag = yg_late_start }
+			e_iron_throne = {
+				if = {
+					limit = { has_holder = yes }
+					holder_scope = { character_event = { id = young_griff.13 days = 145 } }
+				}
+			}
+		}
+	}
+}
+
+# Connington: a mao cinzenta
+character_event = {
+	id = young_griff.6
+	desc = EVTDESCyoung_griff.6
+	picture = GFX_evt_shadow
+	is_triggered_only = yes
+	trigger = {
+		yg_connington_trigger = yes
+		trait = has_greyscale
+		c_125009 = { yg_aegon_trigger = yes }
+	}
+	option = { # esconde e corre
+		name = EVTOPTAyoung_griff.6
+		ai_chance = { factor = 70 }
+		custom_tooltip = { text = TOOLTIPAyoung_griff.6 }
+		hidden_tooltip = {
+			c_125009 = { character_event = { id = young_griff.7 days = 40 } }
+			character_event = { id = young_griff.8 days = 540 random = 180 }
+		}
+	}
+	option = { # conta ao principe
+		name = EVTOPTByoung_griff.6
+		ai_chance = { factor = 15 }
+		c_125009 = { opinion = { who = ROOT modifier = opinion_grateful years = 5 } }
+		custom_tooltip = { text = TOOLTIPByoung_griff.6 }
+		hidden_tooltip = {
+			set_character_flag = yg_known
+			character_event = { id = young_griff.8 days = 540 random = 180 }
+		}
+	}
+	option = { # o machado
+		name = EVTOPTCyoung_griff.6
+		ai_chance = { factor = 15 }
+		custom_tooltip = { text = TOOLTIPCyoung_griff.6 }
+		random_list = {
+			40 = {
+				remove_trait = has_greyscale
+				add_trait = greyscale_scarred
+			}
+			60 = {
+				add_trait = wounded
+				hidden_tooltip = {
+					c_125009 = { character_event = { id = young_griff.7 days = 40 } }
+					character_event = { id = young_griff.8 days = 540 random = 180 }
+				}
+			}
+		}
+	}
+}
+
+# Aegon: o homem de luvas
+character_event = {
+	id = young_griff.7
+	desc = EVTDESCyoung_griff.7
+	picture = GFX_evt_war_planning
+	is_triggered_only = yes
+	trigger = {
+		yg_aegon_trigger = yes
+		c_316 = {
+			yg_connington_trigger = yes
+			trait = has_greyscale
+			ai = yes
+		}
+	}
+	option = { # marcha com ele
+		name = EVTOPTAyoung_griff.7
+		ai_chance = {
+			factor = 60
+			modifier = { factor = 1.3 trait = brave }
+		}
+		add_character_modifier = { name = yg_haste duration = 365 }
+		c_316 = { opinion = { who = ROOT modifier = opinion_grateful years = 5 } }
+	}
+	option = { # espera Dorne e os outros
+		name = EVTOPTByoung_griff.7
+		ai_chance = { factor = 25 }
+		prestige = -50
+		custom_tooltip = { text = TOOLTIPByoung_griff.7 }
+		add_character_modifier = { name = yg_patience duration = 365 }
+	}
+	option = { # tira as luvas
+		name = EVTOPTCyoung_griff.7
+		ai_chance = { factor = 15 }
+		custom_tooltip = { text = TOOLTIPCyoung_griff.7 }
+		c_316 = { opinion = { who = ROOT modifier = opinion_angry years = 2 } }
+		hidden_tooltip = { yg_expose_greyscale_effect = yes }
+	}
+}
+
+# Connington, escondido: a pedra chega ao coracao
+character_event = {
+	id = young_griff.8
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		yg_connington_trigger = yes
+		trait = has_greyscale
+		ai = yes
+	}
+	immediate = {
+		c_125009 = {
+			if = {
+				limit = { is_alive = yes prisoner = no is_ruler = yes }
+				character_event = { id = young_griff.18 }
+			}
+		}
+		if = {
+			limit = { NOT = { c_125009 = { is_alive = yes prisoner = no is_ruler = yes } } }
+			death = { death_reason = death_trait }
+		}
+	}
+}
+
+# Aegon: de quem e este rosto
+character_event = {
+	id = young_griff.9
+	desc = {
+		text = EVTDESCAyoung_griff.9
+		trigger = { c_316 = { is_alive = yes } }
+	}
+	desc = {
+		text = EVTDESCByoung_griff.9
+		trigger = { c_316 = { is_alive = no } }
+	}
+	picture = GFX_evt_young_griff
+	is_triggered_only = yes
+	trigger = { yg_aegon_trigger = yes }
+	option = { # pergunta ao Connington
+		name = EVTOPTAyoung_griff.9
+		trigger = { c_316 = { yg_connington_trigger = yes } }
+		ai_chance = { factor = 45 }
+		custom_tooltip = { text = TOOLTIPAyoung_griff.9 }
+		c_316 = { opinion = { who = ROOT modifier = opinion_disappointed years = 2 } }
+		add_character_modifier = { name = yg_doubt duration = 365 }
+	}
+	option = { # queima e nao fala mais nisso
+		name = EVTOPTByoung_griff.9
+		ai_chance = { factor = 40 }
+		custom_tooltip = { text = TOOLTIPByoung_griff.9 }
+		add_character_modifier = { name = yg_doubt duration = 730 }
+	}
+	option = { # le em voz alta diante dos homens
+		name = EVTOPTCyoung_griff.9
+		ai_chance = {
+			factor = 15
+			modifier = { factor = 1.5 trait = brave }
+		}
+		custom_tooltip = { text = TOOLTIPCyoung_griff.9 }
+		random_list = {
+			60 = { prestige = 200 }
+			40 = { prestige = -200 }
+		}
+	}
+}
+
+# Trono: a noticia do desembarque
+character_event = {
+	id = young_griff.10
+	desc = {
+		text = EVTDESCAyoung_griff.10
+		trigger = { yg_mother_rules_trigger = yes }
+	}
+	desc = {
+		text = EVTDESCByoung_griff.10
+		trigger = { NOT = { yg_mother_rules_trigger = yes } }
+	}
+	picture = GFX_evt_council
+	is_triggered_only = yes
+	trigger = {
+		yg_throne_trigger = yes
+		c_125009 = { yg_aegon_trigger = yes }
+	}
+	option = { # manda a Campina
+		name = EVTOPTAyoung_griff.10
+		trigger = { k_reach = { has_holder = yes holder_scope = { yg_reach_trigger = yes NOT = { war_with = ROOT } } } }
+		ai_chance = { factor = 40 }
+		custom_tooltip = { text = TOOLTIPAyoung_griff.10 }
+		hidden_tooltip = { k_reach = { holder_scope = { letter_event = { id = young_griff.11 days = 10 } } } }
+	}
+	option = { # o dragao de pantomima
+		name = EVTOPTByoung_griff.10
+		ai_chance = { factor = 30 }
+		wealth = -50
+		custom_tooltip = { text = TOOLTIPByoung_griff.10 }
+		c_125009 = { prestige = -150 }
+		hidden_tooltip = { set_global_flag = yg_mummer }
+	}
+	option = { # que se matem entre si
+		name = EVTOPTCyoung_griff.10
+		ai_chance = { factor = 30 }
+		prestige = -100
+		c_125009 = { prestige = 100 }
+	}
+}
+
+# Campina: o Trono quer a hoste
+letter_event = {
+	id = young_griff.11
+	desc = EVTDESCyoung_griff.11
+	is_triggered_only = yes
+	trigger = {
+		yg_reach_trigger = yes
+		e_iron_throne = { has_holder = yes holder_scope = { NOT = { war_with = ROOT } } }
+		c_125009 = { yg_aegon_trigger = yes }
+	}
+	immediate = {
+		set_character_flag = ae_busy # a carta da Muralha espera (long_night.11)
+	}
+	option = { # marcha
+		name = EVTOPTAyoung_griff.11
+		ai_chance = {
+			factor = 45
+			modifier = { factor = 0.5 c_7253 = { OR = { is_alive = no prisoner = yes } } }
+			modifier = { factor = 0.5 war = yes }
+		}
+		wealth = -150
+		e_iron_throne = { holder_scope = { opinion = { who = ROOT modifier = opinion_grateful years = 5 } } }
+		if = { # Aegon ja luta pelo Trono: a Campina entra na defesa
+			limit = { yg_war_for_throne_trigger = yes }
+			e_iron_throne = { holder_scope = { ROOT = { join_defender_wars = PREV } } }
+		}
+		if = {
+			limit = { NOT = { yg_war_for_throne_trigger = yes } }
+			custom_tooltip = { text = TOOLTIPAyoung_griff.11 }
+			c_125009 = { opinion = { who = ROOT modifier = opinion_angry years = 5 } }
+		}
+		hidden_tooltip = { set_character_flag = yg_reach_loyal }
+	}
+	option = { # Jardim de Cima primeiro
+		name = EVTOPTByoung_griff.11
+		ai_chance = { factor = 40 }
+		e_iron_throne = { holder_scope = { opinion = { who = ROOT modifier = opinion_angry years = 3 } } }
+	}
+	option = { # uma carta para o outro lado
+		name = EVTOPTCyoung_griff.11
+		ai_chance = {
+			factor = 10
+			modifier = { factor = 3 c_7253 = { OR = { is_alive = no prisoner = yes } } }
+		}
+		custom_tooltip = { text = TOOLTIPCyoung_griff.11 }
+		c_125009 = { opinion = { who = ROOT modifier = opinion_grateful years = 5 } }
+		hidden_tooltip = {
+			set_character_flag = yg_reach_waits
+			random = {
+				chance = 30
+				e_iron_throne = { holder_scope = { opinion = { who = ROOT modifier = opinion_betrayed years = 10 } } }
+			}
+		}
+	}
+}
+
+# Dorne: a carta do Poleiro do Grifo
+letter_event = {
+	id = young_griff.12
+	desc = {
+		text = EVTDESCAyoung_griff.12
+		trigger = { NOT = { has_global_flag = yg_mummer } }
+	}
+	desc = {
+		text = EVTDESCByoung_griff.12
+		trigger = { has_global_flag = yg_mummer }
+	}
+	is_triggered_only = yes
+	trigger = {
+		character = 1 # o texto e do Doran
+		dp_lord_trigger = yes
+		war = no
+		NOT = { has_character_flag = against_king }
+		c_125009 = { yg_aegon_trigger = yes }
+		has_game_rule = { name = shattered_realms value = off }
+	}
+	immediate = {
+		set_character_flag = ae_busy # a carta da Muralha espera (long_night.11)
+	}
+	option = { # Arianne vai ver com os proprios olhos
+		name = EVTOPTAyoung_griff.12
+		trigger = {
+			dp_arianne_trigger = yes
+			c_4001 = { prisoner = no father = { character = ROOT } }
+		}
+		ai_chance = {
+			factor = 60
+			modifier = { factor = 1.5 has_character_flag = dp_trusted }
+		}
+		custom_tooltip = { text = TOOLTIPAyoung_griff.12 }
+		hidden_tooltip = {
+			clr_character_flag = supporting_king
+			set_character_flag = neutral
+			character_event = { id = feast_for_crows.14 days = 30 } # a decisao e a do AGOT
+		}
+	}
+	option = { # provas antes de lancas
+		name = EVTOPTByoung_griff.12
+		ai_chance = {
+			factor = 30
+			modifier = { factor = 1.5 trait = patient }
+			modifier = { factor = 1.5 has_global_flag = yg_mummer }
+		}
+		c_125009 = { opinion = { who = ROOT modifier = opinion_disappointed years = 5 } }
+	}
+	option = { # o filho de Elia nao espera
+		name = EVTOPTCyoung_griff.12
+		ai_chance = {
+			factor = 5
+			modifier = { factor = 2 trait = wroth }
+			modifier = { factor = 0.2 trait = patient }
+		}
+		custom_tooltip = { text = TOOLTIPCyoung_griff.12 }
+		yg_join_aegon_effect = yes
+	}
+	option = { # manda a carta ao Trono
+		name = EVTOPTDyoung_griff.12
+		trigger = { e_iron_throne = { has_holder = yes } }
+		ai_chance = { factor = 5 }
+		e_iron_throne = { holder_scope = { opinion = { who = ROOT modifier = opinion_grateful years = 5 } } }
+		c_125009 = { opinion = { who = ROOT modifier = opinion_betrayed years = 10 } }
+	}
+}
+
+# Trono: Kevan arruma a casa
+character_event = {
+	id = young_griff.13
+	desc = EVTDESCyoung_griff.13
+	picture = GFX_evt_council
+	is_triggered_only = yes
+	trigger = {
+		ae_crown_family_trigger = yes
+		has_landed_title = e_iron_throne
+		c_7190 = { yg_kevan_trigger = yes }
+		c_696969101 = { yg_varys_trigger = yes }
+		c_125009 = { yg_aegon_trigger = yes }
+	}
+	immediate = { c_7190 = { move_character = ROOT } }
+	option = { # guardas em todas as portas
+		name = EVTOPTAyoung_griff.13
+		ai_chance = { factor = 20 }
+		wealth = -100
+		custom_tooltip = { text = TOOLTIPAyoung_griff.13 }
+		k_reach = {
+			if = {
+				limit = { has_holder = yes }
+				holder_scope = { opinion = { who = ROOT modifier = opinion_grateful years = 3 } }
+			}
+		}
+		hidden_tooltip = {
+			set_global_flag = yg_guarded
+			c_125009 = { character_event = { id = young_griff.14 days = 20 } }
+		}
+	}
+	option = { # deixa trabalhar
+		name = EVTOPTByoung_griff.13
+		ai_chance = { factor = 65 }
+		custom_tooltip = { text = TOOLTIPByoung_griff.13 }
+		k_reach = {
+			if = {
+				limit = { has_holder = yes }
+				holder_scope = { opinion = { who = ROOT modifier = opinion_grateful years = 5 } }
+			}
+		}
+		hidden_tooltip = { c_125009 = { character_event = { id = young_griff.14 days = 20 } } }
+	}
+	option = { # de volta ao Rochedo
+		name = EVTOPTCyoung_griff.13
+		trigger = {
+			k_westerlands = {
+				has_holder = yes
+				holder_scope = { NOT = { character = ROOT } }
+			}
+		}
+		ai_chance = { factor = 15 }
+		prestige = -100
+		custom_tooltip = { text = TOOLTIPCyoung_griff.13 }
+		k_westerlands = { holder_scope = { c_7190 = { move_character = PREV } } }
+	}
+}
+
+# Aegon: o que Varys pede
+character_event = {
+	id = young_griff.14
+	desc = EVTDESCyoung_griff.14
+	picture = GFX_evt_shadowy_cabal
+	is_triggered_only = yes
+	trigger = {
+		yg_aegon_trigger = yes
+		c_7190 = { yg_kevan_trigger = yes }
+		c_696969101 = { yg_varys_trigger = yes }
+	}
+	option = { # faca
+		name = EVTOPTAyoung_griff.14
+		ai_chance = {
+			factor = 55
+			modifier = { factor = 0.5 trait = just }
+			modifier = { factor = 0.7 trait = brave }
+		}
+		piety = -100
+		custom_tooltip = { text = TOOLTIPAyoung_griff.14 }
+		hidden_tooltip = {
+			random_list = {
+				85 = {
+					modifier = { factor = 0.3 has_global_flag = yg_guarded }
+					yg_kill_kevan_effect = yes
+				}
+				15 = { }
+			}
+			e_iron_throne = { holder_scope = { character_event = { id = young_griff.15 days = 5 } } }
+		}
+	}
+	option = { # nao em meu nome
+		name = EVTOPTByoung_griff.14
+		ai_chance = { factor = 45 }
+		piety = 50
+		custom_tooltip = { text = TOOLTIPByoung_griff.14 }
+		c_696969101 = { opinion = { who = ROOT modifier = opinion_disappointed years = 5 } }
+		hidden_tooltip = {
+			random_list = {
+				30 = {
+					modifier = { factor = 0.3 has_global_flag = yg_guarded }
+					yg_kill_kevan_effect = yes
+					e_iron_throne = { holder_scope = { character_event = { id = young_griff.15 days = 5 } } }
+				}
+				70 = { }
+			}
+		}
+	}
+}
+
+# Trono: a manha seguinte
+character_event = {
+	id = young_griff.15
+	desc = {
+		text = EVTDESCAyoung_griff.15
+		trigger = { has_global_flag = yg_kevan_dead }
+	}
+	desc = {
+		text = EVTDESCByoung_griff.15
+		trigger = { NOT = { has_global_flag = yg_kevan_dead } }
+	}
+	picture = GFX_evt_death
+	is_triggered_only = yes
+	trigger = {
+		ae_crown_family_trigger = yes
+		has_landed_title = e_iron_throne
+	}
+	option = { # foram os Tyrell
+		name = EVTOPTAyoung_griff.15
+		trigger = {
+			has_global_flag = yg_kevan_dead
+			k_reach = { has_holder = yes holder_scope = { yg_reach_trigger = yes } }
+		}
+		ai_chance = { factor = 45 }
+		custom_tooltip = { text = TOOLTIPAyoung_griff.15 }
+		k_reach = {
+			holder_scope = {
+				opinion = { who = ROOT modifier = opinion_angry years = 10 }
+				hidden_tooltip = { set_character_flag = yg_reach_waits }
+			}
+		}
+	}
+	option = { # os passarinhos
+		name = EVTOPTByoung_griff.15
+		ai_chance = { factor = 35 }
+		wealth = -100
+		custom_tooltip = { text = TOOLTIPByoung_griff.15 }
+		hidden_tooltip = { add_character_modifier = { name = yg_walls_searched duration = 1825 } }
+	}
+	option = { # sepulta em silencio
+		name = EVTOPTCyoung_griff.15
+		trigger = { has_global_flag = yg_kevan_dead }
+		ai_chance = { factor = 20 }
+		prestige = -100
+	}
+}
+
+# Aegon, escondido: espera a guerra pelo Trono para perguntar a Campina
+character_event = {
+	id = young_griff.16
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		yg_aegon_trigger = yes
+		NOT = { year = 8304 }
+	}
+	immediate = {
+		if = {
+			limit = {
+				yg_war_for_throne_trigger = yes
+				k_reach = { has_holder = yes holder_scope = { yg_reach_trigger = yes NOT = { war_with = ROOT } } }
+			}
+			k_reach = { holder_scope = { character_event = { id = young_griff.17 days = 10 } } }
+			break = yes
+		}
+		character_event = { id = young_griff.16 days = 60 }
+	}
+}
+
+# Campina: de que lado a rosa cresce
+character_event = {
+	id = young_griff.17
+	desc = {
+		text = EVTDESCAyoung_griff.17
+		trigger = { c_7253 = { is_alive = yes prisoner = no } }
+	}
+	desc = {
+		text = EVTDESCByoung_griff.17
+		trigger = { NOT = { c_7253 = { is_alive = yes prisoner = no } } }
+	}
+	picture = GFX_evt_council
+	is_triggered_only = yes
+	trigger = {
+		yg_reach_trigger = yes
+		yg_war_for_throne_trigger = yes
+		c_125009 = { NOT = { war_with = ROOT } }
+	}
+	option = { # fica com o rei
+		name = EVTOPTAyoung_griff.17
+		ai_chance = {
+			factor = 60
+			modifier = { factor = 1.5 has_character_flag = yg_reach_loyal }
+			modifier = { factor = 0.4 c_7253 = { OR = { is_alive = no prisoner = yes } } }
+			modifier = { factor = 0.6 has_character_flag = eu_looks_west }
+		}
+		e_iron_throne = {
+			holder_scope = {
+				opinion = { who = ROOT modifier = opinion_grateful years = 10 }
+				ROOT = { join_defender_wars = PREV }
+			}
+		}
+	}
+	option = { # estradas ruins, chuva, desculpas
+		name = EVTOPTByoung_griff.17
+		ai_chance = {
+			factor = 30
+			modifier = { factor = 1.7 OR = { has_character_flag = eu_fleet has_character_flag = eu_shield_men has_character_flag = eu_looks_west } }
+		}
+		prestige = -100
+		e_iron_throne = { holder_scope = { opinion = { who = ROOT modifier = opinion_angry years = 10 } } }
+		c_125009 = { opinion = { who = ROOT modifier = opinion_disappointed years = 5 } }
+	}
+	option = { # pelo dragao
+		name = EVTOPTCyoung_griff.17
+		ai_chance = {
+			factor = 10
+			modifier = { factor = 3 has_character_flag = yg_reach_waits }
+			modifier = { factor = 3 c_7253 = { OR = { is_alive = no prisoner = yes } } }
+			modifier = { factor = 0.3 has_character_flag = yg_reach_loyal }
+		}
+		custom_tooltip = { text = TOOLTIPCyoung_griff.17 }
+		if = {
+			limit = { liege = { has_landed_title = e_iron_throne } }
+			set_defacto_liege = THIS
+		}
+		yg_join_aegon_effect = yes
+	}
+	after = {
+		hidden_tooltip = {
+			clr_character_flag = yg_reach_loyal
+			clr_character_flag = yg_reach_waits
+		}
+	}
+}
+
+# Aegon: os sinos do Connington
+character_event = {
+	id = young_griff.18
+	desc = {
+		text = EVTDESCAyoung_griff.18
+		trigger = { c_316 = { has_character_flag = yg_known } }
+	}
+	desc = {
+		text = EVTDESCByoung_griff.18
+		trigger = { c_316 = { NOT = { has_character_flag = yg_known } } }
+	}
+	picture = GFX_evt_death
+	is_triggered_only = yes
+	trigger = {
+		character = 125009
+		c_316 = { is_alive = yes }
+	}
+	option = { # fica ao lado dele
+		name = EVTOPTAyoung_griff.18
+		ai_chance = { factor = 60 }
+		piety = 50
+		custom_tooltip = { text = TOOLTIPAyoung_griff.18 }
+		hidden_tooltip = {
+			random = {
+				chance = 10
+				add_trait = has_greyscale
+			}
+		}
+		c_316 = { death = { death_reason = death_trait } }
+	}
+	option = { # da porta
+		name = EVTOPTByoung_griff.18
+		ai_chance = { factor = 40 }
+		prestige = -50
+		c_316 = { death = { death_reason = death_trait } }
+	}
+}

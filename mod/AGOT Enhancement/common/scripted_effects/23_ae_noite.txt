@@ -1,0 +1,79 @@
+# A Longa Noite (AGOT Enhancement)
+# ln_ready e uma variavel no titulo da Patrulha: gente, vidro de dragao e comida reunidos pelos vivos
+ln_ready_effect = {
+	custom_tooltip = { text = ln_ready_tt }
+	hidden_tooltip = { d_nightswatch = { change_variable = { which = ln_ready value = 1 } } }
+}
+ln_neglect_effect = { # uma falha pequena na Muralha
+	custom_tooltip = { text = ln_neglect_tt }
+	hidden_tooltip = {
+		d_nightswatch = {
+			change_variable = { which = ln_neglect value = 1 }
+			if = {
+				limit = { has_holder = yes check_variable = { which = ln_neglect value = 2 } }
+				holder_scope = { add_character_modifier = { name = ln_wall_thin duration = 1825 } }
+			}
+		}
+	}
+}
+ln_letter_effect = { # escopo de titulo: a carta chega ao dono, uma vez so
+	if = {
+		limit = { has_holder = yes holder_scope = { ln_lord_trigger = yes NOT = { has_character_flag = ln_asked } } }
+		holder_scope = {
+			set_character_flag = ln_asked
+			random_list = { # o corvo, o frio e a distancia
+				50 = { character_event = { id = long_night.11 days = 25 } }
+				50 = { character_event = { id = long_night.11 days = 45 } }
+			}
+		}
+	}
+}
+ln_war_dawn_effect = { # ROOT vai a guerra contra os Outros, com o motivo de guerra do AGOT
+	d_winter = {
+		if = {
+			limit = {
+				has_holder = yes
+				holder_scope = {
+					culture = white_walker
+					independent = yes
+					NOT = { war_with = ROOT }
+					NOT = { same_realm = ROOT }
+				}
+			}
+			holder_scope = {
+				reverse_war = {
+					target = ROOT
+					casus_belli = war_dawn
+				}
+			}
+		}
+	}
+}
+ln_muster_effect = { # quem ajudou luta melhor, conforme o que os vivos juntaram
+	any_playable_ruler = {
+		limit = { OR = { has_character_flag = ln_helped has_landed_title = d_nightswatch } }
+		if = {
+			limit = { ln_ready_many_trigger = yes }
+			remove_character_modifier = ln_host_glass
+			add_character_modifier = { name = ln_host_ready duration = 1825 }
+		}
+		else_if = {
+			limit = { ln_ready_some_trigger = yes }
+			add_character_modifier = { name = ln_host_glass duration = 1825 }
+		}
+	}
+}
+ln_sacrifice_effect = { # encurta a guerra. Sozinho, nao ganha
+	d_winter = {
+		if = {
+			limit = { has_holder = yes }
+			holder_scope = {
+				if = {
+					limit = { ln_ready_host_trigger = yes }
+					add_character_modifier = { name = ln_dark_broken duration = 730 }
+				}
+				else = { add_character_modifier = { name = ln_dark_wounded duration = 180 } }
+			}
+		}
+	}
+}

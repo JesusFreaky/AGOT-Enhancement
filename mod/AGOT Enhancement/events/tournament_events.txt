@@ -960,6 +960,8 @@ character_event = {
 		clr_character_flag = grand_tourny
 		clr_character_flag = normal_tourny
 		clr_character_flag = small_tourny
+		clr_character_flag = ae_held_local #AGOTE
+		clr_character_flag = ae_held_regional #AGOTE
 		add_character_modifier = {
 			name = holding_large_feast
 			duration = 365
@@ -974,6 +976,7 @@ character_event = {
 		treasury = -75
 		prestige = 40
 		set_character_flag = small_tourny
+		hidden_tooltip = { set_character_flag = ae_held_local clr_character_flag = ko_order_tourney } #AGOTE: tamanho do ultimo torneio
 		custom_tooltip = {
 			text = TOOLTIPtourney.1LOCAL
 			hidden_tooltip = {
@@ -1136,6 +1139,7 @@ character_event = {
 		treasury = -125
 		prestige = 80
 		set_character_flag = normal_tourny
+		hidden_tooltip = { set_character_flag = ae_held_regional clr_character_flag = ko_order_tourney } #AGOTE: tamanho do ultimo torneio
 		capital_scope = {
 			kingdom = {
 				custom_tooltip = {
@@ -1287,7 +1291,10 @@ character_event = {
 	option = {
 		name = "EVTOPTCtourney.1" #Grand Tourney
 		trigger = {
-			top_liege = { tier = EMPEROR }
+			OR = {
+				top_liege = { tier = EMPEROR }
+				ae_order_grand_trigger = yes #AGOTE: mestre da ordem chama toda Westeros
+			}
 		}
 		ai_chance = {
 			factor = 10000
@@ -1389,6 +1396,12 @@ character_event = {
 				}
 			}
 		}
+		if = { #AGOTE: em nome da ordem, os outros reinos de Westeros tambem vem
+			limit = { ae_order_grand_trigger = yes }
+			custom_tooltip = { text = ko_grand_invite_tt }
+			hidden_tooltip = { ae_order_grand_invite_effect = yes }
+		}
+		hidden_tooltip = { clr_character_flag = ko_order_tourney } #AGOTE
 	}
 	option = {
 		name = "EVTOPTDtourney.1" #Change Mind
@@ -5729,6 +5742,19 @@ character_event = {
 			}
 			set_character_flag = small_tourny_1st
 		}		
+		if = { # AGOTE: fama na ordem de cavalaria, conforme o tamanho do torneio
+			limit = { society_member_of = ae_unbroken_oath }
+			if = {
+				limit = { OR = { has_character_flag = king_tourny has_character_flag = grand_tourny } }
+				change_society_currency = 300
+			}
+			else_if = {
+				limit = { has_character_flag = normal_tourny }
+				change_society_currency = 150
+			}
+			else = { change_society_currency = 75 }
+			character_event = { id = ko.30 days = 3 }
+		}
 	}
 	
 	option = {
@@ -10965,16 +10991,34 @@ character_event = {
 		name = "EVTOPTAtourney.55" #small
 		wealth = -5
 		set_character_flag = placed_tourney_bet_5		
+		ai_chance = { # AGOTE: a IA olha o ouro
+			factor = 100
+			modifier = { factor = 0 NOT = { wealth = 5 } }
+			modifier = { factor = 0.25 NOT = { wealth = 15 } }
+			modifier = { factor = 0.5 trait = greedy }
+		}
 	}
 	option = {
 		name = "EVTOPTBtourney.55" #medium
 		wealth = -20
 		set_character_flag = placed_tourney_bet_20
+		ai_chance = { # AGOTE: a IA olha o ouro
+			factor = 100
+			modifier = { factor = 0 NOT = { wealth = 20 } }
+			modifier = { factor = 0.25 NOT = { wealth = 60 } }
+			modifier = { factor = 0.5 trait = greedy }
+		}
 	}
 	option = {
 		name = "EVTOPTCtourney.55" #large
 		wealth = -40
 		set_character_flag = placed_tourney_bet_40	
+		ai_chance = { # AGOTE: a IA olha o ouro
+			factor = 100
+			modifier = { factor = 0 NOT = { wealth = 40 } }
+			modifier = { factor = 0.25 NOT = { wealth = 120 } }
+			modifier = { factor = 0.5 trait = greedy }
+		}
 	}
 	option = {
 		name = "EVTOPTDtourney.55" 
@@ -10984,6 +11028,7 @@ character_event = {
 			set_variable = { which = tourney_bet_odds value = 0 }
 			remove_opinion = { who = FROM modifier = opinion_tourney_bet_target } 
 		}
+		ai_chance = { factor = 100 }
 	}
 	after = {
 		hidden_tooltip = {

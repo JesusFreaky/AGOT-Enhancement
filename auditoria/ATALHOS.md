@@ -21,6 +21,19 @@ Renomear título, dinastia e salvar jogo continuam com Enter, como no VE.
 - Em `domestic_diplomacy.gui`, `defaultpopup` e `unitpanel.gui`, a mesma tecla aparece em dois botões, igual ao VE.
 - Baixar tropas, baixar navios e assaltar cerco pedem Shift (Z, C e C maiúsculos).
 
+## Ações sem volta e a tecla C (proposta, nada aplicado)
+
+Lista tirada dos textos de confirmação do jogo. Qual janela cada ação abre é decidido pelo executável, então falta conferir no jogo.
+
+- Títulos: destruir, usurpar, revogar, criar.
+- Tropas: dispensar unidade, regimento, todas as unidades, séquitos, tropas e frotas de evento.
+- Reino: mudar a capital (alguns governos só uma vez na vida), mudar lei de sucessão, mudar de posição no conselho.
+- Pessoal: destruir artefato, sair da sociedade, abandonar ambição, trama ou foco.
+- Obras: cancelar construção, melhoria ou restauração de maravilha, sem devolver o ouro.
+- Jogo: apagar save, gravar por cima de save, abandonar a partida, voltar ao menu, sair.
+
+O atalho pertence à janela, não à ação. Não dá para mudar a tecla de uma ação só: mudar em `DefaultConfirm` ou `BigConfirm` muda em tudo que usa aquela janela. Proposta: no teste, anotar qual janela cada ação abre (`BigConfirm` é maior). Se as graves caírem em `BigConfirm`, voltar só ela para Enter; se não, manter igual ao VE.
+
 ## Visual
 
 Fontes (1,4 MB), tooltip, cores de texto e 62 ícones coloridos (0,5 MB). Ícones de religião e os que o AGOT já tem não mudaram. Molduras, fundos e telas grandes ficaram de fora.

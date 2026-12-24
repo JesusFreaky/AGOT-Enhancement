@@ -1,0 +1,162 @@
+# A ordem de cavalaria e os escudeiros (AGOT Enhancement)
+ko_eligible_trigger = {
+	custom_tooltip = {
+		text = ko_eligible_tt
+		hidden_trigger = {
+			NOT = { trait = kingsguard }
+			NOT = { trait = nightswatch }
+			NOT = { trait = maester }
+			NOT = { trait = archmaester }
+			NOT = { trait = slave }
+			NOT = { has_severe_disability_trigger = yes }
+			OR = {
+				trait = knight
+				trait = squire
+				AND = {
+					is_female = yes
+					has_knighthood_religion_trigger = yes
+					combat_rating = 40
+				}
+			}
+		}
+	}
+}
+# A IA so entra com vontade de lutar por alguma coisa. Reis e imperadores da IA ficam fora
+ko_ai_joins_trigger = {
+	OR = {
+		ai = no
+		AND = {
+			trait = knight
+			NOT = { higher_tier_than = DUKE }
+			NOT = { trait = craven }
+			NOT = { trait = slothful }
+			NOT = { age = 60 }
+			OR = {
+				trait = honorable
+				trait = just
+				trait = brave
+				trait = ambitious
+				trait = duelist
+				trait = cruel
+				trait = proud
+			}
+		}
+	}
+}
+# Torneio continental em nome da ordem: so mestre, de duque para cima (tourney.1)
+ae_order_grand_trigger = {
+	has_character_flag = ko_order_tourney
+	society_member_of = ae_unbroken_oath
+	society_rank == 4
+	higher_tier_than = COUNT
+}
+ko_free_trigger = {
+	prisoner = no
+	is_incapable = no
+	in_command = no
+	NOT = { is_inaccessible_trigger = yes }
+	NOT = { has_character_modifier = ko_in_training }
+}
+ko_hurt_trigger = {
+	OR = {
+		trait = wounded
+		trait = severely_injured
+		has_severe_disability_trigger = yes
+	}
+}
+# Pronto para o manto branco: as mesmas exigencias do AGOT (kingsguard.2), sem depender de ROOT
+ko_white_ready_trigger = {
+	is_female = no
+	is_married = no
+	prisoner = no
+	is_ruler = no
+	trait = knight
+	age = 16
+	NOT = { age = 45 }
+	OR = {
+		trait = skilled_warrior
+		trait = master_warrior
+	}
+	NOT = { trait = kingsguard }
+	can_press_claims_trigger = yes
+	NOT_mythical_creature_trigger = yes
+	NOT = { has_severe_disability_trigger = yes }
+	NOT = { has_character_flag = wikid_companion }
+	NOT = { has_character_modifier = ko_named_white }
+	top_liege = { has_landed_title = e_iron_throne }
+}
+ko_guard_ready_trigger = {
+	ai = yes
+	is_ruler = no
+	is_adult = yes
+	prisoner = no
+	combat_rating = 50
+	is_councillor = no
+	NOT = { trait = kingsguard }
+	NOT = { has_severe_disability_trigger = yes }
+	NOT = { has_minor_title = title_bodyguard }
+	NOT_mythical_creature_trigger = yes
+}
+# Quem a coroa olha primeiro quando falta um manto branco (kingsguard.3)
+ko_white_first_trigger = {
+	OR = {
+		has_ambition = obj_become_kingsguard
+		has_character_modifier = ko_named_white
+	}
+}
+# Menino que pode servir a um cavaleiro. De 7 a 10 e pajem; de 11 a 14, escudeiro
+ko_boy_trigger = {
+	is_alive = yes
+	age = 7
+	NOT = { age = 15 }
+	prisoner = no
+	is_ruler = no
+	NOT = { trait = squire }
+	NOT = { trait = knight }
+	NOT = { has_character_modifier = ko_page }
+	NOT = { has_character_flag = missing_stark_child }
+	NOT = { has_character_flag = brandon_stark }
+	NOT = { has_severe_disability_trigger = yes }
+	NOT = { is_weak_trigger = yes }
+	NOT_mythical_creature_trigger = yes
+}
+# Filho de um senhor da IA que a ordem pode pedir para outro
+ko_lordling_trigger = {
+	NOT = { character = 9001 } # Trystane: o plano de Dorne precisa dele em casa
+	ko_boy_trigger = yes
+	is_female = no
+	age = 11
+	has_guardian = no
+	NOT = { dynasty = 0 }
+}
+ko_can_master_trigger = {
+	is_adult = yes
+	trait = knight
+	prisoner = no
+	is_incapable = no
+	NOT = { ko_hurt_trigger = yes }
+	NOT = { trait = nightswatch }
+	NOT_mythical_creature_trigger = yes
+	ko_room_trigger = yes
+}
+# No maximo dois escudeiros por mestre
+ko_room_trigger = {
+	NOT = {
+		any_ward = {
+			count = 2
+			OR = {
+				trait = squire
+				has_character_modifier = ko_page
+			}
+		}
+	}
+}
+# Pares da historia: o laco ja comeca forte
+ko_lore_pair_trigger = {
+	OR = {
+		AND = { character = 4208 educator = { character = 5190 } } # Podrick e Tyrion
+		AND = { character = 4208 educator = { character = 206054 } } # Podrick e Brienne
+		AND = { character = 9016 educator = { character = 1303 } } # Edric e Beric
+		AND = { character = 77034 educator = { character = 67000 } } # Egg e Dunk
+	}
+}

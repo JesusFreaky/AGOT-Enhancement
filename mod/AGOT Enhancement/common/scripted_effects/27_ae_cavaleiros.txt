@@ -1,0 +1,270 @@
+# A ordem de cavalaria e os escudeiros (AGOT Enhancement)
+# ko_honour: comeca em 10. 16 e 22 levam a honra; abaixo de 6 e de 2, a perdicao. O jogador nunca ve o numero
+ko_init_effect = {
+	if = {
+		limit = { NOT = { has_character_flag = ko_counted } }
+		set_character_flag = ko_counted
+		set_variable = { which = ko_honour value = 10 }
+		if = {
+			limit = { trait = honorable }
+			change_variable = { which = ko_honour value = 2 }
+		}
+		if = {
+			limit = { trait = cruel }
+			change_variable = { which = ko_honour value = -2 }
+		}
+	}
+}
+ko_check_effect = {
+	if = {
+		limit = {
+			check_variable = { which = ko_honour value = 22 }
+			trait = ae_true_knight
+			NOT = { has_character_flag = ko_song }
+		}
+		set_character_flag = ko_song
+		character_event = { id = ko.61 days = 20 random = 20 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { which = ko_honour value = 16 }
+			NOT = { trait = ae_true_knight }
+			NOT = { trait = ae_song_knight }
+			NOT = { trait = ae_black_oath }
+			NOT = { has_character_flag = ko_rising }
+		}
+		set_character_flag = ko_rising
+		character_event = { id = ko.60 days = 20 random = 20 }
+	}
+	else_if = {
+		limit = {
+			NOT = { check_variable = { which = ko_honour value = 2 } }
+			trait = ae_oathkeeper
+			NOT = { has_character_flag = ko_last_door }
+		}
+		set_character_flag = ko_last_door
+		character_event = { id = ko.67 days = 20 random = 20 }
+	}
+	else_if = {
+		limit = {
+			NOT = { check_variable = { which = ko_honour value = 5 } }
+			NOT = { trait = ae_oathkeeper }
+			NOT = { trait = ae_black_oath }
+			has_character_flag = ko_sign
+			NOT = { has_character_flag = ko_sinking }
+		}
+		set_character_flag = ko_sinking
+		character_event = { id = ko.66 days = 20 random = 20 }
+	}
+	else_if = {
+		limit = {
+			NOT = { check_variable = { which = ko_honour value = 8 } }
+			NOT = { has_character_flag = ko_sign }
+		}
+		set_character_flag = ko_sign
+		character_event = { id = ko.65 days = 20 random = 20 }
+	}
+}
+ko_rise_1_effect = {
+	custom_tooltip = { text = ko_rise_tt }
+	hidden_effect = {
+		ko_init_effect = yes
+		change_variable = { which = ko_honour value = 1 }
+		ko_check_effect = yes
+	}
+}
+ko_rise_2_effect = {
+	custom_tooltip = { text = ko_rise_tt }
+	hidden_effect = {
+		ko_init_effect = yes
+		change_variable = { which = ko_honour value = 2 }
+		ko_check_effect = yes
+	}
+}
+ko_sink_1_effect = {
+	custom_tooltip = { text = ko_sink_tt }
+	hidden_effect = {
+		ko_init_effect = yes
+		change_variable = { which = ko_honour value = -1 }
+		ko_check_effect = yes
+	}
+}
+ko_sink_2_effect = {
+	custom_tooltip = { text = ko_sink_tt }
+	hidden_effect = {
+		ko_init_effect = yes
+		change_variable = { which = ko_honour value = -2 }
+		ko_check_effect = yes
+	}
+}
+# Esgrima: tres licoes boas para subir um grau. Mestre das armas so com posto 3, e raro
+ko_lesson_effect = {
+	custom_tooltip = { text = ko_lesson_tt }
+	hidden_effect = {
+		change_variable = { which = ko_sword value = 1 }
+		if = {
+			limit = { check_variable = { which = ko_sword value = 3 } }
+			set_variable = { which = ko_sword value = 0 }
+			if = {
+				limit = { trait = skilled_warrior }
+				if = {
+					limit = {
+						society_member_of = ae_unbroken_oath
+						society_rank >= 3
+					}
+					random = {
+						chance = 35
+						character_event = { id = ko.29 days = 3 }
+					}
+				}
+			}
+			else_if = {
+				limit = { trait = trained_warrior }
+				random = {
+					chance = 60
+					character_event = { id = ko.29 days = 3 }
+				}
+			}
+			else_if = {
+				limit = { NOT = { trait = master_warrior } }
+				character_event = { id = ko.29 days = 3 }
+			}
+		}
+	}
+}
+ko_next_grade_effect = {
+	if = {
+		limit = { trait = skilled_warrior }
+		remove_trait = skilled_warrior
+		add_trait = master_warrior
+	}
+	else_if = {
+		limit = { trait = trained_warrior }
+		remove_trait = trained_warrior
+		add_trait = skilled_warrior
+	}
+	else_if = {
+		limit = { trait = poor_warrior }
+		remove_trait = poor_warrior
+		add_trait = trained_warrior
+	}
+	else_if = {
+		limit = { NOT = { trait = master_warrior } }
+		add_trait = poor_warrior
+	}
+}
+ko_quest_rest_effect = {
+	hidden_effect = {
+		add_character_modifier = { name = quest_cooldown_timer hidden = yes days = 500 }
+	}
+}
+# O laco: escopo do escudeiro. Comeca em 5, vai de 0 a 10
+ko_bond_init_effect = {
+	if = {
+		limit = { NOT = { has_character_flag = ko_bonded } }
+		set_character_flag = ko_bonded
+		set_variable = { which = ko_bond value = 5 }
+		if = {
+			limit = { ko_lore_pair_trigger = yes }
+			set_variable = { which = ko_bond value = 8 }
+		}
+	}
+}
+ko_bond_up_effect = {
+	custom_tooltip = { text = ko_bond_up_tt }
+	hidden_effect = {
+		ko_bond_init_effect = yes
+		change_variable = { which = ko_bond value = 2 }
+	}
+}
+ko_bond_down_effect = {
+	custom_tooltip = { text = ko_bond_down_tt }
+	hidden_effect = {
+		ko_bond_init_effect = yes
+		change_variable = { which = ko_bond value = -2 }
+	}
+}
+# Convites para os outros reinos de Westeros. Uma vez por torneio, no maximo um a cada 10 anos por mestre
+ae_order_grand_invite_effect = {
+	any_society_member = {
+		limit = {
+			society_member_of = ae_unbroken_oath
+			NOT = { character = ROOT }
+			NOT = { same_realm = ROOT }
+			age = 15
+			trait = knight
+		}
+		letter_event = { id = tourney.2 }
+	}
+	any_independent_ruler = {
+		limit = {
+			NOT = { character = ROOT }
+			NOT = { same_realm = ROOT }
+			higher_tier_than = COUNT
+			war = no
+			capital_scope = { region = world_westeros }
+		}
+		if = {
+			limit = { NOT = { society_member_of = ae_unbroken_oath } }
+			clr_character_flag = tournament_has_ended
+			letter_event = { id = 70086 days = 7 }
+		}
+		any_realm_lord = {
+			limit = {
+				higher_tier_than = BARON
+				is_adult = yes
+				NOT = { society_member_of = ae_unbroken_oath }
+				NOT = { trait = dragon }
+				NOT = { trait = white_walker }
+				trait = knight
+				OR = {
+					trait = skilled_warrior
+					trait = master_warrior
+				}
+			}
+			letter_event = { id = tourney.2 }
+		}
+	}
+}
+# Leva o menino de volta para a casa do pai ou da mae que governa. Escopo do menino
+ko_go_home_effect = {
+	hidden_effect = {
+		if = {
+			limit = {
+				is_alive = yes
+				prisoner = no
+				is_ruler = no
+				father = { is_alive = yes is_ruler = yes prisoner = no }
+			}
+			father = { save_event_target_as = ko_home_lord }
+			if = {
+				limit = { NOT = { host = { character = event_target:ko_home_lord } } }
+				move_character = event_target:ko_home_lord
+			}
+		}
+		else_if = {
+			limit = {
+				is_alive = yes
+				prisoner = no
+				is_ruler = no
+				mother = { is_alive = yes is_ruler = yes prisoner = no }
+			}
+			mother = { save_event_target_as = ko_home_lord }
+			if = {
+				limit = { NOT = { host = { character = event_target:ko_home_lord } } }
+				move_character = event_target:ko_home_lord
+			}
+		}
+	}
+}
+# O menino passa a servir ao mestre. Escopo do menino; event_target:ko_master
+ko_enter_service_effect = {
+	set_guardian = event_target:ko_master
+	if = {
+		limit = { age = 11 }
+		add_trait = squire
+	}
+	else = { add_character_modifier = { name = ko_page years = 6 } }
+	hidden_effect = { ko_bond_init_effect = yes }
+	opinion = { who = event_target:ko_master modifier = opinion_happy_with_guardian years = 5 }
+}

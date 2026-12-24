@@ -1,0 +1,894 @@
+# Casamento Roxo (AGOT Enhancement)
+# Comeca quando o Trono aceita Margaery (clash_of_kings.21, opcao A) e so vale para Joffrey. Uma vez por partida.
+# Nada roda por pulso: cada passo chama o seguinte e confere se quem importa segue vivo.
+namespace = clash_of_kings
+
+# Joffrey: que festa sera
+character_event = {
+	id = clash_of_kings.600
+	desc = EVTDESCclash_of_kings.600
+	picture = GFX_evt_margaery
+	is_triggered_only = yes
+	trigger = {
+		pw_king_ready_trigger = yes
+		NOT = { has_global_flag = purple_wedding }
+	}
+	immediate = { set_global_flag = purple_wedding }
+	option = { # anoes em justa, para rir do tio
+		name = EVTOPTAclash_of_kings.600
+		ai_chance = {
+			factor = 60
+			modifier = { factor = 1.5 trait = cruel }
+			modifier = { factor = 0.3 trait = kind }
+		}
+		prestige = 25
+		custom_tooltip = { text = TOOLTIPAclash_of_kings.600 }
+		c_5190 = {
+			if = {
+				limit = { is_alive = yes }
+				opinion = { who = ROOT modifier = opinion_angry years = 5 }
+			}
+		}
+		hidden_tooltip = {
+			set_character_flag = pw_mocked
+			pw_plan_feast_effect = yes
+		}
+	}
+	option = { # honra os Tyrell
+		name = EVTOPTBclash_of_kings.600
+		trigger = { wealth = 100 }
+		ai_chance = {
+			factor = 25
+			modifier = { factor = 0.4 trait = cruel }
+			modifier = { factor = 2 trait = kind }
+		}
+		wealth = -100
+		prestige = 50
+		custom_tooltip = { text = TOOLTIPBclash_of_kings.600 }
+		k_reach = {
+			holder_scope = { opinion = { who = ROOT modifier = opinion_grateful years = 2 } }
+		}
+		hidden_tooltip = {
+			set_character_flag = pw_honoured
+			pw_plan_feast_effect = yes
+		}
+	}
+	option = { # provadores e guardas
+		name = EVTOPTCclash_of_kings.600
+		ai_chance = {
+			factor = 15
+			modifier = { factor = 2 trait = craven }
+			modifier = { factor = 3 trait = paranoid }
+		}
+		prestige = -25
+		custom_tooltip = { text = TOOLTIPCclash_of_kings.600 }
+		hidden_tooltip = {
+			set_character_flag = pw_tasters
+			pw_plan_feast_effect = yes
+		}
+	}
+}
+
+# Olenna: o que fazer com o noivo da neta
+character_event = {
+	id = clash_of_kings.601
+	desc = EVTDESCclash_of_kings.601
+	picture = GFX_evt_margaery
+	is_triggered_only = yes
+	trigger = {
+		pw_olenna_ready_trigger = yes
+		FROM = { pw_king_ready_trigger = yes }
+	}
+	option = {
+		name = EVTOPTAclash_of_kings.601
+		ai_chance = {
+			factor = 60
+			modifier = { factor = 1.5 FROM = { trait = cruel } }
+			modifier = { factor = 1.2 FROM = { has_character_flag = pw_mocked } }
+			modifier = { factor = 0.4 FROM = { has_character_flag = pw_honoured } }
+			modifier = { factor = 0.7 FROM = { has_character_flag = pw_tasters } }
+		}
+		hidden_tooltip = {
+			FROM = { character_event = { id = clash_of_kings.603 days = 15 } }
+		}
+	}
+	option = {
+		name = EVTOPTBclash_of_kings.601
+		ai_chance = { factor = 35 }
+		hidden_tooltip = { FROM = { character_event = { id = clash_of_kings.604 days = 15 } } }
+	}
+}
+
+# Mace, se for de um jogador: a mae pede licenca
+character_event = {
+	id = clash_of_kings.602
+	desc = EVTDESCclash_of_kings.602
+	picture = GFX_evt_margaery
+	is_triggered_only = yes
+	trigger = {
+		has_landed_title = k_reach
+		c_6288 = { pw_olenna_ready_trigger = yes }
+		FROM = { pw_king_ready_trigger = yes }
+	}
+	option = {
+		name = EVTOPTAclash_of_kings.602
+		ai_chance = { factor = 50 }
+		custom_tooltip = { text = TOOLTIPAclash_of_kings.602 }
+		hidden_tooltip = {
+			FROM = { character_event = { id = clash_of_kings.603 days = 15 } }
+		}
+	}
+	option = {
+		name = EVTOPTBclash_of_kings.602
+		ai_chance = { factor = 50 }
+		custom_tooltip = { text = TOOLTIPBclash_of_kings.602 }
+		hidden_tooltip = { FROM = { character_event = { id = clash_of_kings.604 days = 15 } } }
+	}
+}
+
+# Joffrey: a festa, com veneno na taca
+character_event = {
+	id = clash_of_kings.603
+	title = EVTTITLEclash_of_kings.603
+	desc = {
+		text = EVTDESCAclash_of_kings.603
+		trigger = { has_character_flag = pw_mocked }
+	}
+	desc = {
+		text = EVTDESCBclash_of_kings.603
+		trigger = { NOT = { has_character_flag = pw_mocked } }
+	}
+	picture = GFX_evt_feast
+	is_triggered_only = yes
+	trigger = { pw_king_ready_trigger = yes }
+	option = {
+		name = EVTOPTAclash_of_kings.603
+		ai_chance = { factor = 40 }
+		hidden_tooltip = { pw_drink_effect = yes }
+	}
+	option = { # o tio serve o vinho, e a culpa cai nele
+		name = EVTOPTBclash_of_kings.603
+		trigger = { c_5190 = { pw_tyrion_ready_trigger = yes } }
+		ai_chance = {
+			factor = 50
+			modifier = { factor = 1.5 trait = cruel }
+		}
+		prestige = 10
+		custom_tooltip = { text = TOOLTIPBclash_of_kings.603 }
+		hidden_tooltip = {
+			c_5190 = { set_character_flag = pw_cupbearer }
+			pw_drink_effect = yes
+		}
+	}
+	option = { # larga a taca
+		name = EVTOPTCclash_of_kings.603
+		ai_chance = {
+			factor = 5
+			modifier = { factor = 3 trait = paranoid }
+			modifier = { factor = 2 trait = temperate }
+		}
+		prestige = -50
+		k_reach = {
+			holder_scope = { opinion = { who = ROOT modifier = opinion_angry years = 3 } }
+		}
+		hidden_tooltip = { character_event = { id = clash_of_kings.605 days = 1 } }
+	}
+}
+
+# Joffrey: a festa sem veneno
+character_event = {
+	id = clash_of_kings.604
+	title = EVTTITLEclash_of_kings.603
+	desc = EVTDESCclash_of_kings.604
+	picture = GFX_evt_feast
+	is_triggered_only = yes
+	trigger = { pw_king_ready_trigger = yes }
+	option = { # a corte ve a rainha ao lado dele
+		name = EVTOPTAclash_of_kings.604
+		ai_chance = { factor = 60 }
+		prestige = 100
+		k_reach = {
+			holder_scope = { opinion = { who = ROOT modifier = opinion_very_grateful years = 5 } }
+		}
+	}
+	option = { # pao para o povo
+		name = EVTOPTBclash_of_kings.604
+		trigger = { wealth = 50 }
+		ai_chance = {
+			factor = 40
+			modifier = { factor = 0.2 trait = cruel }
+		}
+		wealth = -50
+		piety = 75
+		prestige = 50
+	}
+	after = {
+		hidden_tooltip = {
+			clr_character_flag = pw_mocked
+			clr_character_flag = pw_honoured
+			clr_character_flag = pw_tasters
+		}
+	}
+}
+
+# Joffrey sobreviveu: quem paga
+character_event = {
+	id = clash_of_kings.605
+	desc = EVTDESCclash_of_kings.605
+	picture = GFX_evt_throne_room
+	is_triggered_only = yes
+	trigger = { pw_king_ready_trigger = yes }
+	option = {
+		name = EVTOPTAclash_of_kings.605
+		trigger = { c_5190 = { pw_tyrion_ready_trigger = yes } }
+		ai_chance = { factor = 70 }
+		custom_tooltip = { text = TOOLTIPAclash_of_kings.606 }
+		hidden_tooltip = { pw_accuse_tyrion_effect = yes }
+	}
+	option = {
+		name = EVTOPTBclash_of_kings.605
+		trigger = {
+			c_6288 = { is_alive = yes }
+			k_reach = { holder_scope = { dynasty = 253 } }
+		}
+		ai_chance = { factor = 15 }
+		custom_tooltip = { text = TOOLTIPBclash_of_kings.606 }
+		hidden_tooltip = { pw_accuse_tyrells_effect = yes }
+	}
+	option = {
+		name = EVTOPTCclash_of_kings.605
+		ai_chance = { factor = 15 }
+		prestige = -50
+	}
+	after = {
+		hidden_tooltip = {
+			c_5190 = { clr_character_flag = pw_cupbearer }
+			clr_character_flag = pw_mocked
+			clr_character_flag = pw_honoured
+			clr_character_flag = pw_tasters
+		}
+	}
+}
+
+# Cersei: o rei morreu
+character_event = {
+	id = clash_of_kings.606
+	desc = {
+		text = EVTDESCAclash_of_kings.606
+		trigger = { c_5190 = { has_character_flag = pw_cupbearer } }
+	}
+	desc = {
+		text = EVTDESCBclash_of_kings.606
+		trigger = { c_5190 = { NOT = { has_character_flag = pw_cupbearer } } }
+	}
+	picture = GFX_evt_throne_room
+	is_triggered_only = yes
+	trigger = {
+		character = 4190
+		e_iron_throne = { has_holder = yes }
+	}
+	option = {
+		name = EVTOPTAclash_of_kings.606
+		trigger = { c_5190 = { pw_tyrion_ready_trigger = yes } }
+		ai_chance = {
+			factor = 90
+			modifier = { factor = 2 c_5190 = { has_character_flag = pw_cupbearer } }
+		}
+		custom_tooltip = { text = TOOLTIPAclash_of_kings.606 }
+		hidden_tooltip = { pw_accuse_tyrion_effect = yes }
+	}
+	option = {
+		name = EVTOPTBclash_of_kings.606
+		trigger = {
+			c_6288 = { is_alive = yes }
+			k_reach = { holder_scope = { dynasty = 253 } }
+		}
+		ai_chance = { factor = 5 }
+		custom_tooltip = { text = TOOLTIPBclash_of_kings.606 }
+		hidden_tooltip = { pw_accuse_tyrells_effect = yes }
+	}
+	option = {
+		name = EVTOPTCclash_of_kings.606
+		ai_chance = { factor = 5 }
+		piety = 25
+	}
+	after = {
+		hidden_tooltip = { c_5190 = { clr_character_flag = pw_cupbearer } }
+	}
+}
+
+# Tywin, ou o rei: o que fazer com Tyrion
+character_event = {
+	id = clash_of_kings.607
+	desc = {
+		text = EVTDESCAclash_of_kings.607
+		trigger = { character = 190 }
+	}
+	desc = {
+		text = EVTDESCBclash_of_kings.607
+		trigger = { NOT = { character = 190 } }
+	}
+	picture = GFX_evt_tyrion
+	is_triggered_only = yes
+	trigger = {
+		pw_throne_trigger = yes
+		c_5190 = { is_alive = yes prisoner = yes is_ruler = no }
+	}
+	immediate = { save_event_target_as = pw_judge }
+	option = { # julgamento
+		name = EVTOPTAclash_of_kings.607
+		ai_chance = { factor = 75 }
+		custom_tooltip = { text = TOOLTIPAclash_of_kings.607 }
+		hidden_tooltip = { c_5190 = { character_event = { id = clash_of_kings.608 days = 14 } } }
+	}
+	option = { # a Muralha, sem julgamento
+		name = EVTOPTBclash_of_kings.607
+		ai_chance = {
+			factor = 20
+			modifier = { factor = 2 trait = kind }
+		}
+		custom_tooltip = { text = TOOLTIPBclash_of_kings.607 }
+		hidden_tooltip = { pw_wall_effect = yes }
+	}
+	option = { # solta
+		name = EVTOPTCclash_of_kings.607
+		ai_chance = {
+			factor = 5
+			modifier = { factor = 3 trait = just }
+		}
+		prestige = -50
+		c_5190 = {
+			prisoner = no
+			opinion = { who = ROOT modifier = opinion_very_grateful years = 10 }
+		}
+		c_4190 = {
+			if = {
+				limit = { is_alive = yes NOT = { character = ROOT } }
+				opinion = { who = ROOT modifier = opinion_vengeance }
+			}
+		}
+	}
+}
+
+# Tyrion: os juizes ja decidiram
+character_event = {
+	id = clash_of_kings.608
+	desc = EVTDESCclash_of_kings.608
+	picture = GFX_evt_tyrion
+	is_triggered_only = yes
+	trigger = {
+		character = 5190
+		prisoner = yes
+		is_ruler = no
+		pw_throne_trigger = yes
+	}
+	immediate = {
+		c_1230 = { # Gregor
+			if = {
+				limit = { is_alive = yes prisoner = no is_incapable = no ai = yes }
+				save_event_target_as = pw_champion
+			}
+		}
+	}
+	option = { # julgamento por combate
+		name = EVTOPTAclash_of_kings.608
+		ai_chance = {
+			factor = 75
+			modifier = { factor = 1.5 trait = proud }
+		}
+		hidden_tooltip = {
+			if = {
+				limit = {
+					event_target:pw_champion = { is_alive = yes }
+					c_3001 = { pw_oberyn_ready_trigger = yes }
+					k_dorne = { holder_scope = { NOT = { war_with = event_target:pw_judge } } }
+				}
+				k_dorne = { holder_scope = { letter_event = { id = clash_of_kings.609 days = 5 } } }
+			}
+			else = { # ninguem luta por ele
+				set_character_flag = pw_no_champion
+				pw_check_judge_effect = yes
+				event_target:pw_judge = { character_event = { id = clash_of_kings.611 days = 7 } }
+			}
+		}
+	}
+	option = { # confessa e veste o negro
+		name = EVTOPTBclash_of_kings.608
+		ai_chance = {
+			factor = 25
+			modifier = { factor = 0.5 trait = proud }
+		}
+		hidden_tooltip = { pw_wall_effect = yes }
+	}
+}
+
+# Senhor de Dorne: Oberyn quer lutar contra Gregor
+letter_event = {
+	id = clash_of_kings.609
+	desc = EVTDESCclash_of_kings.609
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAclash_of_kings.609
+		ai_chance = {
+			factor = 85
+			modifier = { factor = 0.6 trait = patient }
+		}
+		custom_tooltip = { text = TOOLTIPAclash_of_kings.609 }
+		hidden_tooltip = { character_event = { id = clash_of_kings.610 days = 10 } }
+	}
+	option = {
+		name = EVTOPTBclash_of_kings.609
+		ai_chance = { factor = 15 }
+		c_3001 = {
+			if = {
+				limit = { is_alive = yes }
+				opinion = { who = ROOT modifier = opinion_angry years = 5 }
+			}
+		}
+		hidden_tooltip = {
+			c_5190 = { set_character_flag = pw_no_champion }
+			pw_check_judge_effect = yes
+			event_target:pw_judge = { character_event = { id = clash_of_kings.611 days = 7 } }
+		}
+	}
+}
+
+# O combate (escondido, no senhor de Dorne)
+character_event = {
+	id = clash_of_kings.610
+	is_triggered_only = yes
+	hide_window = yes
+	trigger = { c_5190 = { is_alive = yes prisoner = yes } }
+	immediate = {
+		c_3001 = { save_event_target_as = pw_viper }
+		pw_check_judge_effect = yes
+		if = {
+			limit = {
+				c_3001 = { pw_oberyn_ready_trigger = yes }
+				event_target:pw_champion = { is_alive = yes prisoner = no }
+			}
+			random_list = {
+				30 = { # Oberyn vence
+					c_5190 = { set_character_flag = pw_innocent }
+					event_target:pw_champion = { death = { death_reason = death_duel_trial_by_combat killer = event_target:pw_viper } }
+				}
+				25 = { # Oberyn cai, e a lanca envenenada leva Gregor
+					character_event = { id = clash_of_kings.613 days = 5 }
+					c_3001 = { death = { death_reason = death_duel_trial_by_combat killer = event_target:pw_champion } }
+					event_target:pw_champion = { death = { death_reason = death_duel_poison killer = event_target:pw_viper } }
+				}
+				45 = { # Oberyn cai
+					character_event = { id = clash_of_kings.613 days = 5 }
+					event_target:pw_champion = { add_trait = wounded }
+					c_3001 = { death = { death_reason = death_duel_trial_by_combat killer = event_target:pw_champion } }
+				}
+			}
+		}
+		else = { c_5190 = { set_character_flag = pw_no_champion } }
+		if = {
+			limit = { c_5190 = { has_character_flag = pw_innocent } }
+			event_target:pw_judge = { character_event = { id = clash_of_kings.612 days = 1 } }
+		}
+		else = { event_target:pw_judge = { character_event = { id = clash_of_kings.611 days = 1 } } }
+	}
+	option = { name = OK }
+}
+
+# Juiz: culpado
+character_event = {
+	id = clash_of_kings.611
+	desc = {
+		text = EVTDESCAclash_of_kings.611
+		trigger = { c_5190 = { has_character_flag = pw_no_champion } }
+	}
+	desc = {
+		text = EVTDESCBclash_of_kings.611
+		trigger = { c_5190 = { NOT = { has_character_flag = pw_no_champion } } }
+	}
+	picture = GFX_evt_into_the_dungeon
+	is_triggered_only = yes
+	trigger = {
+		pw_throne_trigger = yes
+		c_5190 = { is_alive = yes prisoner = yes is_ruler = no }
+	}
+	option = { # morte
+		name = EVTOPTAclash_of_kings.611
+		ai_chance = {
+			factor = 75
+			modifier = { factor = 0.4 trait = kind }
+		}
+		custom_tooltip = { text = TOOLTIPAclash_of_kings.611 }
+		c_5190 = {
+			if = {
+				limit = { NOT = { trait = disinherited } }
+				add_trait = disinherited
+			}
+		}
+		hidden_tooltip = {
+			c_5190 = {
+				set_character_flag = pw_guilty
+				character_event = { id = clash_of_kings.617 days = 7 }
+			}
+		}
+	}
+	option = { # a Muralha
+		name = EVTOPTBclash_of_kings.611
+		ai_chance = {
+			factor = 20
+			modifier = { factor = 2 trait = kind }
+		}
+		custom_tooltip = { text = TOOLTIPBclash_of_kings.607 }
+		hidden_tooltip = { pw_wall_effect = yes }
+	}
+	option = { # cela para sempre
+		name = EVTOPTCclash_of_kings.611
+		ai_chance = { factor = 5 }
+		prestige = -25
+		c_5190 = {
+			if = {
+				limit = { NOT = { trait = disinherited } }
+				add_trait = disinherited
+			}
+		}
+	}
+	after = {
+		hidden_tooltip = { c_5190 = { clr_character_flag = pw_no_champion } }
+	}
+}
+
+# Juiz: os deuses o inocentaram
+character_event = {
+	id = clash_of_kings.612
+	desc = EVTDESCclash_of_kings.612
+	picture = GFX_evt_tyrion
+	is_triggered_only = yes
+	trigger = {
+		pw_throne_trigger = yes
+		c_5190 = { is_alive = yes prisoner = yes is_ruler = no }
+	}
+	option = {
+		name = EVTOPTAclash_of_kings.612
+		ai_chance = { factor = 85 }
+		piety = 50
+		c_5190 = { prisoner = no }
+		k_dorne = {
+			holder_scope = {
+				prestige = 100
+				opinion = { who = ROOT modifier = opinion_grateful years = 5 }
+			}
+		}
+	}
+	option = { # quebra a sentenca
+		name = EVTOPTBclash_of_kings.612
+		ai_chance = {
+			factor = 15
+			modifier = { factor = 2 trait = ruthless }
+			modifier = { factor = 0.2 trait = honorable }
+		}
+		piety = -100
+		prestige = -100
+		k_dorne = {
+			holder_scope = { opinion = { who = ROOT modifier = opinion_betrayed years = 10 } }
+		}
+		hidden_tooltip = {
+			change_variable = { which = "dishonorable" value = 20 }
+			character_event = { id = maintenance.3 }
+		}
+	}
+	after = {
+		hidden_tooltip = { c_5190 = { clr_character_flag = pw_innocent } }
+	}
+}
+
+# Senhor de Dorne: Oberyn morreu
+character_event = {
+	id = clash_of_kings.613
+	desc = EVTDESCclash_of_kings.613
+	picture = GFX_evt_bloody_man
+	is_triggered_only = yes
+	trigger = { has_landed_title = k_dorne }
+	option = { # justica
+		name = EVTOPTAclash_of_kings.613
+		ai_chance = { factor = 60 }
+		custom_tooltip = { text = TOOLTIPAclash_of_kings.613 }
+		hidden_tooltip = {
+			e_iron_throne = { holder_scope = { letter_event = { id = clash_of_kings.614 days = 7 } } }
+			character_event = { id = dornish_plan.1 days = 60 }
+		}
+	}
+	option = { # luto e paciencia
+		name = EVTOPTBclash_of_kings.613
+		ai_chance = {
+			factor = 30
+			modifier = { factor = 1.5 trait = patient }
+		}
+		piety = 50
+		e_iron_throne = {
+			holder_scope = { reverse_opinion = { who = ROOT modifier = opinion_angry years = 10 } }
+		}
+		hidden_tooltip = { character_event = { id = dornish_plan.1 days = 60 } }
+	}
+	option = { # contra o Trono
+		name = EVTOPTCclash_of_kings.613
+		ai_chance = {
+			factor = 10
+			modifier = { factor = 2 trait = wroth }
+			modifier = { factor = 0.3 trait = patient }
+		}
+		prestige = 50
+		custom_tooltip = { text = TOOLTIPCclash_of_kings.613 }
+		hidden_tooltip = { pw_against_throne_effect = yes }
+	}
+}
+
+# Trono: Dorne quer a cabeca de Gregor
+letter_event = {
+	id = clash_of_kings.614
+	desc = EVTDESCclash_of_kings.614
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAclash_of_kings.614
+		ai_chance = { factor = 75 }
+		custom_tooltip = { text = TOOLTIPAclash_of_kings.614 }
+		FROM = { opinion = { who = ROOT modifier = opinion_grateful years = 5 } }
+		hidden_tooltip = {
+			c_1230 = {
+				if = {
+					limit = { is_alive = yes ai = yes }
+					death = { death_reason = death_execution killer = ROOT }
+				}
+			}
+		}
+	}
+	option = {
+		name = EVTOPTBclash_of_kings.614
+		ai_chance = {
+			factor = 25
+			modifier = { factor = 1.5 trait = proud }
+		}
+		custom_tooltip = { text = TOOLTIPBclash_of_kings.614 }
+		hidden_tooltip = { FROM = { pw_against_throne_effect = yes } }
+	}
+}
+
+# Senhor da Campina: a Coroa acusa Olenna
+letter_event = {
+	id = clash_of_kings.615
+	desc = EVTDESCclash_of_kings.615
+	is_triggered_only = yes
+	option = { # jura inocencia e paga
+		name = EVTOPTAclash_of_kings.615
+		trigger = { wealth = 100 }
+		ai_chance = { factor = 45 }
+		e_iron_throne = { holder_scope = { wealth = 100 } }
+		wealth = -100
+		prestige = -50
+		hidden_tooltip = { clr_character_flag = pw_accused }
+	}
+	option = { # entrega a mae
+		name = EVTOPTBclash_of_kings.615
+		trigger = { c_6288 = { pw_olenna_ready_trigger = yes } }
+		ai_chance = { factor = 5 }
+		prestige = -100
+		e_iron_throne = { holder_scope = { c_6288 = { imprison = PREV } } }
+		hidden_tooltip = { clr_character_flag = pw_accused }
+	}
+	option = { # desafia
+		name = EVTOPTCclash_of_kings.615
+		ai_chance = { factor = 50 }
+		prestige = 50
+		custom_tooltip = { text = TOOLTIPCclash_of_kings.615 }
+		hidden_tooltip = { pw_against_throne_effect = yes }
+	}
+}
+
+# Senhor da Campina: e agora, com o novo rei
+character_event = {
+	id = clash_of_kings.616
+	desc = EVTDESCclash_of_kings.616
+	picture = GFX_evt_margaery
+	is_triggered_only = yes
+	trigger = {
+		has_landed_title = k_reach
+		NOT = { has_character_flag = pw_accused }
+		NOT = { has_character_flag = against_king }
+		e_iron_throne = {
+			has_holder = yes
+			holder_scope = {
+				ae_crown_family_trigger = yes
+				NOT = { character = ROOT }
+			}
+		}
+	}
+	option = { # o pacto continua
+		name = EVTOPTAclash_of_kings.616
+		ai_chance = { factor = 85 }
+		custom_tooltip = { text = TOOLTIPAclash_of_kings.616 }
+		e_iron_throne = {
+			holder_scope = {
+				reverse_opinion = { who = ROOT modifier = opinion_loyal_to_crown years = 10 }
+				opinion = { who = ROOT modifier = opinion_loyal_to_crown years = 10 }
+				hidden_tooltip = { add_alliance = { who = ROOT years = 10 } }
+			}
+		}
+		hidden_tooltip = { # Cersei e o Alto Pardal
+			c_4190 = {
+				if = {
+					limit = { is_alive = yes }
+					character_event = { id = queens_trial.1 days = 150 }
+				}
+			}
+		}
+	}
+	option = { # leva Margaery para casa
+		name = EVTOPTBclash_of_kings.616
+		ai_chance = { factor = 15 }
+		custom_tooltip = { text = TOOLTIPBclash_of_kings.616 }
+		hidden_tooltip = {
+			clr_character_flag = supporting_king
+			set_character_flag = neutral
+			c_7253 = {
+				if = {
+					limit = { is_alive = yes is_ruler = no is_married = no prisoner = no }
+					move_character = ROOT
+				}
+			}
+		}
+	}
+}
+
+# Tyrion: a ultima noite
+character_event = {
+	id = clash_of_kings.617
+	desc = EVTDESCclash_of_kings.617
+	picture = GFX_evt_into_the_dungeon
+	is_triggered_only = yes
+	trigger = {
+		character = 5190
+		prisoner = yes
+		is_ruler = no
+		has_character_flag = pw_guilty
+		pw_throne_trigger = yes
+	}
+	option = { # a torre da Mao primeiro
+		name = EVTOPTAclash_of_kings.617
+		trigger = {
+			event_target:pw_judge = { character = 190 is_alive = yes }
+			OR = {
+				c_3190 = { pw_rescuer_ready_trigger = yes }
+				c_696969101 = { pw_rescuer_ready_trigger = yes }
+			}
+		}
+		ai_chance = { factor = 55 }
+		hidden_tooltip = {
+			if = {
+				limit = { c_190 = { ai = no } }
+				c_190 = { character_event = { id = clash_of_kings.618 } }
+			}
+			else = {
+				pw_tyrion_flees_effect = yes
+				pw_kill_tywin_effect = yes
+			}
+		}
+	}
+	option = { # so foge
+		name = EVTOPTBclash_of_kings.617
+		trigger = {
+			OR = {
+				c_3190 = { pw_rescuer_ready_trigger = yes }
+				c_696969101 = { pw_rescuer_ready_trigger = yes }
+			}
+		}
+		ai_chance = { factor = 25 }
+		hidden_tooltip = { pw_tyrion_flees_effect = yes }
+	}
+	option = { # ninguem veio
+		name = EVTOPTCclash_of_kings.617
+		ai_chance = { factor = 20 }
+		hidden_tooltip = {
+			clr_character_flag = pw_guilty
+			e_iron_throne = {
+				holder_scope = {
+					c_5190 = { death = { death_reason = death_execution killer = PREV } }
+				}
+			}
+		}
+	}
+}
+
+# Tywin de um jogador: Tyrion esta a porta, com uma besta
+character_event = {
+	id = clash_of_kings.618
+	desc = EVTDESCclash_of_kings.618
+	picture = GFX_evt_tyrion
+	is_triggered_only = yes
+	trigger = { character = 190 }
+	option = { # chama os guardas
+		name = EVTOPTAclash_of_kings.618
+		custom_tooltip = { text = TOOLTIPAclash_of_kings.618 }
+		hidden_tooltip = {
+			random_list = {
+				50 = {
+					pw_tyrion_flees_effect = yes
+					pw_kill_tywin_effect = yes
+				}
+				50 = {
+					add_trait = wounded
+					c_5190 = { death = { death_reason = death_execution killer = ROOT } }
+				}
+			}
+		}
+	}
+	option = { # deixa ir
+		name = EVTOPTBclash_of_kings.618
+		prestige = -150
+		custom_tooltip = { text = TOOLTIPBclash_of_kings.618 }
+		hidden_tooltip = { pw_tyrion_flees_effect = yes }
+	}
+}
+
+# Trono: a cela vazia
+character_event = {
+	id = clash_of_kings.619
+	desc = {
+		text = EVTDESCAclash_of_kings.619
+		trigger = { c_190 = { is_alive = no } }
+	}
+	desc = {
+		text = EVTDESCBclash_of_kings.619
+		trigger = { c_190 = { is_alive = yes } }
+	}
+	picture = GFX_evt_into_the_dungeon
+	is_triggered_only = yes
+	trigger = { pw_throne_trigger = yes }
+	option = { # preco pela cabeca
+		name = EVTOPTAclash_of_kings.619
+		trigger = { wealth = 100 }
+		ai_chance = { factor = 80 }
+		wealth = -100
+		custom_tooltip = { text = TOOLTIPAclash_of_kings.619 }
+		hidden_tooltip = {
+			random = {
+				chance = 20
+				character_event = { id = clash_of_kings.620 days = 180 random = 180 }
+			}
+		}
+	}
+	option = {
+		name = EVTOPTBclash_of_kings.619
+		ai_chance = { factor = 20 }
+		prestige = -50
+	}
+}
+
+# Trono: Tyrion foi trazido de volta
+character_event = {
+	id = clash_of_kings.620
+	desc = EVTDESCclash_of_kings.620
+	picture = GFX_evt_tyrion
+	is_triggered_only = yes
+	trigger = {
+		has_landed_title = e_iron_throne
+		pw_throne_trigger = yes
+		c_5190 = {
+			is_alive = yes
+			is_ruler = no
+			prisoner = no
+			has_character_flag = pw_fugitive
+			NOT = { trait = nightswatch }
+		}
+	}
+	option = { # cela
+		name = EVTOPTAclash_of_kings.620
+		ai_chance = { factor = 30 }
+		c_5190 = { imprison = ROOT }
+	}
+	option = { # cadafalso
+		name = EVTOPTBclash_of_kings.620
+		ai_chance = { factor = 70 }
+		c_5190 = { death = { death_reason = death_execution killer = ROOT } }
+	}
+	after = {
+		hidden_tooltip = { c_5190 = { clr_character_flag = pw_fugitive } }
+	}
+}

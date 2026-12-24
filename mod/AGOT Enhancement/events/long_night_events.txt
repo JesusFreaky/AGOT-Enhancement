@@ -1,0 +1,788 @@
+# A Longa Noite (AGOT Enhancement)
+# Comeca no dono de d_winter, que tambem entrega cada etapa a quem estiver no comando da Patrulha naquele dia
+# A invasao continua sendo a do AGOT, com a regra white_walkers. Desligada, nada disto roda
+namespace = long_night
+
+# Dono de d_winter, escondido: comeca quando os Outros avancam
+character_event = {
+	id = long_night.1
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		has_landed_title = d_winter
+		NOT = { has_global_flag = long_night }
+		NOT = { has_game_rule = { name = white_walkers value = off } }
+		NOT = { year = 8306 }
+	}
+	immediate = {
+		if = {
+			limit = { ln_night_trigger = yes d_nightswatch = { has_holder = yes holder_scope = { ln_commander_trigger = yes } } }
+			set_global_flag = long_night
+			d_nightswatch = {
+				set_variable = { which = ln_ready value = 0 }
+				set_variable = { which = ln_neglect value = 0 }
+				holder_scope = { character_event = { id = long_night.2 days = 1 } }
+			}
+			character_event = { id = long_night.91 days = 80 }
+			character_event = { id = long_night.92 days = 130 }
+			character_event = { id = long_night.93 days = 190 }
+			character_event = { id = long_night.94 days = 250 }
+		}
+		else = { character_event = { id = long_night.1 days = 60 } }
+	}
+}
+
+# Escondidos: a etapa vai para quem comanda no dia
+character_event = {
+	id = long_night.91
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = { d_nightswatch = { if = { limit = { has_holder = yes } holder_scope = { character_event = { id = long_night.4 days = 0 } } } } }
+}
+character_event = {
+	id = long_night.92
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = { d_nightswatch = { if = { limit = { has_holder = yes } holder_scope = { character_event = { id = long_night.5 days = 0 } } } } }
+}
+character_event = {
+	id = long_night.93
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = { d_nightswatch = { if = { limit = { has_holder = yes } holder_scope = { character_event = { id = long_night.7 days = 0 } } } } }
+}
+character_event = {
+	id = long_night.94
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = { d_nightswatch = { if = { limit = { has_holder = yes } holder_scope = { character_event = { id = long_night.9 days = 0 } } } } }
+}
+
+# Senhor Comandante: o que mandar ao sul
+character_event = {
+	id = long_night.2
+	desc = EVTDESClong_night.2
+	picture = GFX_evt_the_wall
+	is_triggered_only = yes
+	trigger = { ln_before_fall_trigger = yes }
+	option = {
+		name = EVTOPTAlong_night.2
+		ai_chance = { factor = 35 }
+		custom_tooltip = { text = TOOLTIPAlong_night.2 }
+		hidden_tooltip = { set_global_flag = ln_proof_hand }
+	}
+	option = {
+		name = EVTOPTBlong_night.2
+		ai_chance = {
+			factor = 25
+			modifier = { factor = 2 trait = brave }
+		}
+		wealth = -50
+		custom_tooltip = { text = TOOLTIPBlong_night.2 }
+		hidden_tooltip = { set_global_flag = ln_proof_wight }
+		ln_neglect_effect = yes
+	}
+	option = {
+		name = EVTOPTClong_night.2
+		ai_chance = { factor = 40 }
+		prestige = 50
+		custom_tooltip = { text = TOOLTIPClong_night.2 }
+	}
+	after = {
+		hidden_tooltip = {
+			k_north = { ln_letter_effect = yes }
+			k_riverlands = { ln_letter_effect = yes }
+			k_vale = { ln_letter_effect = yes }
+			k_westerlands = { ln_letter_effect = yes }
+			k_stormlands = { ln_letter_effect = yes }
+			k_reach = { ln_letter_effect = yes }
+			k_dorne = { ln_letter_effect = yes }
+			e_iron_isles = { ln_letter_effect = yes }
+			e_iron_throne = { ln_letter_effect = yes }
+			c_77041 = {
+				if = {
+					limit = { has_global_flag = second_dance ln_lord_trigger = yes NOT = { has_character_flag = ln_asked } }
+					set_character_flag = ln_asked
+					letter_event = { id = long_night.8 days = 60 }
+				}
+			}
+		}
+	}
+}
+
+# Escondido: a carta espera se outra cadeia ocupa este senhor, para nao passar de 3 janelas por mes
+character_event = {
+	id = long_night.11
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = { ln_lord_trigger = yes NOT = { has_global_flag = ln_wall_fell } }
+	immediate = {
+		if = {
+			limit = { ln_busy_trigger = yes }
+			character_event = { id = long_night.11 days = 30 }
+		}
+		else = { letter_event = { id = long_night.3 } }
+	}
+}
+
+# Cada grande senhor: acreditar ou nao
+letter_event = {
+	id = long_night.3
+	picture = GFX_evt_the_wall
+	is_triggered_only = yes
+	desc = {
+		text = EVTDESCAlong_night.3
+		trigger = { has_global_flag = ln_proof_wight }
+	}
+	desc = {
+		text = EVTDESCBlong_night.3
+		trigger = { has_global_flag = ln_proof_hand NOT = { has_global_flag = ln_proof_wight } }
+	}
+	desc = {
+		text = EVTDESCClong_night.3
+		trigger = { NOT = { has_global_flag = ln_proof_hand } NOT = { has_global_flag = ln_proof_wight } }
+	}
+	trigger = { ln_lord_trigger = yes NOT = { has_global_flag = ln_wall_fell } }
+	option = {
+		name = EVTOPTAlong_night.3
+		ai_chance = {
+			factor = 25
+			modifier = { factor = 2.5 has_global_flag = ln_proof_wight }
+			modifier = { factor = 1.5 has_global_flag = ln_proof_hand }
+			modifier = { factor = 2 OR = { religion = rhllor religion = old_gods trait = zealous } }
+			modifier = { factor = 2.5 has_landed_title = k_north }
+			modifier = { factor = 0.3 war = yes }
+			modifier = { factor = 0.4 trait = cynical }
+		}
+		wealth = -50
+		custom_tooltip = { text = TOOLTIPAlong_night.3 }
+		add_character_modifier = { name = ln_men_north duration = 1095 }
+		ln_ready_effect = yes
+		hidden_tooltip = {
+			set_character_flag = ln_helped
+			d_nightswatch = { if = { limit = { has_holder = yes } holder_scope = { opinion = { who = ROOT modifier = opinion_very_grateful years = 20 } } } }
+		}
+	}
+	option = {
+		name = EVTOPTBlong_night.3
+		ai_chance = {
+			factor = 25
+			modifier = { factor = 2 has_global_flag = ln_proof_wight }
+			modifier = { factor = 1.5 trait = charitable }
+			modifier = { factor = 0.6 war = yes }
+		}
+		trigger = { wealth = 150 }
+		wealth = -150
+		ln_ready_effect = yes
+		hidden_tooltip = {
+			set_character_flag = ln_helped
+			d_nightswatch = { if = { limit = { has_holder = yes } holder_scope = { opinion = { who = ROOT modifier = opinion_grateful years = 20 } } } }
+		}
+	}
+	option = {
+		name = EVTOPTClong_night.3
+		ai_chance = { factor = 20 }
+		trigger = { NOT = { has_global_flag = ln_proof_wight } }
+		custom_tooltip = { text = TOOLTIPBlong_night.3 }
+		hidden_tooltip = { set_character_flag = ln_refused }
+	}
+	option = {
+		name = EVTOPTDlong_night.3
+		ai_chance = {
+			factor = 35
+			modifier = { factor = 0.3 has_global_flag = ln_proof_wight }
+			modifier = { factor = 1.5 trait = proud }
+			modifier = { factor = 1.5 war = yes }
+		}
+		prestige = 25
+		custom_tooltip = { text = TOOLTIPClong_night.3 }
+		hidden_tooltip = {
+			set_character_flag = ln_refused
+			set_character_flag = ln_laughed
+			d_nightswatch = { if = { limit = { has_holder = yes } holder_scope = { opinion = { who = ROOT modifier = opinion_disappointed years = 20 } } } }
+		}
+	}
+}
+
+# Senhor Comandante: a ultima gente do outro lado
+character_event = {
+	id = long_night.4
+	desc = EVTDESClong_night.4
+	picture = GFX_evt_wildlings
+	is_triggered_only = yes
+	trigger = { ln_before_fall_trigger = yes }
+	option = {
+		name = EVTOPTAlong_night.4
+		ai_chance = {
+			factor = 45
+			modifier = { factor = 2 trait = kind }
+		}
+		custom_tooltip = { text = TOOLTIPAlong_night.4 }
+		ln_ready_effect = yes
+		hidden_tooltip = {
+			set_global_flag = ln_free_folk
+			k_north = { if = { limit = { has_holder = yes } holder_scope = { opinion = { who = ROOT modifier = opinion_angry years = 5 } } } }
+		}
+	}
+	option = {
+		name = EVTOPTBlong_night.4
+		ai_chance = { factor = 30 }
+		custom_tooltip = { text = TOOLTIPBlong_night.4 }
+		ln_ready_effect = yes
+		ln_neglect_effect = yes
+	}
+	option = {
+		name = EVTOPTClong_night.4
+		ai_chance = {
+			factor = 25
+			modifier = { factor = 0.4 trait = kind }
+		}
+		prestige = 50
+		custom_tooltip = { text = TOOLTIPClong_night.4 }
+		ln_neglect_effect = yes
+	}
+}
+
+# Senhor Comandante: o vidro de dragao
+character_event = {
+	id = long_night.5
+	desc = EVTDESClong_night.5
+	picture = GFX_evt_weaponsmith
+	is_triggered_only = yes
+	trigger = { ln_before_fall_trigger = yes }
+	option = {
+		name = EVTOPTAlong_night.5
+		ai_chance = { factor = 60 }
+		trigger = { d_dragonstone = { has_holder = yes holder_scope = { ln_lord_trigger = yes } } }
+		custom_tooltip = { text = TOOLTIPAlong_night.5 }
+		hidden_tooltip = { d_dragonstone = { holder_scope = { letter_event = { id = long_night.6 days = 20 } } } }
+	}
+	option = {
+		name = EVTOPTBlong_night.5
+		ai_chance = { factor = 25 }
+		trigger = { wealth = 150 }
+		wealth = -150
+		ln_ready_effect = yes
+	}
+	option = {
+		name = EVTOPTClong_night.5
+		ai_chance = { factor = 15 }
+		custom_tooltip = { text = TOOLTIPBlong_night.5 }
+		ln_neglect_effect = yes
+	}
+}
+
+# Senhor de Pedra do Dragao: a mina. FROM = Senhor Comandante
+letter_event = {
+	id = long_night.6
+	desc = EVTDESClong_night.6
+	picture = GFX_evt_weaponsmith
+	is_triggered_only = yes
+	trigger = { has_landed_title = d_dragonstone ln_lord_trigger = yes }
+	option = {
+		name = EVTOPTAlong_night.6
+		ai_chance = {
+			factor = 50
+			modifier = { factor = 2 has_character_flag = ln_helped }
+			modifier = { factor = 1.5 OR = { character = 4317 character = 77041 } }
+		}
+		wealth = -50
+		ln_ready_effect = yes
+		ln_ready_effect = yes
+		hidden_tooltip = {
+			set_character_flag = ln_helped
+			FROM = { opinion = { who = ROOT modifier = opinion_very_grateful years = 20 } }
+		}
+	}
+	option = {
+		name = EVTOPTBlong_night.6
+		ai_chance = { factor = 30 }
+		wealth = 100
+		custom_tooltip = { text = TOOLTIPAlong_night.6 }
+		ln_ready_effect = yes
+		hidden_tooltip = { FROM = { wealth = -100 } }
+	}
+	option = {
+		name = EVTOPTClong_night.6
+		ai_chance = { factor = 20 }
+		prestige = -25
+		hidden_tooltip = {
+			set_character_flag = ln_refused
+			FROM = { opinion = { who = ROOT modifier = opinion_disappointed years = 20 } }
+		}
+	}
+}
+
+# Senhor Comandante: a Patrulha por dentro
+character_event = {
+	id = long_night.7
+	desc = EVTDESClong_night.7
+	picture = GFX_evt_council
+	is_triggered_only = yes
+	trigger = { ln_before_fall_trigger = yes }
+	option = {
+		name = EVTOPTAlong_night.7
+		ai_chance = {
+			factor = 40
+			modifier = { factor = 2 trait = just }
+		}
+		prestige = 50
+		custom_tooltip = { text = TOOLTIPAlong_night.7 }
+	}
+	option = {
+		name = EVTOPTBlong_night.7
+		ai_chance = {
+			factor = 35
+			modifier = { factor = 2 trait = kind }
+		}
+		custom_tooltip = { text = TOOLTIPBlong_night.7 }
+		ln_ready_effect = yes
+		ln_neglect_effect = yes
+	}
+	option = {
+		name = EVTOPTClong_night.7
+		ai_chance = { factor = 25 }
+		custom_tooltip = { text = TOOLTIPClong_night.7 }
+		ln_neglect_effect = yes
+	}
+}
+
+# Daenerys: a carta do gelo. FROM = Senhor Comandante
+letter_event = {
+	id = long_night.8
+	desc = EVTDESClong_night.8
+	picture = GFX_evt_the_wall
+	is_triggered_only = yes
+	trigger = { character = 77041 sd_dany_trigger = yes ln_night_trigger = yes }
+	option = {
+		name = EVTOPTAlong_night.8
+		ai_chance = {
+			factor = 25
+			modifier = { factor = 2 trait = kind }
+			modifier = { factor = 0.4 check_variable = { which = sd_shadow value = 4 } }
+		}
+		custom_tooltip = { text = TOOLTIPAlong_night.8 }
+		if = {
+			limit = { sd_war_trigger = yes }
+			sd_stop_wars_effect = yes
+		}
+		ln_war_dawn_effect = yes
+		ln_ready_effect = yes
+		ln_ready_effect = yes
+		hidden_tooltip = {
+			set_global_flag = ln_dany_north
+			set_character_flag = ln_helped
+		}
+		sd_shadow_down_effect = yes
+		sd_shadow_down_effect = yes
+	}
+	option = {
+		name = EVTOPTBlong_night.8
+		ai_chance = { factor = 35 }
+		custom_tooltip = { text = TOOLTIPBlong_night.8 }
+		add_character_modifier = { name = ln_men_north duration = 1095 }
+		ln_ready_effect = yes
+		hidden_tooltip = { set_character_flag = ln_helped }
+		sd_shadow_down_effect = yes
+	}
+	option = {
+		name = EVTOPTClong_night.8
+		ai_chance = { factor = 40 }
+		custom_tooltip = { text = TOOLTIPClong_night.8 }
+		hidden_tooltip = { set_character_flag = ln_refused }
+		sd_shadow_up_effect = yes
+	}
+}
+
+# Senhor Comandante: a parede que chora
+character_event = {
+	id = long_night.9
+	desc = EVTDESClong_night.9
+	picture = GFX_evt_the_wall
+	is_triggered_only = yes
+	trigger = { ln_before_fall_trigger = yes }
+	option = {
+		name = EVTOPTAlong_night.9
+		ai_chance = { factor = 45 }
+		trigger = { wealth = 100 }
+		wealth = -100
+		custom_tooltip = { text = TOOLTIPAlong_night.9 }
+		hidden_tooltip = {
+			if = {
+				limit = { d_nightswatch = { NOT = { check_variable = { which = ln_neglect value = 2 } } } }
+				add_character_modifier = { name = ln_wall_manned duration = 1825 }
+			}
+		}
+	}
+	option = {
+		name = EVTOPTBlong_night.9
+		ai_chance = { factor = 30 }
+		trigger = { k_north = { has_holder = yes } }
+		custom_tooltip = { text = TOOLTIPBlong_night.9 }
+		ln_ready_effect = yes
+		hidden_tooltip = { k_north = { holder_scope = { opinion = { who = ROOT modifier = opinion_disappointed years = 3 } } } }
+	}
+	option = {
+		name = EVTOPTClong_night.9
+		ai_chance = { factor = 25 }
+		custom_tooltip = { text = TOOLTIPClong_night.9 }
+		hidden_tooltip = { set_global_flag = ln_open_tunnel }
+		ln_neglect_effect = yes
+		ln_neglect_effect = yes
+	}
+}
+
+# Senhor Comandante: tres toques
+character_event = {
+	id = long_night.10
+	desc = EVTDESClong_night.10
+	picture = GFX_evt_white_shadows
+	is_triggered_only = yes
+	trigger = { ln_commander_trigger = yes has_global_flag = long_night NOT = { has_global_flag = ln_three_blasts } }
+	immediate = { hidden_tooltip = { set_global_flag = ln_three_blasts ln_muster_effect = yes } }
+	option = {
+		name = EVTOPTAlong_night.10
+		ai_chance = { factor = 50 }
+		prestige = 200
+		custom_tooltip = { text = TOOLTIPAlong_night.10 }
+	}
+	option = {
+		name = EVTOPTBlong_night.10
+		ai_chance = { factor = 50 }
+		custom_tooltip = { text = TOOLTIPBlong_night.10 }
+		ln_ready_effect = yes
+		hidden_tooltip = { set_global_flag = ln_early_road }
+	}
+}
+
+# Dono de d_winter, escondido: a Muralha caiu. Chamado por cold_winds.710
+character_event = {
+	id = long_night.20
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = { ln_night_trigger = yes has_global_flag = long_night NOT = { has_global_flag = ln_wall_fell } }
+	immediate = {
+		set_global_flag = ln_wall_fell
+		ln_muster_effect = yes
+		k_north = {
+			if = {
+				limit = { has_holder = yes holder_scope = { ln_lord_trigger = yes } }
+				holder_scope = { character_event = { id = long_night.21 days = 5 } character_event = { id = long_night.25 days = 100 } }
+			}
+		}
+		k_riverlands = { if = { limit = { has_holder = yes } holder_scope = { character_event = { id = long_night.22 days = 30 } } } }
+		k_vale = { if = { limit = { has_holder = yes } holder_scope = { character_event = { id = long_night.22 days = 35 } } } }
+		k_westerlands = { if = { limit = { has_holder = yes } holder_scope = { character_event = { id = long_night.22 days = 50 } } } }
+		k_reach = { if = { limit = { has_holder = yes } holder_scope = { character_event = { id = long_night.23 days = 45 } } } }
+		e_iron_throne = { if = { limit = { has_holder = yes } holder_scope = { character_event = { id = long_night.24 days = 60 } } } }
+		any_playable_ruler = {
+			limit = { has_character_flag = ln_refused higher_tier_than = DUKE }
+			character_event = { id = long_night.26 days = 18 }
+		}
+		character_event = { id = long_night.95 days = 160 }
+		character_event = { id = council_dawn.3 days = 1460 }
+	}
+}
+
+# Senhor do Norte: a Muralha caiu
+character_event = {
+	id = long_night.21
+	picture = GFX_evt_white_shadows
+	is_triggered_only = yes
+	desc = {
+		text = EVTDESCAlong_night.21
+		trigger = { has_global_flag = ln_open_tunnel }
+	}
+	desc = {
+		text = EVTDESCBlong_night.21
+		trigger = { NOT = { has_global_flag = ln_open_tunnel } }
+	}
+	trigger = { ln_lord_trigger = yes }
+	option = {
+		name = EVTOPTAlong_night.21
+		ai_chance = { factor = 40 }
+		custom_tooltip = { text = TOOLTIPAlong_night.21 }
+		ln_ready_effect = yes
+		hidden_tooltip = { set_global_flag = ln_north_walks set_character_flag = ln_helped }
+	}
+	option = {
+		name = EVTOPTBlong_night.21
+		ai_chance = { factor = 40 }
+		custom_tooltip = { text = TOOLTIPBlong_night.21 }
+		prestige = 200
+		ln_war_dawn_effect = yes
+		hidden_tooltip = { set_character_flag = ln_helped }
+	}
+	option = {
+		name = EVTOPTClong_night.21
+		ai_chance = { factor = 20 }
+		custom_tooltip = { text = TOOLTIPClong_night.21 }
+		prestige = -50
+		ln_ready_effect = yes
+		hidden_tooltip = { set_global_flag = ln_north_burned }
+	}
+}
+
+# Senhores do sul: gente no portao
+character_event = {
+	id = long_night.22
+	desc = EVTDESClong_night.22
+	picture = GFX_evt_peasants
+	is_triggered_only = yes
+	trigger = { ln_lord_trigger = yes NOT = { has_character_flag = ln_gate } }
+	immediate = { hidden_tooltip = { set_character_flag = ln_gate } }
+	option = {
+		name = EVTOPTAlong_night.22
+		ai_chance = {
+			factor = 45
+			modifier = { factor = 2 OR = { trait = kind trait = charitable } }
+			modifier = { factor = 0.5 trait = greedy }
+		}
+		custom_tooltip = { text = TOOLTIPAlong_night.22 }
+		add_character_modifier = { name = ln_refugees duration = 1095 }
+		ln_ready_effect = yes
+		hidden_tooltip = {
+			set_character_flag = ln_opened
+			k_north = { if = { limit = { has_holder = yes } holder_scope = { opinion = { who = ROOT modifier = opinion_very_grateful years = 20 } } } }
+		}
+	}
+	option = {
+		name = EVTOPTBlong_night.22
+		ai_chance = { factor = 25 }
+		custom_tooltip = { text = TOOLTIPBlong_night.22 }
+		ln_ready_effect = yes
+		hidden_tooltip = { k_north = { if = { limit = { has_holder = yes } holder_scope = { opinion = { who = ROOT modifier = opinion_disappointed years = 10 } } } } }
+	}
+	option = {
+		name = EVTOPTClong_night.22
+		ai_chance = {
+			factor = 30
+			modifier = { factor = 0.3 trait = kind }
+			modifier = { factor = 1.5 trait = craven }
+		}
+		custom_tooltip = { text = TOOLTIPClong_night.22 }
+		add_character_modifier = { name = ln_shut_gates duration = 3650 }
+		hidden_tooltip = {
+			set_character_flag = ln_closed
+			k_north = { if = { limit = { has_holder = yes } holder_scope = { opinion = { who = ROOT modifier = opinion_betrayed years = 20 } } } }
+		}
+	}
+}
+
+# Campina: o celeiro
+character_event = {
+	id = long_night.23
+	desc = EVTDESClong_night.23
+	picture = GFX_evt_highgarden
+	is_triggered_only = yes
+	trigger = { ln_lord_trigger = yes }
+	option = {
+		name = EVTOPTAlong_night.23
+		ai_chance = {
+			factor = 35
+			modifier = { factor = 2 OR = { trait = charitable trait = kind } }
+			modifier = { factor = 0.4 trait = greedy }
+		}
+		wealth = -100
+		custom_tooltip = { text = TOOLTIPAlong_night.23 }
+		ln_ready_effect = yes
+		ln_ready_effect = yes
+		hidden_tooltip = { set_character_flag = ln_fed_realm set_character_flag = ln_helped }
+	}
+	option = {
+		name = EVTOPTBlong_night.23
+		ai_chance = {
+			factor = 40
+			modifier = { factor = 2 trait = greedy }
+		}
+		wealth = 300
+		custom_tooltip = { text = TOOLTIPBlong_night.23 }
+		hidden_tooltip = { set_character_flag = ln_sold_bread }
+	}
+	option = {
+		name = EVTOPTClong_night.23
+		ai_chance = { factor = 25 }
+		custom_tooltip = { text = TOOLTIPClong_night.23 }
+		hidden_tooltip = { set_character_flag = ln_closed }
+	}
+}
+
+# Trono: a paz de um inverno
+character_event = {
+	id = long_night.24
+	desc = EVTDESClong_night.24
+	picture = GFX_evt_throne_room
+	is_triggered_only = yes
+	trigger = {
+		has_landed_title = e_iron_throne
+		ln_lord_trigger = yes
+		any_war = {
+			using_cb = claim_iron_throne_ACOK
+			defender = { character = ROOT }
+		}
+	}
+	option = {
+		name = EVTOPTAlong_night.24
+		ai_chance = {
+			factor = 45
+			modifier = { factor = 0.5 trait = proud }
+			modifier = { factor = 2 trait = just }
+		}
+		prestige = -200
+		custom_tooltip = { text = TOOLTIPAlong_night.24 }
+		ln_ready_effect = yes
+		hidden_tooltip = {
+			set_global_flag = ln_truce
+			any_war = {
+				limit = {
+					using_cb = claim_iron_throne_ACOK
+					defender = { character = ROOT }
+					attacker = { ai = yes }
+				}
+				end_war = whitepeace
+			}
+		}
+		ln_war_dawn_effect = yes
+	}
+	option = {
+		name = EVTOPTBlong_night.24
+		ai_chance = { factor = 55 }
+		custom_tooltip = { text = TOOLTIPBlong_night.24 }
+		hidden_tooltip = { set_character_flag = ln_closed }
+	}
+}
+
+# Senhor do Norte: o pao
+character_event = {
+	id = long_night.25
+	desc = EVTDESClong_night.25
+	picture = GFX_evt_peasants
+	is_triggered_only = yes
+	trigger = { ln_lord_trigger = yes }
+	option = {
+		name = EVTOPTAlong_night.25
+		ai_chance = {
+			factor = 50
+			modifier = { factor = 2 OR = { trait = just trait = kind } }
+		}
+		custom_tooltip = { text = TOOLTIPAlong_night.25 }
+		add_character_modifier = { name = ln_fair_bread duration = 1095 }
+		ln_ready_effect = yes
+	}
+	option = {
+		name = EVTOPTBlong_night.25
+		ai_chance = { factor = 30 }
+		custom_tooltip = { text = TOOLTIPBlong_night.25 }
+		add_character_modifier = { name = ln_seized_bread duration = 1095 }
+		ln_ready_effect = yes
+		hidden_tooltip = { set_global_flag = ln_seized }
+	}
+	option = {
+		name = EVTOPTClong_night.25
+		ai_chance = { factor = 20 }
+		custom_tooltip = { text = TOOLTIPClong_night.25 }
+		prestige = -100
+		add_character_modifier = { name = ln_host_glass duration = 365 }
+	}
+}
+
+# Quem nao acreditou
+character_event = {
+	id = long_night.26
+	desc = EVTDESClong_night.26
+	picture = GFX_evt_emissary
+	is_triggered_only = yes
+	trigger = { ln_lord_trigger = yes has_character_flag = ln_refused }
+	option = {
+		name = EVTOPTAlong_night.26
+		ai_chance = { factor = 60 }
+		wealth = -100
+		custom_tooltip = { text = TOOLTIPAlong_night.26 }
+		ln_ready_effect = yes
+		hidden_tooltip = {
+			clr_character_flag = ln_refused
+			set_character_flag = ln_helped
+			set_character_flag = ln_late
+		}
+	}
+	option = {
+		name = EVTOPTBlong_night.26
+		ai_chance = {
+			factor = 40
+			modifier = { factor = 2 trait = craven }
+			modifier = { factor = 0.5 trait = brave }
+		}
+		custom_tooltip = { text = TOOLTIPBlong_night.26 }
+		hidden_tooltip = { set_character_flag = ln_closed }
+	}
+}
+
+# Escondido: quem lidera os vivos recebe o preco antigo
+character_event = {
+	id = long_night.95
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = { ln_night_trigger = yes }
+	immediate = {
+		ln_muster_effect = yes # quem ajudou depois da queda tambem conta
+		if = {
+			limit = { d_nightswatch = { has_holder = yes holder_scope = { ln_commander_trigger = yes } } }
+			d_nightswatch = { holder_scope = { character_event = { id = long_night.30 days = 0 } } }
+			break = yes
+		}
+		if = {
+			limit = { k_north = { has_holder = yes holder_scope = { ln_lord_trigger = yes } } }
+			k_north = { holder_scope = { character_event = { id = long_night.30 days = 0 } } }
+			break = yes
+		}
+		e_iron_throne = { if = { limit = { has_holder = yes } holder_scope = { character_event = { id = long_night.30 days = 0 } } } }
+	}
+}
+
+# Quem lidera os vivos: o preco antigo
+character_event = {
+	id = long_night.30
+	picture = GFX_evt_shadow
+	is_triggered_only = yes
+	desc = {
+		text = EVTDESCAlong_night.30
+		trigger = { ln_ready_host_trigger = yes }
+	}
+	desc = {
+		text = EVTDESCBlong_night.30
+		trigger = { NOT = { ln_ready_host_trigger = yes } }
+	}
+	trigger = { ln_night_trigger = yes prisoner = no }
+	option = {
+		name = EVTOPTAlong_night.30
+		ai_chance = {
+			factor = 6
+			modifier = { factor = 2 trait = brave }
+			modifier = { factor = 0 has_landed_title = e_iron_throne }
+			modifier = { factor = 0 NOT = { ln_ready_host_trigger = yes } }
+		}
+		custom_tooltip = { text = TOOLTIPAlong_night.30 }
+		hidden_tooltip = {
+			set_global_flag = ln_gave_self
+			ln_sacrifice_effect = yes
+		}
+		death = { death_reason = death_missing }
+	}
+	option = {
+		name = EVTOPTBlong_night.30
+		ai_chance = { factor = 40 }
+		piety = -100
+		custom_tooltip = { text = TOOLTIPBlong_night.30 }
+		hidden_tooltip = {
+			set_global_flag = ln_gave_other
+			ln_sacrifice_effect = yes
+		}
+	}
+	option = {
+		name = EVTOPTClong_night.30
+		ai_chance = { factor = 54 }
+		prestige = 100
+		custom_tooltip = { text = TOOLTIPClong_night.30 }
+		hidden_tooltip = { set_global_flag = ln_gave_none }
+	}
+}

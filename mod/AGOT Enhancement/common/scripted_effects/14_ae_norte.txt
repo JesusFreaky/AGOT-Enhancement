@@ -1,0 +1,290 @@
+# O Norte se lembra (AGOT Enhancement)
+nr_find_stark_effect = { # guarda em nr_stark o Stark a coroar. Olha so quem e conhecido, sem busca no mundo
+	clear_event_target = nr_stark
+	if = { # Jon, se aceitou o testamento de Robb
+		limit = { c_1002059 = { has_character_flag = nr_will_accepted dynasty = 59 nr_claimant_trigger = yes } }
+		c_1002059 = { save_event_target_as = nr_stark }
+	}
+	else_if = {
+		limit = {
+			c_winterfell = {
+				has_holder = yes
+				holder_scope = {
+					dynasty = 59
+					nr_claimant_trigger = yes
+				}
+			}
+		}
+		c_winterfell = { holder_scope = { save_event_target_as = nr_stark } }
+	}
+	else_if = {
+		limit = { c_9269059 = { dynasty = 59 nr_claimant_trigger = yes } }
+		c_9269059 = { save_event_target_as = nr_stark }
+	}
+	else_if = {
+		limit = { c_8059 = { dynasty = 59 nr_claimant_trigger = yes } }
+		c_8059 = { save_event_target_as = nr_stark }
+	}
+	else_if = {
+		limit = { c_9059 = { dynasty = 59 nr_claimant_trigger = yes } }
+		c_9059 = { save_event_target_as = nr_stark }
+	}
+	else_if = { # Rickon em Skagos, numa partida comecada antes da queda de Winterfell
+		limit = {
+			c_kingshouse = {
+				has_holder = yes
+				holder_scope = { any_courtier = { has_character_flag = rickon_stark nr_claimant_trigger = yes } }
+			}
+		}
+		c_kingshouse = {
+			holder_scope = {
+				random_courtier = {
+					limit = { has_character_flag = rickon_stark nr_claimant_trigger = yes }
+					save_event_target_as = nr_stark
+				}
+			}
+		}
+	}
+	else_if = { # Rickon em Skagos, no cenario de 8300
+		limit = {
+			start_date = 8299.11.5
+			c_9269059 = { nr_claimant_trigger = yes }
+		}
+		c_9269059 = { save_event_target_as = nr_stark }
+	}
+	else_if = {
+		limit = {
+			start_date = 8299.11.5
+			c_9266059 = { nr_claimant_trigger = yes }
+		}
+		c_9266059 = { save_event_target_as = nr_stark }
+	}
+	else_if = {
+		limit = { c_6059 = { dynasty = 59 nr_claimant_trigger = yes } }
+		c_6059 = { save_event_target_as = nr_stark }
+	}
+}
+nr_reveal_stark_effect = { # nr_stark deixa de se esconder. O 'morto' sai da familia, como no resto do AGOT
+	event_target:nr_stark = {
+		if = {
+			limit = { NOT = { dynasty = 59 } }
+			set_character_flag = stark_child_found
+			clr_character_flag = missing_stark_child
+			dynasty = 59
+			c_59 = { event_target:nr_stark = { set_father = PREV } }
+			c_1059 = { event_target:nr_stark = { set_mother = PREV } }
+			if = {
+				limit = {
+					OR = {
+						character = 9269059
+						has_character_flag = rickon_stark
+					}
+				}
+				c_9059 = {
+					dynasty = none
+					set_father = 0
+					set_mother = 0
+				}
+			}
+			if = {
+				limit = { character = 9266059 }
+				set_name = Sansa
+				remove_nickname = nick_stone
+				c_6059 = {
+					dynasty = none
+					set_father = 0
+					set_mother = 0
+				}
+			}
+			recalc_succession = yes
+		}
+	}
+}
+nr_break_away_effect = { # deixa os Bolton: independente, ou direto sob o Trono se o Norte responde a ele
+	save_event_target_as = nr_rebel
+	clr_character_flag = neutral
+	k_north = {
+		holder_scope = {
+			if = {
+				limit = { independent = yes }
+				event_target:nr_rebel = { set_defacto_liege = THIS }
+			}
+			else = {
+				liege = { event_target:nr_rebel = { set_defacto_liege = PREV } }
+			}
+		}
+	}
+}
+nr_ask_lord_effect = { # no titulo: o senhor recebe o corvo se ainda serve aos Bolton
+	if = {
+		limit = {
+			has_holder = yes
+			holder_scope = {
+				prisoner = no
+				NOT = { dynasty = 87 }
+				NOT = { character = ROOT }
+				NOT = { has_character_flag = nr_stark_claimant }
+				liege = { has_landed_title = k_north }
+			}
+		}
+		holder_scope = { character_event = { id = north_remembers.14 days = 3 } }
+	}
+}
+nr_kill_roose_effect = { # ROOT = Ramsay
+	character_event = { id = north_remembers.11 days = 1 }
+	if = {
+		limit = { NOT = { trait = kinslayer } }
+		add_trait = kinslayer
+	}
+	c_87 = { death = { death_reason = death_murder killer = ROOT } }
+}
+nr_stark_wins_effect = { # so no CB: ROOT = quem declarou a guerra, FROM = senhor do Norte
+	ROOT = {
+		save_event_target_as = nr_king
+		random_courtier = {
+			limit = { has_character_flag = nr_stark_claimant is_alive = yes }
+			save_event_target_as = nr_king
+		}
+	}
+	any_attacker = {
+		limit = { has_character_flag = nr_stark_claimant }
+		save_event_target_as = nr_king
+	}
+	event_target:nr_king = {
+		clr_character_flag = nr_stark_claimant
+		prisoner = no
+	}
+	FROM = {
+		imprison = event_target:nr_king
+		clr_character_flag = captured_in_battle
+	}
+	c_winterfell = {
+		if = {
+			limit = { has_holder = yes holder_scope = { dynasty = 87 NOT = { character = FROM } } }
+			holder_scope = {
+				imprison = event_target:nr_king
+				clr_character_flag = captured_in_battle
+			}
+		}
+	}
+	k_north = { usurp_title = { target = event_target:nr_king type = claim } }
+	d_winterfell = {
+		if = {
+			limit = { has_holder = yes holder_scope = { NOT = { character = event_target:nr_king } } }
+			usurp_title = { target = event_target:nr_king type = claim }
+		}
+	}
+	c_winterfell = {
+		if = {
+			limit = { has_holder = yes holder_scope = { NOT = { character = event_target:nr_king } } }
+			usurp_title = { target = event_target:nr_king type = claim }
+		}
+	}
+	event_target:nr_king = {
+		set_defacto_liege = THIS
+		nr_end_deep_lake_effect = yes
+		character_event = { id = feast_for_crows.1199 } # organiza o Norte, como na guerra do Stannis
+		character_event = { id = feast_for_crows.13 } # a falsa Arya volta a ser Jeyne Poole
+		character_event = { id = north_remembers.15 days = 5 }
+	}
+	any_attacker = {
+		limit = {
+			NOT = { character = event_target:nr_king }
+			primary_title = { is_variable_equal = { which = "de_facto_kingdom" value = 2 } }
+			NOT = { tier = KING }
+		}
+		set_defacto_liege = event_target:nr_king
+	}
+}
+nr_bolton_wins_effect = { # so no CB: os rebeldes voltam a jurar, e Porto Branco responde por todos
+	ROOT = {
+		random_courtier = {
+			limit = { has_character_flag = nr_stark_claimant }
+			clr_character_flag = nr_stark_claimant
+			imprison = FROM
+			clr_character_flag = captured_in_battle
+		}
+	}
+	any_attacker = {
+		limit = {
+			primary_title = { is_variable_equal = { which = "de_facto_kingdom" value = 2 } }
+			NOT = { tier = KING }
+		}
+		clr_character_flag = nr_stark_claimant
+		set_defacto_liege = FROM
+	}
+	c_1002059 = { # Jon perdeu: preso, e desertor aos olhos da Patrulha
+		if = {
+			limit = { is_alive = yes has_landed_title = d_deep_lake has_character_flag = nr_will_accepted }
+			imprison = FROM
+			clr_character_flag = captured_in_battle
+			add_trait = deserter
+			nr_end_deep_lake_effect = yes
+		}
+	}
+	ROOT = {
+		imprison = FROM
+		clr_character_flag = captured_in_battle
+	}
+	FROM = { character_event = { id = north_remembers.16 days = 2 } }
+}
+nr_end_deep_lake_effect = { # tira o titulo provisorio com que Jon deixou a Patrulha
+	if = {
+		limit = { has_landed_title = d_deep_lake has_character_flag = nr_will_accepted }
+		remove_trait = forbid_marriage
+		activate_title = { title = d_deep_lake status = no }
+		d_deep_lake = { destroy_landed_title = THIS }
+	}
+}
+nr_jon_claims_north_effect = { # ROOT = Jon. Deixa a Patrulha pelo mesmo caminho do AGOT (feast_for_crows.2) e espera Porto Branco
+	set_character_flag = nr_will_accepted
+	clr_character_flag = jw_ride
+	jw_clear_effect = yes
+	if = {
+		limit = { has_landed_title = d_nightswatch }
+		current_heir = { save_event_target_as = nights_watch_heir }
+		activate_title = { title = d_deep_lake status = yes }
+		d_deep_lake = { gain_title = ROOT }
+		c_castle_black = { gain_title = event_target:nights_watch_heir }
+		any_demesne_title = {
+			limit = {
+				NOT = { title = d_deep_lake }
+				NOT = { title = d_nightswatch }
+			}
+			gain_title = event_target:nights_watch_heir
+		}
+		b_castle_black = { event_target:nights_watch_heir = { capital = PREV } }
+		d_nightswatch = { gain_title = event_target:nights_watch_heir }
+		any_courtier = {
+			limit = {
+				trait = nightswatch
+				NOT = { character = ROOT }
+				is_ruler = no
+			}
+			move_character = event_target:nights_watch_heir
+		}
+		if = {
+			limit = { ai = yes }
+			add_trait = forbid_marriage
+		}
+	}
+	remove_trait = nightswatch
+	remove_trait = bastard
+	if = {
+		limit = { NOT = { trait = legit_bastard } }
+		add_trait = legit_bastard
+	}
+	clr_character_flag = no_court_invites
+	if = {
+		limit = { has_nickname = nick_snow }
+		remove_nickname = yes
+	}
+	k_north = { add_pressed_claim = ROOT }
+	d_winterfell = { add_pressed_claim = ROOT }
+	c_winterfell = { add_pressed_claim = ROOT }
+	if = {
+		limit = { is_ruler = yes }
+		set_defacto_liege = THIS
+	}
+	d_whiteharbor = { holder_scope = { character_event = { id = north_remembers.12 days = 10 } } }
+}

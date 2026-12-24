@@ -1,0 +1,78 @@
+# A segunda Danca (AGOT Enhancement)
+# A sombra do pai: variavel sd_shadow em Daenerys. Marcas visiveis em 2, 4 e 6
+sd_shadow_refresh_effect = {
+	remove_character_modifier = sd_shadow_whisper
+	remove_character_modifier = sd_shadow_father
+	remove_character_modifier = sd_shadow_fire
+	if = {
+		limit = { check_variable = { which = sd_shadow value = 6 } }
+		add_character_modifier = { name = sd_shadow_fire duration = -1 }
+	}
+	else_if = {
+		limit = { check_variable = { which = sd_shadow value = 4 } }
+		add_character_modifier = { name = sd_shadow_father duration = -1 }
+	}
+	else_if = {
+		limit = { check_variable = { which = sd_shadow value = 2 } }
+		add_character_modifier = { name = sd_shadow_whisper duration = -1 }
+	}
+}
+sd_shadow_up_effect = {
+	c_77041 = {
+		custom_tooltip = { text = sd_shadow_up_tt }
+		hidden_tooltip = {
+			change_variable = { which = sd_shadow value = 1 }
+			sd_shadow_refresh_effect = yes
+		}
+	}
+}
+sd_shadow_down_effect = {
+	c_77041 = {
+		custom_tooltip = { text = sd_shadow_down_tt }
+		hidden_tooltip = {
+			if = {
+				limit = { check_variable = { which = sd_shadow value = 1 } }
+				change_variable = { which = sd_shadow value = -1 }
+			}
+			sd_shadow_refresh_effect = yes
+		}
+	}
+}
+sd_stop_wars_effect = { # quem recebe larga a propria guerra pelo Trono, sem perder o que tem
+	clr_character_flag = young_griff_claimant
+	save_event_target_as = sd_yields
+	any_war = {
+		limit = {
+			using_cb = claim_iron_throne_ACOK
+			attacker = { character = event_target:sd_yields }
+		}
+		end_war = invalid
+	}
+	clr_character_flag = war_for_iron_throne
+}
+sd_claim_war_effect = { # quem recebe vai a guerra contra quem senta no Trono
+	save_event_target_as = sd_claimant
+	if = {
+		limit = {
+			e_iron_throne = {
+				has_holder = yes
+				holder_scope = {
+					NOT = { character = event_target:sd_claimant }
+					NOT = { war_with = event_target:sd_claimant }
+				}
+			}
+		}
+		set_defacto_liege = THIS
+		set_character_flag = war_for_iron_throne
+		e_iron_throne = {
+			if = {
+				limit = { event_target:sd_claimant = { NOT = { has_claim = PREV } } }
+				add_claim = event_target:sd_claimant
+			}
+			reverse_war = {
+				target = event_target:sd_claimant
+				casus_belli = claim_iron_throne_ACOK
+			}
+		}
+	}
+}

@@ -1,0 +1,349 @@
+# A ordem de cavalaria e os escudeiros (AGOT Enhancement)
+society_decisions = {
+	ko_train = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 24
+		potential = { society_member_of = ae_unbroken_oath }
+		allow = {
+			society_currency >= 100
+			ko_free_trigger = yes
+			war = no
+			NOT = { ko_hurt_trigger = yes }
+			custom_tooltip = {
+				text = ko_train_wait_tt
+				hidden_trigger = {
+					OR = {
+						NOT = { has_character_flag = ko_trained }
+						had_character_flag = { flag = ko_trained days = 540 }
+					}
+				}
+			}
+		}
+		effect = {
+			change_society_currency = -100
+			hidden_tooltip = {
+				clr_character_flag = ko_trained
+				set_character_flag = ko_trained
+				character_event = { id = ko.20 days = 3 }
+			}
+			custom_tooltip = { text = ko_train_tt }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 trait = master_warrior }
+			modifier = { factor = 0 age = 50 }
+			modifier = { factor = 0.3 trait = content }
+			modifier = { factor = 0.2 trait = slothful }
+		}
+	}
+	ko_order_arms = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 36
+		potential = { society_member_of = ae_unbroken_oath }
+		allow = {
+			society_currency >= 75
+			wealth = 40
+			prisoner = no
+			is_incapable = no
+			custom_tooltip = {
+				text = ko_arms_wait_tt
+				hidden_trigger = {
+					OR = {
+						NOT = { has_character_flag = ko_bought_arms }
+						had_character_flag = { flag = ko_bought_arms days = 1095 }
+					}
+				}
+			}
+		}
+		effect = {
+			hidden_tooltip = { character_event = { id = ko.40 days = 3 } }
+			custom_tooltip = { text = ko_order_arms_tt }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 NOT = { wealth = 200 } }
+			modifier = { factor = 0 has_character_modifier = loan_timer }
+			modifier = { factor = 0 war = yes }
+			modifier = { factor = 0 NOT = { society_currency >= 150 } }
+		}
+	}
+	ko_ask_squire = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 48
+		potential = {
+			society_member_of = ae_unbroken_oath
+			trait = knight
+		}
+		allow = {
+			society_currency >= 100
+			ko_free_trigger = yes
+			custom_tooltip = {
+				text = ko_room_tt
+				hidden_trigger = { ko_room_trigger = yes }
+			}
+			custom_tooltip = {
+				text = ko_ask_wait_tt
+				hidden_trigger = {
+					OR = {
+						NOT = { has_character_flag = ko_asked_squire }
+						had_character_flag = { flag = ko_asked_squire days = 1095 }
+					}
+				}
+			}
+		}
+		effect = {
+			change_society_currency = -100
+			hidden_tooltip = {
+				clr_character_flag = ko_asked_squire
+				set_character_flag = ko_asked_squire
+				character_event = { id = ko.205 days = 20 random = 20 }
+			}
+			custom_tooltip = { text = ko_ask_squire_tt }
+		}
+		ai_will_do = {
+			factor = 0.2
+			modifier = { factor = 0 war = yes }
+			modifier = { factor = 0 any_ward = { trait = squire } }
+		}
+	}
+	ko_call_out = {
+		only_playable = yes
+		is_high_prio = yes
+		ai = no
+		potential = {
+			society_member_of = ae_unbroken_oath
+			society_rank >= 2
+		}
+		allow = {
+			society_currency >= 100
+			ko_free_trigger = yes
+			NOT = { ko_hurt_trigger = yes }
+			custom_tooltip = {
+				text = ko_call_out_wait_tt
+				hidden_trigger = {
+					OR = {
+						NOT = { has_character_flag = ko_called_out }
+						had_character_flag = { flag = ko_called_out days = 365 }
+					}
+				}
+			}
+			custom_tooltip = {
+				text = ko_call_out_who_tt
+				hidden_trigger = {
+					any_society_member = {
+						same_society_as = ROOT
+						NOT = { character = ROOT }
+						prisoner = no
+						in_command = no
+						NOT = { ko_hurt_trigger = yes }
+						same_realm = ROOT
+					}
+				}
+			}
+		}
+		effect = {
+			change_society_currency = -100
+			hidden_tooltip = {
+				clr_character_flag = ko_called_out
+				set_character_flag = ko_called_out
+				character_event = { id = ko.23 days = 5 }
+			}
+			custom_tooltip = { text = ko_call_out_tt }
+		}
+	}
+	ko_call_tourney = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 60
+		potential = {
+			society_member_of = ae_unbroken_oath
+			society_rank >= 2
+			is_landed = yes
+			higher_tier_than = BARON
+		}
+		allow = {
+			society_currency >= 400
+			war = no
+			prisoner = no
+			NOT = { has_character_modifier = holding_epic_tournament }
+			NOT = { has_character_flag = tourny_in_progress }
+			custom_tooltip = {
+				text = ko_tourney_wait_tt
+				hidden_trigger = {
+					OR = {
+						NOT = { has_character_flag = ko_tourney }
+						had_character_flag = { flag = ko_tourney days = 3650 }
+					}
+				}
+			}
+		}
+		effect = {
+			change_society_currency = -400
+			hidden_tooltip = {
+				clr_character_flag = ko_tourney
+				set_character_flag = ko_tourney
+				set_character_flag = ko_order_tourney
+				clr_character_flag = epic_tournament
+			}
+			custom_tooltip = { text = ko_call_tourney_tt }
+			if = {
+				limit = { society_rank == 4 }
+				treasury = 100
+			}
+			else_if = {
+				limit = { society_rank == 3 }
+				treasury = 50
+			}
+			else = { treasury = 25 }
+		}
+		ai_will_do = {
+			factor = 0.3
+			modifier = { factor = 0 NOT = { wealth = 100 } }
+			modifier = { factor = 0 has_character_modifier = loan_timer }
+			modifier = { factor = 0 trait = shy }
+		}
+	}
+	ko_name_names = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 60
+		potential = {
+			society_member_of = ae_unbroken_oath
+			society_rank >= 3
+		}
+		allow = {
+			society_currency >= 200
+			ko_free_trigger = yes
+			custom_tooltip = {
+				text = ko_name_wait_tt
+				hidden_trigger = {
+					OR = {
+						NOT = { has_character_flag = ko_named }
+						had_character_flag = { flag = ko_named days = 1095 }
+					}
+				}
+			}
+		}
+		effect = {
+			change_society_currency = -200
+			hidden_tooltip = {
+				clr_character_flag = ko_named
+				set_character_flag = ko_named
+				character_event = { id = ko.50 days = 5 }
+			}
+			custom_tooltip = { text = ko_name_names_tt }
+		}
+		ai_will_do = {
+			factor = 0.3
+			modifier = { factor = 0 is_ruler = no }
+		}
+	}
+	# Poder da honra
+	ko_speak_for = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 60
+		potential = {
+			society_member_of = ae_unbroken_oath
+			society_rank >= 3
+			OR = { trait = ae_true_knight trait = ae_song_knight }
+			is_landed = yes
+		}
+		allow = {
+			society_currency >= 200
+			ko_free_trigger = yes
+			capital_scope = { NOT = { has_province_modifier = ko_open_gate } }
+		}
+		effect = {
+			change_society_currency = -200
+			capital_scope = { add_province_modifier = { name = ko_open_gate duration = 3650 } }
+			piety = 50
+			any_vassal = {
+				limit = { is_adult = yes }
+				opinion = { who = ROOT modifier = opinion_pleased years = 10 }
+			}
+		}
+		ai_will_do = { factor = 0.5 }
+	}
+	# Poder da perdicao
+	ko_make_example = {
+		only_playable = yes
+		is_high_prio = yes
+		ai_check_interval = 60
+		potential = {
+			society_member_of = ae_unbroken_oath
+			society_rank >= 3
+			OR = { trait = ae_oathkeeper trait = ae_black_oath }
+			is_landed = yes
+		}
+		allow = {
+			society_currency >= 200
+			ko_free_trigger = yes
+			capital_scope = { NOT = { has_province_modifier = ko_quiet_roads } }
+		}
+		effect = {
+			change_society_currency = -200
+			capital_scope = { add_province_modifier = { name = ko_quiet_roads duration = 3650 } }
+			any_vassal = {
+				limit = { is_adult = yes }
+				opinion = { who = ROOT modifier = opinion_upset years = 10 }
+			}
+			ko_sink_1_effect = yes
+		}
+		ai_will_do = { factor = 0.5 }
+	}
+}
+
+targetted_decisions = {
+	# Mandar um filho servir a um cavaleiro
+	ko_send_child = {
+		is_high_prio = yes
+		filter = home_court
+		ai_target_filter = home_court
+		ai = no
+		from_potential = {
+			ai = no
+			is_ruler = yes
+		}
+		potential = {
+			is_child_of = FROM
+			ko_boy_trigger = yes
+			has_guardian = no
+			OR = {
+				is_female = no
+				trait = brave
+				is_strong_trigger = yes
+				martial = 6
+			}
+			OR = {
+				has_knighthood_religion_trigger = yes
+				FROM = { trait = knight }
+			}
+		}
+		allow = {
+			FROM = { prisoner = no is_incapable = no }
+			custom_tooltip = {
+				text = ko_send_wait_tt
+				hidden_trigger = {
+					OR = {
+						NOT = { has_character_flag = ko_sent }
+						had_character_flag = { flag = ko_sent days = 180 }
+					}
+				}
+			}
+		}
+		effect = {
+			hidden_tooltip = {
+				clr_character_flag = ko_sent
+				set_character_flag = ko_sent
+				save_event_target_as = ko_boy
+				FROM = { character_event = { id = ko.200 days = 3 } }
+			}
+			custom_tooltip = { text = ko_send_child_tt }
+		}
+		ai_will_do = { factor = 0 }
+	}
+}

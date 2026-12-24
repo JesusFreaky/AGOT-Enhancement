@@ -1,0 +1,2065 @@
+# A ordem de cavalaria e os escudeiros (AGOT Enhancement): gerado de ferramentas/fontes/cavaleiros.txt
+# .1 a .5 entrada; .20 a .29 esgrima e rival; .30 torneio; .40 armas; .50 indicacoes; .60 a .68 os caminhos
+# .80 sorteio; .100 a .143 casos; .200 a .245 escudeiros
+namespace = ko
+
+# Escondido: o jogador pediu para entrar (on_character_ask_to_join_society). FROM: a sociedade
+character_event = {
+	id = ko.1
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		FROM = { any_society_member = { society_member_of = ae_unbroken_oath } }
+	}
+	immediate = {
+		set_character_flag = society_join_block
+		if = {
+			limit = { trait = knight is_female = no }
+			character_event = { id = ko.2 days = 5 }
+		}
+		else = { character_event = { id = ko.3 days = 5 } }
+	}
+}
+character_event = {
+	id = ko.2
+	desc = EVTDESCko.2
+	picture = GFX_knights
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAko.2
+		join_society = ae_unbroken_oath
+		ko_rise_1_effect = yes
+	}
+	option = {
+		name = EVTOPTBko.2
+		join_society = ae_unbroken_oath
+		ko_sink_1_effect = yes
+	}
+	option = {
+		name = EVTOPTCko.2
+		join_society = ae_unbroken_oath
+		custom_tooltip = { text = TOOLTIPAko.2 }
+	}
+	option = {
+		name = EVTOPTDko.2
+		hidden_tooltip = { add_character_modifier = { name = ko_refused days = 730 } }
+	}
+	after = { clr_character_flag = society_join_block }
+}
+# Escudeiros feitos e mulheres: alguem se opoe
+character_event = {
+	id = ko.3
+	picture = GFX_evt_melee
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	desc = {
+		text = EVTDESCAko.3
+		trigger = { is_female = yes }
+	}
+	desc = {
+		text = EVTDESCBko.3
+		trigger = { is_female = no }
+	}
+	option = {
+		name = EVTOPTAko.3
+		ai_chance = { factor = 80 }
+		custom_tooltip = { text = TOOLTIPAko.3 }
+		hidden_tooltip = {
+			random_list = {
+				50 = {
+					modifier = { factor = 1.5 trait = trained_warrior }
+					modifier = { factor = 3 trait = skilled_warrior }
+					modifier = { factor = 6 trait = master_warrior }
+					modifier = { factor = 1.5 trait = stubborn }
+					modifier = { factor = 1.5 trait = brave }
+					character_event = { id = ko.4 days = 1 }
+				}
+				40 = { character_event = { id = ko.5 days = 1 } }
+			}
+		}
+	}
+	option = {
+		name = EVTOPTBko.3
+		ai_chance = { factor = 20 }
+		clr_character_flag = society_join_block
+		hidden_tooltip = { add_character_modifier = { name = ko_refused days = 730 } }
+	}
+}
+character_event = {
+	id = ko.4
+	desc = EVTDESCko.4
+	picture = GFX_evt_melee
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	immediate = { clr_character_flag = society_join_block }
+	option = {
+		name = EVTOPTAko.4
+		join_society = ae_unbroken_oath
+		prestige = 50
+		hidden_tooltip = {
+			random_society_member = {
+				limit = {
+					NOT = { character = ROOT }
+					is_adult = yes
+					OR = { trait = proud trait = envious trait = wroth }
+				}
+				opinion = { who = ROOT modifier = opinion_insulted years = 10 }
+			}
+		}
+	}
+}
+character_event = {
+	id = ko.5
+	desc = EVTDESCko.5
+	picture = GFX_evt_melee
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	immediate = { clr_character_flag = society_join_block }
+	option = {
+		name = EVTOPTAko.5
+		add_character_modifier = { name = ko_refused days = 365 }
+		random = { chance = 30 add_trait = wounded }
+	}
+}
+
+# Esgrima: escolher como treinar
+character_event = {
+	id = ko.20
+	desc = EVTDESCko.20
+	picture = GFX_knights
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAko.20
+		ai_chance = { factor = 50 modifier = { factor = 2 trait = patient } modifier = { factor = 2 trait = diligent } }
+		add_character_modifier = { name = ko_in_training days = 180 }
+		custom_tooltip = { text = TOOLTIPAko.20 }
+		hidden_tooltip = { character_event = { id = ko.21 days = 180 } }
+	}
+	option = {
+		name = EVTOPTBko.20
+		ai_chance = { factor = 35 modifier = { factor = 3 trait = brave } }
+		add_character_modifier = { name = ko_in_training days = 180 }
+		custom_tooltip = { text = TOOLTIPBko.20 }
+		hidden_tooltip = { character_event = { id = ko.22 days = 180 } }
+	}
+	option = {
+		name = EVTOPTCko.20
+		trigger = { wealth = 60 }
+		ai_chance = { factor = 15 modifier = { factor = 0 NOT = { wealth = 250 } } }
+		wealth = -60
+		add_character_modifier = { name = ko_in_training days = 180 }
+		hidden_tooltip = { character_event = { id = ko.28 days = 180 } }
+	}
+}
+character_event = {
+	id = ko.21
+	desc = EVTDESCko.21
+	picture = GFX_knights
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	prisoner = no
+	option = {
+		name = EVTOPTAko.21
+		random_list = {
+			70 = { ko_lesson_effect = yes }
+			30 = { change_society_currency = 50 }
+		}
+	}
+}
+character_event = {
+	id = ko.22
+	desc = EVTDESCko.22
+	picture = GFX_evt_dueling_knights_hf
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	prisoner = no
+	option = {
+		name = EVTOPTAko.22
+		ai_chance = { factor = 60 }
+		ko_lesson_effect = yes
+		random_list = {
+			70 = { prestige = 10 }
+			25 = { add_trait = wounded }
+			5 = { add_severely_injured_effect = yes }
+		}
+	}
+	option = {
+		name = EVTOPTBko.22
+		ai_chance = { factor = 40 }
+		random = { chance = 60 ko_lesson_effect = yes }
+	}
+}
+character_event = {
+	id = ko.28
+	desc = EVTDESCko.28
+	picture = GFX_evt_dueling_knights_hf
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	prisoner = no
+	option = {
+		name = EVTOPTAko.28
+		ko_lesson_effect = yes
+		ko_lesson_effect = yes
+	}
+}
+character_event = {
+	id = ko.29
+	desc = EVTDESCko.29
+	picture = GFX_evt_dueling_knights_hf
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAko.29
+		ko_next_grade_effect = yes
+		prestige = 25
+	}
+}
+
+# O rival: um membro do mesmo reino. Luta sem morte no sistema de duelos do jogo
+character_event = {
+	id = ko.23
+	desc = EVTDESCko.23
+	picture = GFX_evt_melee
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { society_member_of = ae_unbroken_oath }
+	immediate = {
+		random_society_member = {
+			limit = {
+				NOT = { character = ROOT }
+				is_adult = yes
+				prisoner = no
+				in_command = no
+				NOT = { ko_hurt_trigger = yes }
+				same_realm = ROOT
+			}
+			preferred_limit = { is_rival = ROOT }
+			save_event_target_as = ko_rival
+		}
+	}
+	option = {
+		name = EVTOPTAko.23
+		trigger = { event_target:ko_rival = { is_alive = yes } }
+		hidden_tooltip = {
+			event_target:ko_rival = { character_event = { id = ko.24 days = 2 } }
+		}
+		custom_tooltip = { text = TOOLTIPAko.23 }
+	}
+	option = {
+		name = EVTOPTBko.23
+		trigger = { event_target:ko_rival = { is_alive = yes } }
+		prestige = -50
+		change_society_currency = 100
+	}
+	option = {
+		name = EVTOPTCko.23
+		trigger = { NOT = { event_target:ko_rival = { is_alive = yes } } }
+		change_society_currency = 100
+	}
+}
+# FROM: quem chamou. Mesmo molde de ironborn_events.1299
+character_event = {
+	id = ko.24
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		if = { # em dois dias um dos dois pode ter caido, sido preso ou ido para a guerra
+			limit = {
+				ko_free_trigger = yes
+				in_command = no
+				FROM = { is_alive = yes ko_free_trigger = yes in_command = no }
+			}
+			set_character_flag = flag_duel_friendly
+			set_character_flag = mock_duel
+			set_character_flag = duel_can_be_draw
+			set_character_flag = ko_bout
+			FROM = {
+				set_character_flag = flag_duel_friendly
+				set_character_flag = mock_duel
+				set_character_flag = duel_can_be_draw
+				set_character_flag = ko_bout
+			}
+			e_rebels = { holder_scope = { character_event = { id = duel.0 } } }
+			hidden_effect = { character_event = { id = ko.31 days = 60 } FROM = { character_event = { id = ko.31 days = 60 } } }
+		}
+		else = { FROM = { change_society_currency = 100 } }
+	}
+}
+# Escondido: se o duelo nao terminou, a marca nao fica para um duelo de verdade
+character_event = {
+	id = ko.31
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = { has_character_flag = ko_bout }
+	immediate = { clr_character_flag = ko_bout }
+}
+# Venceu (duel_output.1). FROM: ROOT anterior; o vencido vem em ko_beaten
+character_event = {
+	id = ko.25
+	desc = EVTDESCko.25
+	picture = GFX_evt_dueling_knights_hf
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_beaten = { is_alive = yes } }
+	option = {
+		name = EVTOPTAko.25
+		ai_chance = { factor = 60 modifier = { factor = 2 trait = kind } modifier = { factor = 2 trait = honorable } }
+		prestige = 50
+		ko_rise_1_effect = yes
+		ko_lesson_effect = yes
+		event_target:ko_beaten = { opinion = { who = ROOT modifier = opinion_pleased years = 10 } }
+	}
+	option = {
+		name = EVTOPTBko.25
+		ai_chance = { factor = 40 modifier = { factor = 2 trait = proud } }
+		prestige = 100
+		ko_sink_1_effect = yes
+		ko_lesson_effect = yes
+		event_target:ko_beaten = { opinion = { who = ROOT modifier = opinion_insulted years = 10 } }
+	}
+}
+character_event = {
+	id = ko.26
+	desc = EVTDESCko.26
+	picture = GFX_evt_dueling_knights_hf
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAko.26
+		ai_chance = { factor = 60 modifier = { factor = 2 trait = humble } }
+		ko_lesson_effect = yes
+		prestige = -10
+	}
+	option = {
+		name = EVTOPTBko.26
+		ai_chance = { factor = 40 modifier = { factor = 2 trait = proud } }
+		prestige = -25
+	}
+}
+
+character_event = {
+	id = ko.27
+	desc = EVTDESCko.27
+	picture = GFX_evt_dueling_knights_hf
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAko.27
+		prestige = 20
+		ko_lesson_effect = yes
+	}
+}
+
+# Torneio: um membro venceu (70020)
+character_event = {
+	id = ko.30
+	desc = EVTDESCko.30
+	picture = GFX_evt_horse_friend
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAko.30
+		ai_chance = { factor = 50 modifier = { factor = 2 trait = kind } modifier = { factor = 2 trait = charitable } modifier = { factor = 0.5 trait = greedy } }
+		change_society_currency = 150
+		prestige = 50
+		ko_rise_1_effect = yes
+	}
+	option = {
+		name = EVTOPTBko.30
+		ai_chance = { factor = 35 }
+		change_society_currency = 150
+		wealth = 15
+	}
+	option = {
+		name = EVTOPTCko.30
+		ai_chance = { factor = 15 modifier = { factor = 3 trait = greedy } }
+		change_society_currency = 100
+		wealth = 40
+		ko_sink_1_effect = yes
+	}
+}
+
+# Armas e armaduras
+character_event = {
+	id = ko.40
+	desc = EVTDESCko.40
+	picture = GFX_smith
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { society_member_of = ae_unbroken_oath }
+	option = {
+		name = EVTOPTAko.40
+		trigger = { wealth = 40 NOT = { has_artifact = sword_tier_1 } NOT = { has_artifact = sword_tier_2 } }
+		ai_chance = { factor = 40 }
+		wealth = -40
+		change_society_currency = -75
+		set_character_flag = ko_want_sword_1
+		hidden_tooltip = { clr_character_flag = ko_bought_arms set_character_flag = ko_bought_arms character_event = { id = ko.41 days = 120 random = 60 } }
+	}
+	option = {
+		name = EVTOPTBko.40
+		trigger = { wealth = 50 NOT = { has_artifact = armor_tier_1 } NOT = { has_artifact = armor_tier_2 } }
+		ai_chance = { factor = 40 }
+		wealth = -50
+		change_society_currency = -75
+		set_character_flag = ko_want_armor_1
+		hidden_tooltip = { clr_character_flag = ko_bought_arms set_character_flag = ko_bought_arms character_event = { id = ko.41 days = 150 random = 60 } }
+	}
+	option = {
+		name = EVTOPTCko.40
+		trigger = { society_rank >= 2 society_currency >= 150 wealth = 120 NOT = { has_artifact = sword_tier_2 } }
+		ai_chance = { factor = 60 modifier = { factor = 0 NOT = { wealth = 300 } } }
+		wealth = -120
+		change_society_currency = -150
+		set_character_flag = ko_want_sword_2
+		hidden_tooltip = { clr_character_flag = ko_bought_arms set_character_flag = ko_bought_arms character_event = { id = ko.41 days = 240 random = 90 } }
+	}
+	option = {
+		name = EVTOPTDko.40
+		trigger = { society_rank >= 3 society_currency >= 200 wealth = 180 NOT = { has_artifact = armor_tier_2 } }
+		ai_chance = { factor = 60 modifier = { factor = 0 NOT = { wealth = 400 } } }
+		wealth = -180
+		change_society_currency = -200
+		set_character_flag = ko_want_armor_2
+		hidden_tooltip = { clr_character_flag = ko_bought_arms set_character_flag = ko_bought_arms character_event = { id = ko.41 days = 300 random = 90 } }
+	}
+	option = {
+		name = EVTOPTEko.40
+		trigger = { wealth = 60 NOT = { has_artifact = sword_tier_2 } }
+		ai_chance = { factor = 10 modifier = { factor = 2 trait = greedy } }
+		wealth = -60
+		change_society_currency = -75
+		custom_tooltip = { text = TOOLTIPAko.40 }
+		add_artifact = sword_tier_2
+		ko_sink_1_effect = yes
+		hidden_tooltip = { clr_character_flag = ko_bought_arms set_character_flag = ko_bought_arms character_event = { id = ko.42 days = 200 random = 300 } }
+	}
+	option = {
+		name = EVTOPTFko.40
+		ai_chance = { factor = 5 }
+	}
+}
+character_event = {
+	id = ko.41
+	desc = EVTDESCko.41
+	picture = GFX_smith
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAko.41
+		if = {
+			limit = { has_character_flag = ko_want_sword_1 }
+			add_artifact = sword_tier_1
+		}
+		if = {
+			limit = { has_character_flag = ko_want_sword_2 }
+			add_artifact = sword_tier_2
+		}
+		if = {
+			limit = { has_character_flag = ko_want_armor_1 }
+			add_artifact = armor_tier_1
+		}
+		if = {
+			limit = { has_character_flag = ko_want_armor_2 }
+			add_artifact = armor_tier_2
+		}
+	}
+	after = {
+		clr_character_flag = ko_want_sword_1
+		clr_character_flag = ko_want_sword_2
+		clr_character_flag = ko_want_armor_1
+		clr_character_flag = ko_want_armor_2
+	}
+}
+character_event = {
+	id = ko.42
+	desc = EVTDESCko.42
+	picture = GFX_evt_peasants
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { has_artifact = sword_tier_2 }
+	option = {
+		name = EVTOPTAko.42
+		ai_chance = { factor = 40 modifier = { factor = 3 trait = kind } modifier = { factor = 2 trait = honorable } }
+		destroy_artifact = sword_tier_2
+		prestige = 50
+		ko_rise_2_effect = yes
+	}
+	option = {
+		name = EVTOPTBko.42
+		trigger = { wealth = 60 }
+		ai_chance = { factor = 40 }
+		wealth = -60
+	}
+	option = {
+		name = EVTOPTCko.42
+		ai_chance = { factor = 20 modifier = { factor = 3 trait = greedy } modifier = { factor = 2 trait = cruel } }
+		ko_sink_1_effect = yes
+	}
+}
+
+# Indicacoes: manto branco e guarda-costas. A ordem fala, o rei ou o senhor decide
+character_event = {
+	id = ko.50
+	desc = EVTDESCko.50
+	picture = GFX_kingsguard
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { society_member_of = ae_unbroken_oath }
+	immediate = {
+		if = {
+			limit = {
+				top_liege = { has_landed_title = e_iron_throne }
+				is_title_active = d_kingsguard
+			}
+			random_society_member = {
+				limit = {
+					NOT = { character = ROOT }
+					ai = yes
+					ko_white_ready_trigger = yes
+				}
+				preferred_limit = { OR = { trait = master_warrior trait = ae_song_knight trait = ae_true_knight } }
+				save_event_target_as = ko_white
+			}
+		}
+		random_courtier = {
+			limit = {
+				society_member_of = ae_unbroken_oath
+				ko_guard_ready_trigger = yes
+			}
+			save_event_target_as = ko_guard
+		}
+	}
+	option = {
+		name = EVTOPTAko.50
+		trigger = { event_target:ko_white = { is_alive = yes } }
+		ai_chance = { factor = 60 }
+		event_target:ko_white = {
+			add_character_modifier = { name = ko_named_white years = 5 }
+			opinion = { who = ROOT modifier = opinion_grateful years = 10 }
+		}
+		custom_tooltip = { text = TOOLTIPAko.50 }
+		hidden_tooltip = {
+			if = {
+				limit = { NOT = { has_landed_title = e_iron_throne } }
+				e_iron_throne = { holder_scope = { character_event = { id = ko.54 days = 5 } } }
+			}
+		}
+	}
+	option = {
+		name = EVTOPTBko.50
+		trigger = {
+			event_target:ko_guard = { is_alive = yes }
+			independent = no
+			liege = {
+				NOT = { has_landed_title = e_iron_throne }
+				is_adult = yes
+			}
+		}
+		ai_chance = { factor = 30 }
+		custom_tooltip = { text = TOOLTIPBko.50 }
+		hidden_tooltip = { liege = { character_event = { id = ko.52 days = 5 } } }
+	}
+	option = {
+		name = EVTOPTCko.50
+		trigger = {
+			event_target:ko_guard = { is_alive = yes }
+			NOT = { has_landed_title = e_iron_throne }
+			NOT = { any_courtier = { count = 5 has_minor_title = title_bodyguard } }
+		}
+		ai_chance = { factor = 30 }
+		event_target:ko_guard = {
+			give_minor_title = title_bodyguard
+			opinion = { who = ROOT modifier = opinion_pleased years = 10 }
+		}
+	}
+	option = {
+		name = EVTOPTDko.50
+		ai_chance = { factor = 5 modifier = { factor = 4 trait = greedy } modifier = { factor = 0 trait = honorable } }
+		wealth = 50
+		ko_sink_2_effect = yes
+	}
+	option = {
+		name = EVTOPTEko.50
+		ai_chance = { factor = 5 }
+		change_society_currency = 100
+	}
+}
+# O senhor ouve o nome do guarda. FROM: quem indicou
+character_event = {
+	id = ko.52
+	desc = EVTDESCko.52
+	picture = GFX_knight
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = {
+		event_target:ko_guard = {
+			is_alive = yes
+			prisoner = no
+			is_ruler = no
+			NOT = { trait = kingsguard }
+		}
+	}
+	option = {
+		name = EVTOPTAko.52
+		trigger = { NOT = { any_courtier = { count = 5 has_minor_title = title_bodyguard } } }
+		ai_chance = { factor = 70 modifier = { factor = 0.2 trait = paranoid } }
+		event_target:ko_guard = {
+			move_character = ROOT
+			give_minor_title = title_bodyguard
+		}
+		FROM = { opinion = { who = ROOT modifier = opinion_pleased years = 5 } }
+		opinion = { who = FROM modifier = opinion_pleased years = 5 }
+	}
+	option = {
+		name = EVTOPTBko.52
+		ai_chance = { factor = 30 }
+		FROM = { opinion = { who = ROOT modifier = opinion_upset years = 2 } }
+	}
+}
+# O rei ouve o nome do manto. FROM: quem indicou
+character_event = {
+	id = ko.54
+	desc = EVTDESCko.54
+	picture = GFX_kingsguard
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_white = { is_alive = yes has_character_modifier = ko_named_white } }
+	option = {
+		name = EVTOPTAko.54
+		ai_chance = { factor = 80 }
+		FROM = { opinion = { who = ROOT modifier = opinion_pleased years = 5 } }
+	}
+	option = {
+		name = EVTOPTBko.54
+		ai_chance = { factor = 20 modifier = { factor = 3 trait = paranoid } modifier = { factor = 2 trait = proud } }
+		event_target:ko_white = { remove_character_modifier = ko_named_white }
+		FROM = { opinion = { who = ROOT modifier = opinion_upset years = 5 } }
+	}
+}
+
+# Os caminhos. Honra
+character_event = {
+	id = ko.60
+	desc = EVTDESCko.60
+	picture = GFX_evt_child_sword
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAko.60
+		remove_trait = ae_oathkeeper
+		add_trait = ae_true_knight
+		hidden_tooltip = {
+			clr_character_flag = ko_sign
+			clr_character_flag = ko_sinking
+			clr_character_flag = ko_last_door
+		}
+	}
+}
+character_event = {
+	id = ko.61
+	desc = EVTDESCko.61
+	picture = GFX_evt_feast
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAko.61
+		remove_trait = ae_true_knight
+		add_trait = ae_song_knight
+		add_character_modifier = { name = ko_sung_name years = 10 }
+	}
+}
+# Perdicao: o primeiro sinal
+character_event = {
+	id = ko.65
+	desc = EVTDESCko.65
+	picture = GFX_evt_horse_friend
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAko.65
+		ai_chance = { factor = 50 modifier = { factor = 2 trait = humble } modifier = { factor = 2 trait = kind } modifier = { factor = 0.5 trait = proud } }
+		custom_tooltip = { text = TOOLTIPAko.65 }
+		ko_rise_2_effect = yes
+		random = { chance = 25 add_trait = stressed }
+	}
+	option = {
+		name = EVTOPTBko.65
+		ai_chance = { factor = 50 modifier = { factor = 2 trait = proud } }
+		prestige = 25
+		ko_sink_1_effect = yes
+	}
+}
+character_event = {
+	id = ko.66
+	desc = EVTDESCko.66
+	picture = GFX_knight
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAko.66
+		remove_trait = ae_true_knight
+		add_trait = ae_oathkeeper
+	}
+}
+# A ultima porta
+character_event = {
+	id = ko.67
+	desc = EVTDESCko.67
+	picture = GFX_evt_campfire_hf
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAko.67
+		ai_chance = { factor = 30 modifier = { factor = 2 trait = humble } modifier = { factor = 2 trait = kind } modifier = { factor = 0.3 trait = proud } modifier = { factor = 0.3 trait = cruel } }
+		custom_tooltip = { text = TOOLTIPAko.67 }
+		remove_trait = ae_oathkeeper
+		add_character_modifier = { name = ko_in_training days = 365 }
+		prestige = -100
+		piety = 100
+		hidden_tooltip = {
+			set_variable = { which = ko_honour value = 9 }
+			clr_character_flag = ko_sign
+			clr_character_flag = ko_sinking
+			clr_character_flag = ko_last_door
+		}
+	}
+	option = {
+		name = EVTOPTBko.67
+		ai_chance = { factor = 70 }
+		custom_tooltip = { text = TOOLTIPBko.67 }
+		remove_trait = ae_oathkeeper
+		add_trait = ae_black_oath
+		hidden_tooltip = { character_event = { id = ko.68 days = 200 random = 100 } }
+	}
+}
+character_event = {
+	id = ko.68
+	desc = EVTDESCko.68
+	picture = GFX_evt_feast
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAko.68
+		add_character_modifier = { name = ko_stained_name years = 10 }
+		prestige = 100
+	}
+}
+
+# Escondido, a cada 2 anos (on_society_bi_yearly_pulse)
+character_event = {
+	id = ko.80
+	hide_window = yes
+	is_triggered_only = yes
+	is_in_society = yes
+	trigger = { society_member_of = ae_unbroken_oath }
+	immediate = {
+		if = { # quem vestiu branco, preto ou a corrente ja jurou outra coisa
+			limit = {
+				OR = { trait = kingsguard trait = nightswatch trait = maester }
+			}
+			leave_society = yes
+		}
+		else_if = { # cortesao da IA: sem janela, so o caminho dele
+			limit = { ai = yes is_ruler = no prisoner = no }
+			ko_init_effect = yes
+			random_list = {
+				30 = {
+					modifier = { factor = 2 trait = honorable }
+					modifier = { factor = 2 trait = kind }
+					modifier = { factor = 2 trait = just }
+					modifier = { factor = 0.3 trait = cruel }
+					modifier = { factor = 0.3 trait = ae_oathkeeper }
+					ko_rise_1_effect = yes
+				}
+				30 = {
+					modifier = { factor = 2 trait = ruthless }
+					modifier = { factor = 2 trait = cruel }
+					modifier = { factor = 2 trait = arbitrary }
+					modifier = { factor = 2 trait = greedy }
+					modifier = { factor = 0.2 trait = honorable }
+					modifier = { factor = 0.3 trait = ae_true_knight }
+					ko_sink_1_effect = yes
+				}
+				40 = { change_society_currency = 50 }
+			}
+			random = { chance = 25 ko_lesson_effect = yes }
+		}
+		else_if = {
+			limit = {
+				prisoner = no
+				is_incapable = no
+				has_any_quest = no
+				in_command = no
+				NOT = { has_character_modifier = quest_cooldown_timer }
+				NOT = { has_character_modifier = ko_in_training }
+				NOT = { is_inaccessible_trigger = yes }
+			}
+			random_list = {
+				25 = {
+					trigger = { NOT = { has_character_flag = ko_did_rope } }
+					society_quest_event = { id = ko.100 days = 10 random = 20 }
+				}
+				25 = {
+					trigger = {
+						independent = no
+						NOT = { has_character_flag = ko_did_village }
+						liege = { is_adult = yes }
+					}
+					society_quest_event = { id = ko.120 days = 10 random = 20 }
+				}
+				25 = { society_quest_event = { id = ko.110 days = 10 random = 20 } }
+				25 = { society_quest_event = { id = ko.130 days = 10 random = 20 } }
+				25 = { society_quest_event = { id = ko.140 days = 10 random = 20 } }
+			}
+		}
+	}
+}
+
+# Caso 1: a corda. Prova duvidosa; a verdade sai no sorteio e volta depois
+society_quest_event = {
+	id = ko.100
+	desc = EVTDESCko.100
+	is_triggered_only = yes
+	trigger = { society_member_of = ae_unbroken_oath has_any_quest = no }
+	option = {
+		name = ACCEPT
+		ai_chance = { factor = 100 }
+		set_character_flag = ko_did_rope
+		set_quest = quest_ko_rope
+		hidden_tooltip = { character_event = { id = ko.101 days = 20 random = 10 } }
+	}
+	option = {
+		name = DECLINE
+		ai_chance = { factor = 0 }
+		custom_tooltip = { text = decline_quest_tooltip }
+		add_character_modifier = { name = quest_cooldown_timer hidden = yes days = 1000 }
+	}
+}
+character_event = {
+	id = ko.101
+	desc = EVTDESCko.101
+	picture = GFX_evt_accused
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { has_quest = quest_ko_rope }
+	option = {
+		name = EVTOPTAko.101
+		ai_chance = { factor = 45 modifier = { factor = 2 trait = just } modifier = { factor = 2 trait = honorable } }
+		clr_quest = quest_ko_rope
+		change_society_currency = 200
+		prestige = -25
+		ko_rise_2_effect = yes
+		hidden_tooltip = {
+			set_character_flag = ko_rope_spared
+			character_event = { id = ko.102 days = 90 random = 60 }
+		}
+	}
+	option = {
+		name = EVTOPTBko.101
+		ai_chance = { factor = 25 }
+		clr_quest = quest_ko_rope
+		change_society_currency = 150
+		custom_tooltip = { text = TOOLTIPAko.101 }
+		random = { chance = 40 add_trait = stressed }
+	}
+	option = {
+		name = EVTOPTCko.101
+		ai_chance = { factor = 25 modifier = { factor = 2 trait = ruthless } modifier = { factor = 2 trait = cruel } }
+		clr_quest = quest_ko_rope
+		change_society_currency = 200
+		prestige = 50
+		ko_sink_1_effect = yes
+		hidden_tooltip = {
+			clr_character_flag = ko_rope_spared
+			character_event = { id = ko.102 days = 300 random = 200 }
+		}
+	}
+	option = {
+		name = EVTOPTDko.101
+		ai_chance = { factor = 5 modifier = { factor = 5 trait = greedy } modifier = { factor = 0 trait = honorable } }
+		clr_quest = quest_ko_rope
+		change_society_currency = 100
+		wealth = 30
+		ko_sink_2_effect = yes
+		hidden_tooltip = {
+			clr_character_flag = ko_rope_spared
+			character_event = { id = ko.102 days = 300 random = 200 }
+		}
+	}
+	after = { ko_quest_rest_effect = yes }
+}
+character_event = {
+	id = ko.102
+	picture = GFX_evt_peasants
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	immediate = {
+		random = {
+			chance = 60
+			set_character_flag = ko_rope_innocent
+		}
+	}
+	desc = {
+		text = EVTDESCAko.102
+		trigger = { has_character_flag = ko_rope_spared has_character_flag = ko_rope_innocent }
+	}
+	desc = {
+		text = EVTDESCBko.102
+		trigger = { has_character_flag = ko_rope_spared NOT = { has_character_flag = ko_rope_innocent } }
+	}
+	desc = {
+		text = EVTDESCCko.102
+		trigger = { NOT = { has_character_flag = ko_rope_spared } has_character_flag = ko_rope_innocent }
+	}
+	desc = {
+		text = EVTDESCDko.102
+		trigger = { NOT = { has_character_flag = ko_rope_spared } NOT = { has_character_flag = ko_rope_innocent } }
+	}
+	option = {
+		name = EVTOPTAko.102
+		trigger = { has_character_flag = ko_rope_spared has_character_flag = ko_rope_innocent }
+		prestige = 100
+		piety = 50
+	}
+	option = {
+		name = EVTOPTBko.102
+		trigger = { has_character_flag = ko_rope_spared NOT = { has_character_flag = ko_rope_innocent } wealth = 30 }
+		ai_chance = { factor = 60 modifier = { factor = 0 NOT = { wealth = 100 } } }
+		wealth = -30
+		ko_rise_1_effect = yes
+	}
+	option = {
+		name = EVTOPTCko.102
+		trigger = { has_character_flag = ko_rope_spared NOT = { has_character_flag = ko_rope_innocent } }
+		ai_chance = { factor = 40 }
+		prestige = -50
+	}
+	option = {
+		name = EVTOPTDko.102
+		trigger = { NOT = { has_character_flag = ko_rope_spared } has_character_flag = ko_rope_innocent }
+		ai_chance = { factor = 40 modifier = { factor = 2 trait = kind } }
+		add_trait = stressed
+		prestige = -50
+		ko_rise_2_effect = yes
+	}
+	option = {
+		name = EVTOPTEko.102
+		trigger = { NOT = { has_character_flag = ko_rope_spared } has_character_flag = ko_rope_innocent }
+		ai_chance = { factor = 60 modifier = { factor = 2 trait = proud } }
+		ko_sink_2_effect = yes
+	}
+	option = {
+		name = EVTOPTFko.102
+		trigger = { NOT = { has_character_flag = ko_rope_spared } NOT = { has_character_flag = ko_rope_innocent } }
+		prestige = 25
+	}
+	after = {
+		clr_character_flag = ko_rope_spared
+		clr_character_flag = ko_rope_innocent
+	}
+}
+
+# Caso 2: a espada a venda
+society_quest_event = {
+	id = ko.110
+	desc = EVTDESCko.110
+	is_triggered_only = yes
+	trigger = { society_member_of = ae_unbroken_oath has_any_quest = no }
+	option = {
+		name = ACCEPT
+		ai_chance = { factor = 100 }
+		set_quest = quest_ko_orchard
+		hidden_tooltip = { character_event = { id = ko.111 days = 20 random = 20 } }
+	}
+	option = {
+		name = DECLINE
+		ai_chance = { factor = 0 }
+		custom_tooltip = { text = decline_quest_tooltip }
+		add_character_modifier = { name = quest_cooldown_timer hidden = yes days = 1000 }
+	}
+}
+character_event = {
+	id = ko.111
+	desc = EVTDESCko.111
+	picture = GFX_evt_peasants
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { has_quest = quest_ko_orchard }
+	option = {
+		name = EVTOPTAko.111
+		ai_chance = { factor = 40 modifier = { factor = 2 trait = patient } modifier = { factor = 2 trait = just } }
+		clr_quest = quest_ko_orchard
+		random_list = {
+			70 = {
+				modifier = { factor = 2 diplomacy = 10 }
+				change_society_currency = 250
+				prestige = 50
+			}
+			30 = { change_society_currency = 100 }
+		}
+		ko_rise_1_effect = yes
+	}
+	option = {
+		name = EVTOPTBko.111
+		ai_chance = { factor = 25 modifier = { factor = 3 trait = greedy } }
+		clr_quest = quest_ko_orchard
+		change_society_currency = 100
+		wealth = 40
+		ko_sink_2_effect = yes
+	}
+	option = {
+		name = EVTOPTCko.111
+		ai_chance = { factor = 25 modifier = { factor = 2 trait = kind } modifier = { factor = 2 trait = brave } }
+		clr_quest = quest_ko_orchard
+		change_society_currency = 200
+		custom_tooltip = { text = TOOLTIPAko.111 }
+		prestige = -25
+		ko_rise_1_effect = yes
+	}
+	option = {
+		name = EVTOPTDko.111
+		ai_chance = { factor = 5 modifier = { factor = 3 trait = cruel } modifier = { factor = 0 trait = kind } modifier = { factor = 0 trait = honorable } }
+		clr_quest = quest_ko_orchard
+		wealth = 45
+		change_society_currency = 50
+		ko_sink_2_effect = yes
+	}
+	after = { ko_quest_rest_effect = yes }
+}
+
+# Caso 3: a ordem do senhor
+society_quest_event = {
+	id = ko.120
+	desc = EVTDESCko.120
+	is_triggered_only = yes
+	trigger = {
+		society_member_of = ae_unbroken_oath
+		has_any_quest = no
+		independent = no
+	}
+	option = {
+		name = ACCEPT
+		ai_chance = { factor = 100 }
+		set_character_flag = ko_did_village
+		set_quest = quest_ko_village
+		hidden_tooltip = {
+			liege = { save_event_target_as = ko_lord }
+			character_event = { id = ko.121 days = 25 random = 15 }
+		}
+	}
+	option = {
+		name = DECLINE
+		ai_chance = { factor = 0 }
+		custom_tooltip = { text = decline_quest_tooltip }
+		add_character_modifier = { name = quest_cooldown_timer hidden = yes days = 1000 }
+	}
+}
+character_event = {
+	id = ko.121
+	desc = EVTDESCko.121
+	picture = GFX_evt_burning_house
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { has_quest = quest_ko_village }
+	option = {
+		name = EVTOPTAko.121
+		ai_chance = { factor = 40 modifier = { factor = 2 trait = honorable } modifier = { factor = 2 trait = brave } modifier = { factor = 2 trait = kind } }
+		clr_quest = quest_ko_village
+		change_society_currency = 300
+		if = {
+			limit = { event_target:ko_lord = { is_alive = yes } }
+			event_target:ko_lord = { opinion = { who = ROOT modifier = opinion_angry years = 10 } }
+		}
+		ko_rise_2_effect = yes
+		hidden_tooltip = { character_event = { id = ko.122 days = 300 random = 300 } }
+	}
+	option = {
+		name = EVTOPTBko.121
+		ai_chance = { factor = 35 }
+		clr_quest = quest_ko_village
+		change_society_currency = 200
+		custom_tooltip = { text = TOOLTIPAko.121 }
+		random = { chance = 40 add_trait = stressed }
+	}
+	option = {
+		name = EVTOPTCko.121
+		ai_chance = { factor = 25 modifier = { factor = 3 trait = ruthless } modifier = { factor = 3 trait = cruel } modifier = { factor = 0 trait = kind } }
+		clr_quest = quest_ko_village
+		change_society_currency = 200
+		if = {
+			limit = { event_target:ko_lord = { is_alive = yes } }
+			event_target:ko_lord = { opinion = { who = ROOT modifier = opinion_grateful years = 10 } }
+		}
+		add_character_modifier = { name = ko_stained_name years = 5 }
+		ko_sink_2_effect = yes
+		ko_sink_2_effect = yes
+	}
+	after = { ko_quest_rest_effect = yes }
+}
+character_event = {
+	id = ko.122
+	desc = EVTDESCko.122
+	picture = GFX_evt_peasants
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAko.122
+		add_character_modifier = { name = ko_sung_name years = 5 }
+		prestige = 50
+	}
+}
+
+# Caso 4: campeao de um acusado
+society_quest_event = {
+	id = ko.130
+	desc = EVTDESCko.130
+	is_triggered_only = yes
+	trigger = { society_member_of = ae_unbroken_oath has_any_quest = no NOT = { ko_hurt_trigger = yes } }
+	option = {
+		name = ACCEPT
+		ai_chance = { factor = 100 }
+		set_quest = quest_ko_champion
+		hidden_tooltip = { character_event = { id = ko.131 days = 20 random = 10 } }
+	}
+	option = {
+		name = DECLINE
+		ai_chance = { factor = 0 }
+		custom_tooltip = { text = decline_quest_tooltip }
+		add_character_modifier = { name = quest_cooldown_timer hidden = yes days = 1000 }
+	}
+}
+character_event = {
+	id = ko.131
+	desc = EVTDESCko.131
+	picture = GFX_evt_prisoner_hf
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { has_quest = quest_ko_champion }
+	option = {
+		name = EVTOPTAko.131
+		ai_chance = { factor = 55 }
+		clr_quest = quest_ko_champion
+		custom_tooltip = { text = TOOLTIPAko.131 }
+		hidden_tooltip = {
+			random_list = {
+				60 = {
+					modifier = { factor = 2 trait = skilled_warrior }
+					modifier = { factor = 4 trait = master_warrior }
+					character_event = { id = ko.132 days = 1 }
+				}
+				40 = { character_event = { id = ko.133 days = 1 } }
+			}
+		}
+		ko_rise_1_effect = yes
+	}
+	option = {
+		name = EVTOPTBko.131
+		ai_chance = { factor = 20 }
+		clr_quest = quest_ko_champion
+		change_society_currency = 50
+		prestige = -50
+		ko_sink_2_effect = yes
+	}
+	option = {
+		name = EVTOPTCko.131
+		ai_chance = { factor = 20 modifier = { factor = 3 trait = cruel } modifier = { factor = 0 trait = kind } modifier = { factor = 0 trait = honorable } }
+		clr_quest = quest_ko_champion
+		change_society_currency = 250
+		prestige = 100
+		custom_tooltip = { text = TOOLTIPBko.131 }
+		ko_sink_2_effect = yes
+	}
+	after = { ko_quest_rest_effect = yes }
+}
+character_event = {
+	id = ko.132
+	desc = EVTDESCko.132
+	picture = GFX_evt_dueling_knights_hf
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAko.132
+		change_society_currency = 250
+		prestige = 100
+		ko_lesson_effect = yes
+	}
+}
+character_event = {
+	id = ko.133
+	desc = EVTDESCko.133
+	picture = GFX_evt_dueling_knights_hf
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAko.133
+		change_society_currency = 100
+		add_trait = wounded
+		prestige = -25
+	}
+}
+
+# Caso 5: o inimigo que se rendeu
+society_quest_event = {
+	id = ko.140
+	desc = EVTDESCko.140
+	is_triggered_only = yes
+	trigger = { society_member_of = ae_unbroken_oath has_any_quest = no NOT = { ko_hurt_trigger = yes } }
+	option = {
+		name = ACCEPT
+		ai_chance = { factor = 100 }
+		set_quest = quest_ko_robber
+		hidden_tooltip = { character_event = { id = ko.141 days = 40 random = 20 } }
+	}
+	option = {
+		name = DECLINE
+		ai_chance = { factor = 0 }
+		custom_tooltip = { text = decline_quest_tooltip }
+		add_character_modifier = { name = quest_cooldown_timer hidden = yes days = 1000 }
+	}
+}
+character_event = {
+	id = ko.141
+	desc = EVTDESCko.141
+	picture = GFX_evt_campfire_hf
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { has_quest = quest_ko_robber }
+	option = {
+		name = EVTOPTAko.141
+		ai_chance = { factor = 45 modifier = { factor = 2 trait = just } modifier = { factor = 2 trait = honorable } }
+		clr_quest = quest_ko_robber
+		change_society_currency = 250
+		prestige = -25
+		ko_rise_2_effect = yes
+	}
+	option = {
+		name = EVTOPTBko.141
+		ai_chance = { factor = 30 modifier = { factor = 2 trait = ruthless } }
+		clr_quest = quest_ko_robber
+		change_society_currency = 200
+		prestige = 75
+		custom_tooltip = { text = TOOLTIPAko.141 }
+		ko_sink_2_effect = yes
+	}
+	option = {
+		name = EVTOPTCko.141
+		ai_chance = { factor = 25 modifier = { factor = 2 trait = kind } }
+		clr_quest = { id = quest_ko_robber failure = yes }
+		change_society_currency = 50
+		custom_tooltip = { text = TOOLTIPBko.141 }
+		ko_rise_1_effect = yes
+	}
+	after = { ko_quest_rest_effect = yes }
+}
+
+# ESCUDEIROS. O pai escolhe para quem mandar (ko_send_child). ko_boy: a crianca
+character_event = {
+	id = ko.200
+	desc = EVTDESCko.200
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_boy = { is_alive = yes ko_boy_trigger = yes } }
+	immediate = {
+		top_liege = {
+			random_realm_lord = {
+				limit = {
+					NOT = { character = ROOT }
+					NOT = { is_rival = ROOT }
+					higher_tier_than = BARON
+					ko_can_master_trigger = yes
+				}
+				preferred_limit = { OR = { trait = skilled_warrior trait = master_warrior trait = honorable } }
+				save_event_target_as = ko_great
+			}
+		}
+		random_society_member = {
+			limit = {
+				society_member_of = ae_unbroken_oath
+				NOT = { character = ROOT }
+				NOT = { character = event_target:ko_great }
+				ko_can_master_trigger = yes
+				NOT = { is_rival = ROOT }
+				same_realm = ROOT
+			}
+			save_event_target_as = ko_sword
+		}
+		random_courtier = {
+			limit = {
+				ko_can_master_trigger = yes
+				NOT = { character = event_target:ko_sword }
+			}
+			save_event_target_as = ko_home
+		}
+	}
+	option = {
+		name = EVTOPTAko.200
+		trigger = { event_target:ko_great = { is_alive = yes } }
+		custom_tooltip = { text = TOOLTIPAko.200 }
+		hidden_tooltip = { event_target:ko_great = { character_event = { id = ko.201 days = 10 random = 5 } } }
+	}
+	option = {
+		name = EVTOPTBko.200
+		trigger = { event_target:ko_sword = { is_alive = yes } }
+		custom_tooltip = { text = TOOLTIPBko.200 }
+		hidden_tooltip = { event_target:ko_sword = { character_event = { id = ko.201 days = 10 random = 5 } } }
+	}
+	option = {
+		name = EVTOPTCko.200
+		trigger = { event_target:ko_home = { is_alive = yes } }
+		hidden_tooltip = { event_target:ko_home = { character_event = { id = ko.201 days = 2 } } }
+	}
+	option = {
+		name = EVTOPTDko.200
+		custom_tooltip = { text = TOOLTIPCko.200 }
+	}
+}
+# O mestre responde. FROM: o pai ou a mae
+character_event = {
+	id = ko.201
+	desc = EVTDESCko.201
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_boy = { is_alive = yes ko_boy_trigger = yes } }
+	immediate = { save_event_target_as = ko_master }
+	option = {
+		name = EVTOPTAko.201
+		trigger = { ko_room_trigger = yes }
+		ai_chance = {
+			factor = 70
+			modifier = { factor = 0.2 NOT = { opinion = { who = FROM value = -25 } } }
+			modifier = { factor = 1.5 opinion = { who = FROM value = 25 } }
+			modifier = { factor = 0.7 trait = slothful }
+		}
+		event_target:ko_boy = { ko_enter_service_effect = yes }
+		FROM = { opinion = { who = ROOT modifier = opinion_grateful years = 5 } }
+		opinion = { who = FROM modifier = opinion_pleased years = 5 }
+		if = {
+			limit = {
+				is_ruler = yes
+				FROM = { is_ruler = yes }
+				NOT = { liege = { character = FROM } }
+				NOT = { is_liege_of = FROM }
+				NOT = { war_with = FROM }
+			}
+			add_alliance = { who = FROM years = 5 }
+		}
+		hidden_tooltip = { FROM = { character_event = { id = ko.202 days = 5 } } }
+	}
+	option = {
+		name = EVTOPTBko.201
+		ai_chance = { factor = 30 }
+		hidden_tooltip = { FROM = { character_event = { id = ko.203 days = 5 } } }
+	}
+}
+character_event = {
+	id = ko.202
+	desc = EVTDESCko.202
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAko.202
+		prestige = 20
+	}
+}
+character_event = {
+	id = ko.203
+	desc = EVTDESCko.203
+	picture = GFX_evt_courier
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = { name = EVTOPTAko.203 }
+}
+
+# A ordem acha um escudeiro para um membro
+character_event = {
+	id = ko.205
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { ko_room_trigger = yes prisoner = no }
+	desc = {
+		text = EVTDESCAko.205
+		trigger = { event_target:ko_boy = { is_alive = yes } }
+	}
+	desc = {
+		text = EVTDESCBko.205
+		trigger = { NOT = { event_target:ko_boy = { is_alive = yes } } }
+	}
+	immediate = {
+		save_event_target_as = ko_master
+		top_liege = {
+			random_realm_lord = {
+				limit = {
+					NOT = { character = ROOT }
+					NOT = { higher_tier_than = DUKE }
+					NOT = { is_rival = ROOT }
+					prisoner = no
+					any_child = { ko_lordling_trigger = yes }
+				}
+				save_event_target_as = ko_father
+				random_child = {
+					limit = { ko_lordling_trigger = yes }
+					save_event_target_as = ko_boy
+				}
+			}
+		}
+	}
+	option = {
+		name = EVTOPTAko.205
+		trigger = { event_target:ko_boy = { is_alive = yes } event_target:ko_father = { is_alive = yes } }
+		ai_chance = { factor = 80 modifier = { factor = 0.5 trait = humble } }
+		custom_tooltip = { text = TOOLTIPAko.205 }
+		hidden_tooltip = {
+			set_character_flag = ko_waiting_boy
+			event_target:ko_father = { character_event = { id = ko.206 days = 5 random = 5 } }
+			character_event = { id = ko.209 days = 60 }
+		}
+	}
+	option = {
+		name = EVTOPTBko.205
+		ai_chance = { factor = 20 modifier = { factor = 3 trait = kind } modifier = { factor = 0 is_ruler = no } }
+		trigger = { is_ruler = yes }
+		custom_tooltip = { text = TOOLTIPBko.205 }
+		create_character = {
+			name = "Tam"
+			age = 12
+			dynasty = none
+			female = no
+			trait = diligent
+			religion = ROOT
+			culture = ROOT
+		}
+		new_character = { ko_enter_service_effect = yes }
+		ko_rise_1_effect = yes
+	}
+	option = {
+		name = EVTOPTCko.205
+		ai_chance = { factor = 5 }
+		change_society_currency = 50
+	}
+}
+# FROM: o cavaleiro que pede
+character_event = {
+	id = ko.206
+	desc = EVTDESCko.206
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = {
+		event_target:ko_boy = { is_alive = yes ko_lordling_trigger = yes }
+		FROM = { ko_can_master_trigger = yes }
+	}
+	option = {
+		name = EVTOPTAko.206
+		ai_chance = {
+			factor = 70
+			modifier = { factor = 0.1 NOT = { opinion = { who = FROM value = -10 } } }
+			modifier = { factor = 1.5 opinion = { who = FROM value = 20 } }
+			modifier = { factor = 0.3 trait = paranoid }
+			modifier = { factor = 0 war_with = FROM }
+		}
+		event_target:ko_boy = { ko_enter_service_effect = yes }
+		opinion = { who = FROM modifier = opinion_pleased years = 5 }
+		FROM = {
+			hidden_effect = { clr_character_flag = ko_waiting_boy }
+			opinion = { who = ROOT modifier = opinion_pleased years = 5 }
+			hidden_tooltip = { character_event = { id = ko.207 days = 10 } }
+		}
+	}
+	option = {
+		name = EVTOPTBko.206
+		ai_chance = { factor = 30 }
+		FROM = {
+			hidden_effect = { clr_character_flag = ko_waiting_boy }
+			opinion = { who = ROOT modifier = opinion_upset years = 2 }
+			hidden_tooltip = { character_event = { id = ko.208 days = 10 } }
+		}
+	}
+}
+# Escondido: o pai morreu ou o menino ja nao serve. Devolve o que o pedido custou
+character_event = {
+	id = ko.209
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = { has_character_flag = ko_waiting_boy }
+	immediate = {
+		clr_character_flag = ko_waiting_boy
+		clr_character_flag = ko_asked_squire
+		if = {
+			limit = { society_member_of = ae_unbroken_oath }
+			change_society_currency = 100
+		}
+	}
+}
+character_event = {
+	id = ko.207
+	desc = EVTDESCko.207
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAko.207
+		prestige = 10
+	}
+}
+character_event = {
+	id = ko.208
+	desc = EVTDESCko.208
+	picture = GFX_evt_courier
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAko.208
+		change_society_currency = 50
+	}
+}
+
+# Escondido, uma vez por ano por crianca (on_yearly_childhood_pulse). So abre janela se ha jogador no par
+character_event = {
+	id = ko.210
+	hide_window = yes
+	is_triggered_only = yes
+	min_age = 7
+	max_age = 16
+	prisoner = no
+	trigger = {
+		OR = {
+			trait = squire
+			has_character_modifier = ko_page
+		}
+	}
+	immediate = {
+		if = { # pajem que ficou sem mestre, ou que ja tem idade
+			limit = { has_character_modifier = ko_page OR = { age = 11 has_guardian = no } }
+			remove_character_modifier = ko_page
+			if = {
+				limit = { has_guardian = yes age = 11 }
+				add_trait = squire
+				educator = { save_event_target_as = ko_master }
+				character_event = { id = ko.211 days = 5 }
+			}
+		}
+		if = { # o mestre morreu ou largou o menino: volta para casa, uma vez
+			limit = { has_guardian = no is_adult = no has_character_flag = ko_bonded }
+			clr_character_flag = ko_bonded # mestre novo, laco novo
+			remove_character_modifier = ko_hostage
+			ko_go_home_effect = yes
+		}
+		if = {
+			limit = {
+				has_guardian = yes
+				educator = { trait = knight prisoner = no NOT = { character = ROOT } }
+			}
+			educator = { save_event_target_as = ko_master }
+			save_event_target_as = ko_boy
+			ko_bond_init_effect = yes
+			if = { # guerra entre a casa do menino e a do mestre
+				limit = {
+					NOT = { has_character_modifier = ko_hostage }
+					father = {
+						is_ruler = yes
+						OR = {
+							war_with = event_target:ko_master
+							event_target:ko_master = { liege = { war_with = PREVPREV } }
+						}
+					}
+				}
+				educator = { character_event = { id = ko.215 days = 5 } }
+			}
+			else_if = {
+				limit = { ai = no }
+				random_list = {
+					25 = { character_event = { id = ko.230 days = 10 random = 60 } }
+					25 = { character_event = { id = ko.231 days = 10 random = 60 } }
+					25 = { character_event = { id = ko.232 days = 10 random = 60 } }
+					25 = { change_variable = { which = ko_bond value = 1 } }
+				}
+			}
+			else_if = {
+				limit = { educator = { ai = no } }
+				random_list = {
+					20 = { trigger = { NOT = { has_character_flag = ko_e220 } } set_character_flag = ko_e220 educator = { character_event = { id = ko.220 days = 10 random = 60 } } }
+					20 = { trigger = { NOT = { has_character_flag = ko_e221 } } set_character_flag = ko_e221 educator = { character_event = { id = ko.221 days = 10 random = 60 } } }
+					20 = { trigger = { NOT = { has_character_flag = ko_e222 } } set_character_flag = ko_e222 educator = { character_event = { id = ko.222 days = 10 random = 60 } } }
+					20 = { trigger = { NOT = { has_character_flag = ko_e223 } } set_character_flag = ko_e223 educator = { character_event = { id = ko.223 days = 10 random = 60 } } }
+					20 = { trigger = { NOT = { has_character_flag = ko_e224 } } set_character_flag = ko_e224 educator = { character_event = { id = ko.224 days = 10 random = 60 } } }
+					10 = { change_variable = { which = ko_bond value = 1 } }
+				}
+			}
+			else = {
+				random_list = {
+					40 = {
+						modifier = { factor = 2 educator = { trait = kind } }
+						modifier = { factor = 2 educator = { trait = honorable } }
+						modifier = { factor = 0.3 educator = { trait = cruel } }
+						change_variable = { which = ko_bond value = 1 }
+					}
+					25 = {
+						modifier = { factor = 2 educator = { trait = wroth } }
+						modifier = { factor = 3 educator = { trait = cruel } }
+						modifier = { factor = 0.3 educator = { trait = kind } }
+						change_variable = { which = ko_bond value = -1 }
+					}
+					35 = { change_variable = { which = ko_bond value = 0 } }
+				}
+				if = { # pai jogador: uma carta de vez em quando
+					limit = { father = { ai = no } }
+					random = {
+						chance = 40
+						father = { character_event = { id = ko.235 days = 10 random = 100 } }
+					}
+				}
+			}
+		}
+	}
+}
+character_event = {
+	id = ko.211
+	desc = EVTDESCko.211
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAko.211
+		prestige = 10
+	}
+}
+
+# Refem. ROOT: o mestre; ko_boy
+character_event = {
+	id = ko.215
+	desc = EVTDESCko.215
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = {
+		event_target:ko_boy = {
+			is_alive = yes
+			has_guardian = yes
+			educator = { character = ROOT }
+			father = { is_ruler = yes }
+		}
+	}
+	immediate = { event_target:ko_boy = { father = { save_event_target_as = ko_father } } }
+	option = {
+		name = EVTOPTAko.215
+		ai_chance = { factor = 40 modifier = { factor = 3 trait = honorable } modifier = { factor = 2 trait = kind } modifier = { factor = 0.3 trait = ruthless } }
+		event_target:ko_boy = {
+			ko_bond_up_effect = yes
+			opinion = { who = ROOT modifier = opinion_grateful years = 20 }
+			remove_guardian = yes
+			ko_go_home_effect = yes
+		}
+		event_target:ko_father = { opinion = { who = ROOT modifier = opinion_grateful years = 10 } }
+		ko_rise_2_effect = yes
+	}
+	option = {
+		name = EVTOPTBko.215
+		ai_chance = { factor = 40 }
+		custom_tooltip = { text = TOOLTIPAko.215 }
+		event_target:ko_boy = { add_character_modifier = { name = ko_hostage years = 3 } }
+		event_target:ko_father = { add_character_modifier = { name = ko_hostage_parent years = 1 } }
+		hidden_tooltip = { event_target:ko_father = { character_event = { id = ko.216 days = 7 } } }
+	}
+	option = {
+		name = EVTOPTCko.215
+		ai_chance = { factor = 20 modifier = { factor = 3 trait = ruthless } modifier = { factor = 3 trait = cruel } modifier = { factor = 0 trait = honorable } }
+		event_target:ko_boy = {
+			add_character_modifier = { name = ko_hostage years = 3 }
+			ko_bond_down_effect = yes
+		}
+		event_target:ko_father = {
+			add_character_modifier = { name = ko_hostage_parent years = 2 }
+			opinion = { who = ROOT modifier = opinion_angry years = 20 }
+		}
+		ko_sink_2_effect = yes
+		hidden_tooltip = { event_target:ko_father = { character_event = { id = ko.216 days = 7 } } }
+	}
+}
+character_event = {
+	id = ko.216
+	desc = EVTDESCko.216
+	picture = GFX_evt_courier
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAko.216
+		ai_chance = { factor = 60 }
+		add_trait = stressed
+	}
+	option = {
+		name = EVTOPTBko.216
+		trigger = { wealth = 75 event_target:ko_boy = { has_guardian = yes } }
+		ai_chance = { factor = 40 modifier = { factor = 0 NOT = { wealth = 200 } } }
+		wealth = -75
+		event_target:ko_boy = {
+			educator = { wealth = 75 }
+			remove_guardian = yes
+			ko_go_home_effect = yes
+			remove_character_modifier = ko_hostage
+		}
+		remove_character_modifier = ko_hostage_parent
+	}
+}
+
+# O mestre jogador. ko_boy: o escudeiro
+character_event = {
+	id = ko.220
+	desc = EVTDESCko.220
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_boy = { is_alive = yes has_guardian = yes educator = { character = ROOT } } }
+	option = {
+		name = EVTOPTAko.220
+		ai_chance = { factor = 50 }
+		event_target:ko_boy = { ko_bond_up_effect = yes }
+		prestige = -5
+	}
+	option = {
+		name = EVTOPTBko.220
+		ai_chance = { factor = 40 }
+		event_target:ko_boy = { ko_lesson_effect = yes }
+	}
+	option = {
+		name = EVTOPTCko.220
+		ai_chance = { factor = 10 }
+		prestige = 10
+		event_target:ko_boy = {
+			ko_bond_down_effect = yes
+			random = { chance = 30 add_trait = shy }
+		}
+	}
+}
+character_event = {
+	id = ko.221
+	desc = EVTDESCko.221
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_boy = { is_alive = yes has_guardian = yes educator = { character = ROOT } } }
+	option = {
+		name = EVTOPTAko.221
+		ai_chance = { factor = 45 }
+		event_target:ko_boy = {
+			ko_bond_up_effect = yes
+			random = { chance = 40 add_trait = honest }
+		}
+		ko_rise_1_effect = yes
+	}
+	option = {
+		name = EVTOPTBko.221
+		ai_chance = { factor = 20 modifier = { factor = 3 trait = cruel } modifier = { factor = 2 trait = ruthless } modifier = { factor = 0 trait = kind } }
+		event_target:ko_boy = {
+			ko_bond_down_effect = yes
+			ko_bond_down_effect = yes
+			random = { chance = 40 add_trait = brooding }
+		}
+		ko_sink_2_effect = yes
+	}
+	option = {
+		name = EVTOPTCko.221
+		ai_chance = { factor = 35 modifier = { factor = 2 trait = kind } }
+		event_target:ko_boy = {
+			ko_bond_up_effect = yes
+			random = { chance = 30 add_trait = kind }
+		}
+	}
+}
+character_event = {
+	id = ko.222
+	desc = EVTDESCko.222
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_boy = { is_alive = yes has_guardian = yes educator = { character = ROOT } } }
+	option = {
+		name = EVTOPTAko.222
+		ai_chance = { factor = 50 }
+		event_target:ko_boy = { ko_bond_up_effect = yes }
+	}
+	option = {
+		name = EVTOPTBko.222
+		ai_chance = { factor = 40 }
+		event_target:ko_boy = {
+			ko_bond_up_effect = yes
+			prestige = 50
+			random = { chance = 50 add_trait = brave }
+		}
+	}
+	option = {
+		name = EVTOPTCko.222
+		ai_chance = { factor = 10 modifier = { factor = 3 trait = proud } modifier = { factor = 3 trait = deceitful } }
+		prestige = 50
+		event_target:ko_boy = { ko_bond_down_effect = yes }
+		ko_sink_1_effect = yes
+	}
+}
+character_event = {
+	id = ko.223
+	desc = EVTDESCko.223
+	picture = GFX_evt_feast
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_boy = { is_alive = yes has_guardian = yes educator = { character = ROOT } } }
+	option = {
+		name = EVTOPTAko.223
+		ai_chance = { factor = 45 modifier = { factor = 2 trait = humble } modifier = { factor = 2 trait = honorable } }
+		prestige = -50
+		event_target:ko_boy = { ko_bond_up_effect = yes }
+		ko_rise_1_effect = yes
+	}
+	option = {
+		name = EVTOPTBko.223
+		trigger = { wealth = 10 }
+		ai_chance = { factor = 30 }
+		wealth = -10
+		custom_tooltip = { text = TOOLTIPAko.223 }
+		event_target:ko_boy = { ko_bond_down_effect = yes }
+	}
+	option = {
+		name = EVTOPTCko.223
+		ai_chance = { factor = 25 modifier = { factor = 2 trait = cruel } modifier = { factor = 2 trait = proud } }
+		event_target:ko_boy = {
+			ko_bond_down_effect = yes
+			ko_bond_down_effect = yes
+			random = { chance = 30 add_trait = cruel }
+		}
+		ko_sink_2_effect = yes
+	}
+}
+character_event = {
+	id = ko.224
+	desc = EVTDESCko.224
+	picture = GFX_evt_market
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_boy = { is_alive = yes has_guardian = yes educator = { character = ROOT } } }
+	option = {
+		name = EVTOPTAko.224
+		ai_chance = { factor = 60 }
+		event_target:ko_boy = {
+			ko_bond_up_effect = yes
+			random = { chance = 30 add_trait = honest }
+		}
+	}
+	option = {
+		name = EVTOPTBko.224
+		ai_chance = { factor = 40 modifier = { factor = 2 trait = deceitful } }
+		event_target:ko_boy = {
+			change_intrigue = 1
+			random = { chance = 25 add_trait = deceitful }
+		}
+		prestige = 25
+	}
+}
+
+# O escudeiro jogador. ko_master: o mestre
+character_event = {
+	id = ko.230
+	desc = EVTDESCko.230
+	picture = GFX_squire
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_master = { is_alive = yes } }
+	option = {
+		name = EVTOPTAko.230
+		custom_tooltip = { text = TOOLTIPAko.230 }
+		ko_bond_up_effect = yes
+		ko_rise_1_effect = yes
+	}
+	option = {
+		name = EVTOPTBko.230
+		ko_sink_1_effect = yes
+	}
+	option = {
+		name = EVTOPTCko.230
+		ko_bond_down_effect = yes
+		ko_rise_2_effect = yes
+		random = { chance = 30 add_trait = brooding }
+	}
+}
+character_event = {
+	id = ko.231
+	desc = EVTDESCko.231
+	picture = GFX_evt_feast
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_master = { is_alive = yes } }
+	option = {
+		name = EVTOPTAko.231
+		ko_bond_up_effect = yes
+		random = { chance = 30 add_trait = humble }
+	}
+	option = {
+		name = EVTOPTBko.231
+		ko_bond_down_effect = yes
+		prestige = 20
+	}
+	option = {
+		name = EVTOPTCko.231
+		custom_tooltip = { text = TOOLTIPAko.231 }
+		ko_bond_up_effect = yes
+		prestige = 10
+	}
+}
+character_event = {
+	id = ko.232
+	desc = EVTDESCko.232
+	picture = GFX_evt_child_sword
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_master = { is_alive = yes } }
+	option = {
+		name = EVTOPTAko.232
+		ko_lesson_effect = yes
+		ko_bond_up_effect = yes
+	}
+	option = {
+		name = EVTOPTBko.232
+		ko_lesson_effect = yes
+	}
+}
+
+# Carta ao pai jogador
+character_event = {
+	id = ko.235
+	picture = GFX_evt_courier
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	trigger = { event_target:ko_boy = { is_alive = yes has_guardian = yes is_adult = no } }
+	desc = {
+		text = EVTDESCAko.235
+		trigger = { event_target:ko_boy = { check_variable = { which = ko_bond value = 4 } } }
+	}
+	desc = {
+		text = EVTDESCBko.235
+		trigger = { event_target:ko_boy = { NOT = { check_variable = { which = ko_bond value = 4 } } } }
+	}
+	option = {
+		name = EVTOPTAko.235
+		event_target:ko_boy = { opinion = { who = ROOT modifier = opinion_pleased years = 5 } }
+	}
+	option = {
+		name = EVTOPTBko.235
+		custom_tooltip = { text = TOOLTIPAko.235 }
+		event_target:ko_boy = {
+			remove_guardian = yes
+			ko_go_home_effect = yes
+			opinion = { who = ROOT modifier = opinion_grateful years = 5 }
+		}
+		event_target:ko_master = { opinion = { who = ROOT modifier = opinion_insulted years = 10 } }
+	}
+}
+
+# A sagracao: chamado por knight.20, quando o escudeiro aceita. ko_master: quem o sagrou
+character_event = {
+	id = ko.240
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		is_alive = yes
+		event_target:ko_master = { is_alive = yes }
+	}
+	immediate = {
+		ko_bond_init_effect = yes
+		if = {
+			limit = { event_target:ko_master = { OR = { trait = ae_true_knight trait = ae_song_knight } } }
+			ko_init_effect = yes
+			change_variable = { which = ko_honour value = 3 }
+		}
+		if = {
+			limit = { event_target:ko_master = { OR = { trait = ae_oathkeeper trait = ae_black_oath } } }
+			ko_init_effect = yes
+			change_variable = { which = ko_honour value = -3 }
+		}
+		if = {
+			limit = { check_variable = { which = ko_bond value = 8 } }
+			opinion = { who = event_target:ko_master modifier = opinion_ko_bond }
+			event_target:ko_master = { opinion = { who = ROOT modifier = opinion_ko_bond } }
+			if = {
+				limit = {
+					NOT = { is_friend = event_target:ko_master }
+					NOT = { is_rival = event_target:ko_master }
+				}
+				add_friend = event_target:ko_master
+			}
+		}
+		else_if = {
+			limit = { NOT = { check_variable = { which = ko_bond value = 3 } } }
+			opinion = { who = event_target:ko_master modifier = opinion_ko_bitter }
+			event_target:ko_master = { opinion = { who = ROOT modifier = opinion_ko_bitter } }
+			random = {
+				chance = 40
+				add_rival = event_target:ko_master
+			}
+		}
+		else = { opinion = { who = event_target:ko_master modifier = opinion_mentor } }
+		remove_character_modifier = ko_hostage
+		if = {
+			limit = { ai = no }
+			character_event = { id = ko.241 days = 1 }
+		}
+		event_target:ko_master = {
+			set_character_flag = ko_made_knight
+			if = {
+				limit = { society_member_of = ae_unbroken_oath }
+				change_society_currency = 300
+			}
+			if = {
+				limit = { ai = no }
+				character_event = { id = ko.242 days = 2 }
+			}
+		}
+	}
+}
+character_event = {
+	id = ko.241
+	desc = EVTDESCko.241
+	picture = GFX_knighted
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	option = {
+		name = EVTOPTAko.241
+		ko_rise_1_effect = yes
+		piety = 25
+	}
+	option = {
+		name = EVTOPTBko.241
+		ko_sink_1_effect = yes
+		prestige = 25
+	}
+	option = {
+		name = EVTOPTCko.241
+		prestige = 25
+		random = { chance = 40 add_trait = brave }
+	}
+}
+character_event = {
+	id = ko.242
+	picture = GFX_knighted
+	border = GFX_event_normal_frame_war
+	is_triggered_only = yes
+	desc = {
+		text = EVTDESCAko.242
+		trigger = { FROM = { check_variable = { which = ko_bond value = 8 } } }
+	}
+	desc = {
+		text = EVTDESCBko.242
+		trigger = { FROM = { NOT = { check_variable = { which = ko_bond value = 3 } } } }
+	}
+	desc = {
+		text = EVTDESCCko.242
+		trigger = { FROM = { check_variable = { which = ko_bond value = 3 } NOT = { check_variable = { which = ko_bond value = 8 } } } }
+	}
+	option = {
+		name = EVTOPTAko.242
+		prestige = 50
+	}
+}

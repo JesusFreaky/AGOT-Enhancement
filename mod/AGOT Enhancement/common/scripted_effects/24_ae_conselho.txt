@@ -1,0 +1,185 @@
+# O Grande Conselho (AGOT Enhancement)
+# Os votos ficam em variaveis no titulo do Trono de Ferro
+cd_call_effect = { # fim dos Outros: dois mensageiros, a marca global impede repetir
+	e_iron_throne = { if = { limit = { has_holder = yes } holder_scope = { character_event = { id = council_dawn.1 days = 30 } } } }
+	e_rebels = { if = { limit = { has_holder = yes } holder_scope = { character_event = { id = council_dawn.1 days = 45 } } } }
+}
+cd_vote_crown_effect = {
+	hidden_tooltip = { e_iron_throne = { change_variable = { which = cd_v_crown value = 1 } } }
+}
+cd_vote_dany_effect = {
+	hidden_tooltip = { e_iron_throne = { change_variable = { which = cd_v_dany value = 1 } } }
+}
+cd_vote_aegon_effect = {
+	hidden_tooltip = { e_iron_throne = { change_variable = { which = cd_v_aegon value = 1 } } }
+}
+cd_vote_jon_effect = {
+	hidden_tooltip = { e_iron_throne = { change_variable = { which = cd_v_jon value = 1 } } }
+}
+cd_vote_lord_effect = {
+	hidden_tooltip = { e_iron_throne = { change_variable = { which = cd_v_lord value = 1 } } }
+}
+cd_vote_apart_effect = {
+	hidden_tooltip = { e_iron_throne = { change_variable = { which = cd_v_apart value = 1 } } }
+}
+cd_ballot_effect = { # escopo de titulo: um voto por senhor
+	if = {
+		limit = { has_holder = yes holder_scope = { cd_lord_trigger = yes NOT = { has_character_flag = cd_asked } } }
+		holder_scope = {
+			set_character_flag = cd_asked
+			letter_event = { id = council_dawn.11 }
+		}
+	}
+}
+cd_later_effect = { # os proximos passos ficam com dois mensageiros; as marcas globais impedem repetir
+	character_event = { id = council_dawn.91 days = 60 }
+	character_event = { id = council_dawn.92 days = 105 }
+	character_event = { id = council_dawn.93 days = 150 }
+}
+cd_choose_lord_effect = { # o senhor que mais fez no inverno
+	if = {
+		limit = { NOT = { has_global_flag = cd_has_chosen } }
+		random_playable_ruler = {
+			limit = {
+				cd_fit_trigger = yes
+				cd_lord_trigger = yes
+				has_character_flag = ln_fed_realm
+				NOR = { character = 77041 character = 125009 character = 1002059 }
+			}
+			set_character_flag = cd_chosen
+			set_global_flag = cd_has_chosen
+		}
+	}
+	if = {
+		limit = { NOT = { has_global_flag = cd_has_chosen } }
+		random_playable_ruler = {
+			limit = {
+				cd_fit_trigger = yes
+				cd_lord_trigger = yes
+				higher_tier_than = DUKE
+				has_character_flag = ln_opened
+				NOR = { character = 77041 character = 125009 character = 1002059 }
+			}
+			set_character_flag = cd_chosen
+			set_global_flag = cd_has_chosen
+		}
+	}
+	if = {
+		limit = { NOT = { has_global_flag = cd_has_chosen } }
+		random_playable_ruler = {
+			limit = {
+				cd_fit_trigger = yes
+				cd_lord_trigger = yes
+				higher_tier_than = DUKE
+				has_character_flag = ln_helped
+				NOR = { character = 77041 character = 125009 character = 1002059 }
+			}
+			set_character_flag = cd_chosen
+			set_global_flag = cd_has_chosen
+		}
+	}
+}
+cd_leave_watch_effect = { # o escolhido larga a Patrulha; o herdeiro dele fica com a Muralha
+	if = {
+		limit = { has_landed_title = d_nightswatch current_heir = { is_alive = yes } }
+		save_event_target_as = cd_was_crow
+		current_heir = { save_event_target_as = cd_watch_heir }
+		any_demesne_title = {
+			limit = {
+				lower_tier_than = KING
+				location = { duchy = { title = d_the_wall } }
+			}
+			gain_title = event_target:cd_watch_heir
+		}
+		d_the_wall = { if = { limit = { has_holder = yes holder_scope = { character = event_target:cd_was_crow } } gain_title = event_target:cd_watch_heir } }
+		d_nightswatch = { gain_title = event_target:cd_watch_heir }
+		event_target:cd_watch_heir = { set_defacto_liege = THIS }
+		any_courtier = {
+			limit = { trait = nightswatch is_ruler = no NOT = { character = event_target:cd_was_crow } }
+			move_character = event_target:cd_watch_heir
+		}
+	}
+	remove_trait = nightswatch
+	remove_trait = forbid_marriage
+	set_government_type = feudal_government
+}
+cd_crown_effect = { # quem recebe passa a governar do Trono de Ferro
+	save_event_target_as = cd_new
+	e_iron_throne = { holder_scope = { save_event_target_as = cd_old } }
+	if = {
+		limit = { NOT = { character = event_target:cd_old } }
+		event_target:cd_new = { set_defacto_liege = THIS }
+		event_target:cd_old = {
+			any_war = {
+				limit = { using_cb = claim_iron_throne_ACOK defender = { character = event_target:cd_old } }
+				end_war = invalid
+			}
+		}
+		e_iron_throne = { usurp_title = { target = event_target:cd_new type = claim } }
+		d_kings_landing = {
+			if = {
+				limit = { has_holder = yes holder_scope = { OR = { ai = yes character = event_target:cd_old } } }
+				usurp_title = { target = event_target:cd_new type = claim }
+			}
+		}
+		c_kings_landing = {
+			if = {
+				limit = { has_holder = yes holder_scope = { OR = { ai = yes character = event_target:cd_old } } }
+				usurp_title = { target = event_target:cd_new type = claim }
+			}
+		}
+		b_red_keep = {
+			if = {
+				limit = { has_holder = yes holder_scope = { character = event_target:cd_old } }
+				usurp_title = { target = event_target:cd_new type = claim }
+			}
+		}
+		event_target:cd_old = {
+			any_vassal = {
+				limit = { NOT = { character = event_target:cd_new } higher_tier_than = BARON }
+				set_defacto_liege = event_target:cd_new
+			}
+			if = {
+				limit = { is_ruler = yes }
+				set_defacto_liege = event_target:cd_new
+			}
+		}
+		event_target:cd_new = {
+			if = {
+				limit = { trait = nightswatch }
+				cd_leave_watch_effect = yes
+			}
+			b_red_keep = { if = { limit = { holder_scope = { character = event_target:cd_new } } event_target:cd_new = { capital = PREV } } }
+			clr_character_flag = war_for_iron_throne
+			character_event = { id = maintenance.21 }
+			character_event = { id = royal_proclamations.998 days = 3 }
+			character_event = { id = dynamic_coa.1 }
+		}
+	}
+	cd_swear_effect = yes
+}
+cd_swear_effect = { # quem votou no vencedor dobra o joelho
+	save_event_target_as = cd_sworn_to
+	any_independent_ruler = {
+		limit = {
+			cd_swears_trigger = yes
+			lower_tier_than = EMPEROR
+			capital_scope = { region = world_westeros }
+			NOT = { character = event_target:cd_sworn_to }
+		}
+		save_event_target_as = cd_swearer
+		any_war = {
+			limit = { attacker = { character = event_target:cd_swearer } defender = { character = event_target:cd_sworn_to } }
+			end_war = whitepeace
+		}
+		set_defacto_liege = event_target:cd_sworn_to
+	}
+	character_event = { id = council_dawn.24 days = 25 }
+}
+cd_end_effect = { # o fim da historia chega a cada jogador, uma vez
+	any_player = {
+		limit = { ai = no capital_scope = { region = world_westeros } NOT = { has_character_flag = cd_told } }
+		set_character_flag = cd_told
+		character_event = { id = council_dawn.26 days = 40 }
+	}
+}

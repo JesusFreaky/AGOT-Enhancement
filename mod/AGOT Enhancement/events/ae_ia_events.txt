@@ -1,0 +1,184 @@
+namespace = ae_ia
+# IA administradora: investe o ouro parado e cuida do conselho.
+# Uma checagem por governante por ano, espalhada pelo ano. Preco cheio e tempo normal de obra.
+# Listas em common/scripted_triggers/25_ae_ia.txt e common/scripted_effects/25_ae_ia.txt (ferramentas/gera_ia.py)
+
+# ae_ia.1 - Agenda as revisoes do ano
+character_event = {
+	id = ae_ia.1
+	hide_window = yes
+	is_triggered_only = yes # on_yearly_pulse
+
+	ai = yes
+	only_rulers = yes
+	capable_only = yes
+	prisoner = no
+
+	trigger = {
+		higher_tier_than = BARON
+		demesne_size = 1
+		is_nomadic = no
+		NOR = {
+			culture_group = unoccupied_group
+			culture_group = winter_group
+			government = wildling_feudal_government
+			government = ruin_government
+			trait = nightswatch
+			trait = kingsguard
+		}
+	}
+
+	immediate = {
+		if = {
+			limit = { wealth = 225 }
+			character_event = { id = ae_ia.2 days = 5 random = 330 }
+		}
+		# Conselheiro recebe salario: conde pobre nao contrata
+		if = {
+			limit = {
+				age = 16
+				has_regent = no
+				wealth = 25
+				OR = {
+					higher_tier_than = COUNT
+					monthly_income = 2
+				}
+			}
+			character_event = { id = ae_ia.3 days = 5 random = 330 }
+		}
+	}
+}
+
+# ae_ia.2 - Uma obra. Repete a cada dois meses enquanto sobrar ouro acima da reserva
+character_event = {
+	id = ae_ia.2
+	hide_window = yes
+	is_triggered_only = yes
+
+	ai = yes
+	only_rulers = yes
+
+	trigger = {
+		wealth = 150
+		prisoner = no
+		NOR = {
+			has_character_flag = loan_taken
+			has_character_modifier = loan_timer
+		}
+	}
+
+	immediate = {
+		# ae_gold: ouro livre depois da reserva, que cresce com o titulo e com a guerra
+		export_to_variable = { which = ae_gold value = wealth }
+		change_variable = { which = ae_gold value = -75 }
+		if = {
+			limit = { higher_tier_than = COUNT }
+			change_variable = { which = ae_gold value = -75 }
+		}
+		if = {
+			limit = { higher_tier_than = DUKE }
+			change_variable = { which = ae_gold value = -150 }
+		}
+		if = {
+			limit = { war = yes }
+			change_variable = { which = ae_gold value = -400 }
+		}
+		if = {
+			limit = {
+				OR = {
+					trait = greedy
+					trait = paranoid
+				}
+			}
+			change_variable = { which = ae_gold value = -75 }
+		}
+		if = {
+			limit = { check_variable = { which = ae_gold value = 75 } }
+			# Quem e melhor de guerra que de contas as vezes arma antes de enriquecer
+			if = {
+				limit = {
+					martial = 12
+					NOT = { stewardship = 12 }
+					any_demesne_title = { ae_ai_can_build_army_trigger = yes }
+				}
+				random = {
+					chance = 40
+					set_character_flag = ae_army_first
+				}
+			}
+			if = {
+				limit = {
+					NOT = { has_character_flag = ae_army_first }
+					any_demesne_title = { ae_ai_can_build_econ_trigger = yes }
+				}
+				random_demesne_title = {
+					limit = { ae_ai_can_build_econ_trigger = yes }
+					preferred_limit = { is_capital = yes }
+					ae_ai_build_econ_effect = yes
+				}
+				character_event = { id = ae_ia.2 days = 60 }
+			}
+			# Fronteira com outro reino: reforca a muralha antes de mais quartel
+			else_if = {
+				limit = {
+					any_demesne_title = {
+						location = { any_neighbor_province = { has_owner = yes NOT = { owner = { same_realm = ROOT } } } }
+						ae_ai_can_build_fort_trigger = yes
+					}
+				}
+				random_demesne_title = {
+					limit = {
+						location = { any_neighbor_province = { has_owner = yes NOT = { owner = { same_realm = ROOT } } } }
+						ae_ai_can_build_fort_trigger = yes
+					}
+					ae_ai_build_fort_effect = yes
+				}
+				character_event = { id = ae_ia.2 days = 60 }
+			}
+			else_if = {
+				limit = { any_demesne_title = { ae_ai_can_build_army_trigger = yes } }
+				random_demesne_title = {
+					limit = { ae_ai_can_build_army_trigger = yes }
+					preferred_limit = { is_capital = yes }
+					ae_ai_build_army_effect = yes
+				}
+				character_event = { id = ae_ia.2 days = 60 }
+			}
+		}
+		clr_character_flag = ae_army_first
+		set_variable = { which = ae_gold value = 0 }
+	}
+}
+
+# ae_ia.3 - Cargo vago e conselheiro muito fraco
+character_event = {
+	id = ae_ia.3
+	hide_window = yes
+	is_triggered_only = yes
+
+	ai = yes
+	only_rulers = yes
+
+	trigger = {
+		prisoner = no
+		has_regent = no
+		wealth = 0
+		is_valyrian_freehold_trigger = no
+	}
+
+	immediate = { ae_ai_fix_council_effect = yes }
+}
+
+# ae_ia.10 - A obra fica pronta
+province_event = {
+	id = ae_ia.10
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		any_province_holding = {
+			limit = { has_title_flag = ae_work }
+			ae_ai_finish_work_effect = yes
+		}
+	}
+}

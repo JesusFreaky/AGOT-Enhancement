@@ -1,0 +1,1210 @@
+# Euron e Vilavelha (AGOT Enhancement)
+# 8299: crows_eye.1, 5 dias depois que Euron mata Balon (clash_of_kings.96). Os eventos .90 a .97 do AGOT nao mudam.
+# 8300: crows_eye.11, 25 dias depois do inicio (history/characters/iron islands.txt).
+# A guerra da Campina e a viagem de Victarion continuam as do AGOT (feast_for_crows.59 a .5903). Nada roda por pulso.
+namespace = crows_eye
+
+# Novo rei: o Cabelo Molhado chama os capitaes
+character_event = {
+	id = crows_eye.1
+	desc = {
+		text = EVTDESCAcrows_eye.1
+		trigger = {
+			NOT = { character = 2107 }
+			c_4107 = { eu_able_trigger = yes }
+		}
+	}
+	desc = {
+		text = EVTDESCBcrows_eye.1
+		trigger = {
+			NOT = { character = 2107 }
+			NOT = { c_4107 = { eu_able_trigger = yes } }
+		}
+	}
+	desc = {
+		text = EVTDESCCcrows_eye.1
+		trigger = { character = 2107 }
+	}
+	picture = GFX_evt_kraken
+	is_triggered_only = yes
+	trigger = {
+		has_landed_title = e_iron_isles
+		prisoner = no
+		has_game_rule = { name = shattered_realms value = off }
+		NOT = { has_global_flag = eu_moot }
+		c_2107 = { eu_able_trigger = yes }
+	}
+	immediate = { set_global_flag = eu_moot }
+	option = { # que os capitaes decidam
+		name = EVTOPTAcrows_eye.1
+		trigger = { eu_can_lose_crown_trigger = yes }
+		ai_chance = {
+			factor = 85
+			modifier = { factor = 1.5 character = 2107 }
+		}
+		piety = 100
+		custom_tooltip = { text = TOOLTIPAcrows_eye.1 }
+		hidden_tooltip = {
+			c_2107 = { character_event = { id = crows_eye.2 days = 10 } }
+			c_7107 = { character_event = { id = crows_eye.3 days = 12 } }
+			c_3107 = { character_event = { id = crows_eye.4 days = 16 } }
+			e_rebels = { holder_scope = { character_event = { id = crows_eye.25 days = 25 } } } # nao depende de o rei viver ate la
+		}
+	}
+	option = { # a coroa ja tem dono
+		name = EVTOPTBcrows_eye.1
+		ai_chance = { factor = 15 }
+		piety = -150
+		custom_tooltip = { text = TOOLTIPBcrows_eye.1 }
+		hidden_tooltip = {
+			eu_captains_mutter_effect = yes
+			e_iron_isles = {
+				c_2107 = {
+					if = {
+						limit = { NOT = { character = ROOT } }
+						add_claim = PREV
+					}
+				}
+			}
+		}
+	}
+}
+
+# Euron: arcas ou berrante
+character_event = {
+	id = crows_eye.2
+	desc = EVTDESCcrows_eye.2
+	picture = GFX_evt_dragonhorn
+	is_triggered_only = yes
+	trigger = {
+		character = 2107
+		eu_able_trigger = yes
+	}
+	immediate = { hidden_tooltip = { eu_find_horn_effect = yes } }
+	option = { # um tripulante sopra, e morre
+		name = EVTOPTAcrows_eye.2
+		ai_chance = { factor = 60 }
+		piety = -100
+		prestige = 100
+		custom_tooltip = { text = TOOLTIPAcrows_eye.2 }
+		hidden_tooltip = { set_character_flag = eu_horn }
+	}
+	option = { # ele mesmo sopra
+		name = EVTOPTBcrows_eye.2
+		ai_chance = { factor = 10 }
+		prestige = 300
+		add_trait = wounded
+		add_character_modifier = { name = eu_burned_lungs duration = -1 }
+		custom_tooltip = { text = TOOLTIPBcrows_eye.2 }
+		hidden_tooltip = { set_character_flag = eu_horn_himself }
+	}
+	option = { # as arcas
+		name = EVTOPTCcrows_eye.2
+		trigger = { wealth = 300 }
+		ai_chance = { factor = 30 }
+		wealth = -300
+		custom_tooltip = { text = TOOLTIPCcrows_eye.2 }
+		hidden_tooltip = { set_character_flag = eu_gifts }
+	}
+}
+
+# Asha: pinhas e pedras
+character_event = {
+	id = crows_eye.3
+	desc = EVTDESCcrows_eye.3
+	picture = GFX_evt_culture_iron_isles_culture
+	is_triggered_only = yes
+	trigger = {
+		character = 7107
+		eu_able_trigger = yes
+	}
+	option = { # paz e terra
+		name = EVTOPTAcrows_eye.3
+		ai_chance = { factor = 55 }
+		prestige = 50
+		custom_tooltip = { text = TOOLTIPAcrows_eye.3 }
+		hidden_tooltip = {
+			set_character_flag = eu_stands
+			set_character_flag = eu_peace
+		}
+	}
+	option = { # procura o tio
+		name = EVTOPTBcrows_eye.3
+		trigger = { c_3107 = { eu_able_trigger = yes } }
+		ai_chance = { factor = 30 }
+		custom_tooltip = { text = TOOLTIPBcrows_eye.3 }
+		hidden_tooltip = {
+			set_character_flag = eu_stands
+			set_character_flag = eu_deal
+		}
+	}
+	option = { # ouve o Leitor
+		name = EVTOPTCcrows_eye.3
+		ai_chance = { factor = 15 }
+		custom_tooltip = { text = TOOLTIPCcrows_eye.3 }
+	}
+}
+
+# Victarion: o que sempre foi
+character_event = {
+	id = crows_eye.4
+	desc = {
+		text = EVTDESCAcrows_eye.4
+		trigger = { c_7107 = { has_character_flag = eu_deal } }
+	}
+	desc = {
+		text = EVTDESCBcrows_eye.4
+		trigger = { c_7107 = { NOT = { has_character_flag = eu_deal } } }
+	}
+	picture = GFX_evt_victarion
+	is_triggered_only = yes
+	trigger = {
+		character = 3107
+		eu_able_trigger = yes
+	}
+	option = { # o caminho antigo
+		name = EVTOPTAcrows_eye.4
+		ai_chance = { factor = 65 }
+		prestige = 50
+		custom_tooltip = { text = TOOLTIPAcrows_eye.4 }
+		hidden_tooltip = { set_character_flag = eu_stands }
+	}
+	option = { # Mao da sobrinha
+		name = EVTOPTBcrows_eye.4
+		trigger = { c_7107 = { has_character_flag = eu_deal eu_able_trigger = yes } }
+		ai_chance = { factor = 30 }
+		custom_tooltip = { text = TOOLTIPBcrows_eye.4 }
+		c_7107 = { opinion = { who = ROOT modifier = opinion_grateful years = 20 } }
+		hidden_tooltip = { set_character_flag = eu_backs_asha }
+	}
+	option = { # cala
+		name = EVTOPTCcrows_eye.4
+		ai_chance = { factor = 10 }
+		prestige = -50
+		custom_tooltip = { text = TOOLTIPCcrows_eye.4 }
+	}
+}
+
+# Escondido, no dono de e_rebels: entrega a decisao a quem governa as ilhas no dia
+character_event = {
+	id = crows_eye.25
+	is_triggered_only = yes
+	hide_window = yes
+	immediate = {
+		e_iron_isles = {
+			if = {
+				limit = { has_holder = yes holder_scope = { eu_can_lose_crown_trigger = yes } }
+				holder_scope = { character_event = { id = crows_eye.5 } }
+			}
+		}
+	}
+}
+
+# A assembleia decide
+character_event = {
+	id = crows_eye.5
+	is_triggered_only = yes
+	hide_window = yes
+	trigger = { has_landed_title = e_iron_isles }
+	immediate = {
+		random_list = {
+			40 = { # Euron
+				modifier = { factor = 0 c_2107 = { NOT = { eu_able_trigger = yes } } }
+				modifier = { factor = 1.5 c_2107 = { has_character_flag = eu_horn } }
+				modifier = { factor = 2 c_2107 = { has_character_flag = eu_horn_himself } }
+				modifier = { factor = 1.2 c_2107 = { has_character_flag = eu_gifts } }
+				modifier = { factor = 1.2 character = 2107 }
+				c_2107 = { eu_crown_effect = yes }
+			}
+			20 = { # Asha
+				modifier = { factor = 0 c_7107 = { NOT = { eu_able_trigger = yes } } }
+				modifier = { factor = 0 c_7107 = { NOT = { has_character_flag = eu_stands } } }
+				modifier = { factor = 1.3 c_7107 = { has_character_flag = eu_peace } }
+				modifier = { factor = 2.5 c_3107 = { has_character_flag = eu_backs_asha } }
+				modifier = { factor = 1.2 character = 7107 }
+				c_7107 = { eu_crown_effect = yes }
+			}
+			25 = { # Victarion
+				modifier = { factor = 0 c_3107 = { NOT = { eu_able_trigger = yes } } }
+				modifier = { factor = 0 c_3107 = { NOT = { has_character_flag = eu_stands } } }
+				modifier = { factor = 1.2 character = 3107 }
+				c_3107 = { eu_crown_effect = yes }
+			}
+			15 = { # quem ja estava sentado
+				modifier = { factor = 0 prisoner = yes }
+				modifier = {
+					factor = 0
+					OR = {
+						character = 2107
+						character = 7107
+						character = 3107
+					}
+				}
+				eu_crown_effect = yes
+			}
+		}
+	}
+}
+
+# O eleito
+character_event = {
+	id = crows_eye.6
+	desc = {
+		text = EVTDESCAcrows_eye.6
+		trigger = { character = 2107 }
+	}
+	desc = {
+		text = EVTDESCBcrows_eye.6
+		trigger = { character = 7107 }
+	}
+	desc = {
+		text = EVTDESCCcrows_eye.6
+		trigger = { character = 3107 }
+	}
+	desc = {
+		text = EVTDESCDcrows_eye.6
+		trigger = {
+			NOR = {
+				character = 2107
+				character = 7107
+				character = 3107
+			}
+		}
+	}
+	picture = GFX_evt_culture_iron_isles_culture
+	is_triggered_only = yes
+	trigger = { has_landed_title = e_iron_isles }
+	immediate = {
+		hidden_tooltip = {
+			if = {
+				limit = { character = 2107 }
+				c_7107 = { character_event = { id = crows_eye.8 days = 4 } }
+				character_event = { id = crows_eye.10 days = 90 }
+			}
+			if = {
+				limit = { NOT = { character = 2107 } }
+				c_2107 = { character_event = { id = crows_eye.9 days = 4 } }
+			}
+		}
+	}
+	option = { # abre as arcas
+		name = EVTOPTAcrows_eye.6
+		trigger = { wealth = 100 }
+		ai_chance = { factor = 60 }
+		wealth = -100
+		custom_tooltip = { text = TOOLTIPAcrows_eye.6 }
+		hidden_tooltip = { eu_captains_effect = yes }
+	}
+	option = { # que se ajoelhem
+		name = EVTOPTBcrows_eye.6
+		ai_chance = { factor = 40 }
+		prestige = 100
+		custom_tooltip = { text = TOOLTIPBcrows_eye.6 }
+		hidden_tooltip = {
+			c_2107 = { opinion = { who = ROOT modifier = opinion_insulted years = 10 } }
+			c_7107 = { opinion = { who = ROOT modifier = opinion_insulted years = 10 } }
+			c_3107 = { opinion = { who = ROOT modifier = opinion_insulted years = 10 } }
+		}
+	}
+}
+
+# O antigo rei: a coroa que durou um mes
+character_event = {
+	id = crows_eye.7
+	desc = EVTDESCcrows_eye.7
+	picture = GFX_evt_kraken
+	is_triggered_only = yes
+	trigger = { NOT = { has_landed_title = e_iron_isles } }
+	option = { # aceita
+		name = EVTOPTAcrows_eye.7
+		ai_chance = { factor = 60 }
+		piety = 50
+		event_target:eu_new_king = { opinion = { who = ROOT modifier = opinion_grateful years = 5 } }
+	}
+	option = { # nao esquece
+		name = EVTOPTBcrows_eye.7
+		ai_chance = { factor = 40 }
+		e_iron_isles = { add_claim = ROOT }
+		event_target:eu_new_king = { opinion = { who = ROOT modifier = opinion_angry years = 10 } }
+	}
+}
+
+# Asha: o tio na cadeira
+character_event = {
+	id = crows_eye.8
+	desc = EVTDESCcrows_eye.8
+	picture = GFX_evt_reaving_ship_lost
+	is_triggered_only = yes
+	trigger = {
+		character = 7107
+		eu_able_trigger = yes
+		c_2107 = { eu_euron_king_trigger = yes }
+	}
+	option = { # foge de noite
+		name = EVTOPTAcrows_eye.8
+		trigger = { is_ruler = no }
+		ai_chance = { factor = 60 }
+		custom_tooltip = { text = TOOLTIPAcrows_eye.8 }
+		c_2107 = { opinion = { who = ROOT modifier = opinion_traitor } }
+		hidden_tooltip = {
+			eu_asha_to_harlaw_effect = yes
+			character_event = { id = crows_eye.23 days = 300 random = 60 }
+		}
+	}
+	option = { # sorri e fica
+		name = EVTOPTBcrows_eye.8
+		ai_chance = { factor = 25 }
+		prestige = -50
+		custom_tooltip = { text = TOOLTIPBcrows_eye.8 }
+		hidden_tooltip = { character_event = { id = crows_eye.23 days = 400 random = 60 } }
+	}
+	option = { # o machado
+		name = EVTOPTCcrows_eye.8
+		trigger = { is_ruler = no }
+		ai_chance = { factor = 15 }
+		custom_tooltip = { text = TOOLTIPCcrows_eye.8 }
+		hidden_tooltip = {
+			random_list = {
+				25 = {
+					c_2107 = {
+						add_trait = wounded
+						opinion = { who = ROOT modifier = opinion_vengeance }
+					}
+					eu_asha_to_harlaw_effect = yes
+					character_event = { id = crows_eye.23 days = 300 random = 60 }
+				}
+				75 = {
+					c_2107 = { save_event_target_as = eu_jailer }
+					imprison = event_target:eu_jailer
+					clr_character_flag = captured_in_battle
+				}
+			}
+		}
+	}
+}
+
+# Euron: perdeu a assembleia
+character_event = {
+	id = crows_eye.9
+	desc = EVTDESCcrows_eye.9
+	picture = GFX_evt_euron_greyjoy
+	is_triggered_only = yes
+	trigger = {
+		character = 2107
+		eu_able_trigger = yes
+		NOT = { has_landed_title = e_iron_isles }
+	}
+	option = { # o mar e grande
+		name = EVTOPTAcrows_eye.9
+		ai_chance = { factor = 50 }
+		custom_tooltip = { text = TOOLTIPAcrows_eye.9 }
+		wealth = 100
+	}
+	option = { # reis morrem
+		name = EVTOPTBcrows_eye.9
+		ai_chance = { factor = 50 }
+		e_iron_isles = {
+			add_claim = ROOT
+			holder_scope = { opinion = { who = ROOT modifier = opinion_angry years = 10 } }
+		}
+		custom_tooltip = { text = TOOLTIPBcrows_eye.9 }
+	}
+}
+
+# Euron rei: para onde vao os navios
+character_event = {
+	id = crows_eye.10
+	desc = EVTDESCcrows_eye.10
+	picture = GFX_evt_euron_greyjoy
+	is_triggered_only = yes
+	trigger = {
+		eu_euron_king_trigger = yes
+		war = no
+		independent = yes
+		k_reach = {
+			has_holder = yes
+			holder_scope = {
+				NOT = { character = ROOT }
+				NOT = { is_allied_with = ROOT }
+			}
+		}
+	}
+	option = { # a Campina
+		name = EVTOPTAcrows_eye.10
+		ai_chance = { factor = 70 }
+		k_reach = {
+			holder_scope = {
+				reverse_unsafe_war = {
+					target = ROOT
+					casus_belli = invasion_ironborn
+					thirdparty_title = k_reach
+				}
+			}
+		}
+		hidden_tooltip = { character_event = { id = crows_eye.11 days = 50 } }
+	}
+	option = { # costas ricas, sem guerra
+		name = EVTOPTBcrows_eye.10
+		ai_chance = { factor = 30 }
+		wealth = 100
+		prestige = -100
+		custom_tooltip = { text = TOOLTIPBcrows_eye.10 }
+	}
+}
+
+# Euron: as Ilhas Escudo, e depois
+character_event = {
+	id = crows_eye.11
+	desc = {
+		text = EVTDESCAcrows_eye.11
+		trigger = { has_character_flag = euron_shield_isles }
+	}
+	desc = {
+		text = EVTDESCBcrows_eye.11
+		trigger = { NOT = { has_character_flag = euron_shield_isles } }
+	}
+	picture = GFX_evt_euron_greyjoy
+	is_triggered_only = yes
+	trigger = {
+		eu_reach_war_trigger = yes
+		character = 2107
+		NOT = { has_global_flag = eu_reach_raid }
+	}
+	immediate = {
+		set_global_flag = eu_reach_raid
+		hidden_tooltip = {
+			eu_find_horn_effect = yes
+			c_7107 = { # em 8300 ela e presa do Stannis
+				if = {
+					limit = { is_alive = yes prisoner = yes }
+					host = { character_event = { id = crows_eye.20 days = 200 random = 30 } }
+				}
+			}
+		}
+	}
+	option = { # Victarion busca a rainha dos dragoes
+		name = EVTOPTAcrows_eye.11
+		trigger = { c_3107 = { eu_able_trigger = yes is_ruler = no } }
+		ai_chance = { factor = 65 }
+		custom_tooltip = { text = TOOLTIPAcrows_eye.11 }
+		hidden_tooltip = {
+			c_3107 = { character_event = { id = crows_eye.12 days = 3 } }
+			c_285 = { character_event = { id = crows_eye.13 days = 35 } }
+			character_event = { id = crows_eye.15 days = 80 }
+		}
+	}
+	option = { # todos os navios para Vilavelha
+		name = EVTOPTBcrows_eye.11
+		ai_chance = { factor = 25 }
+		custom_tooltip = { text = TOOLTIPBcrows_eye.11 }
+		hidden_tooltip = {
+			c_3107 = { set_character_flag = eu_vic_stays }
+			c_285 = { character_event = { id = crows_eye.13 days = 35 } }
+			character_event = { id = crows_eye.15 days = 80 }
+		}
+	}
+	option = { # leva o saque e segura as ilhas
+		name = EVTOPTCcrows_eye.11
+		ai_chance = { factor = 10 }
+		wealth = 150
+		custom_tooltip = { text = TOOLTIPCcrows_eye.11 }
+		hidden_tooltip = { eu_captains_mutter_effect = yes }
+	}
+}
+
+# Victarion: a missao do irmao
+character_event = {
+	id = crows_eye.12
+	desc = EVTDESCcrows_eye.12
+	picture = GFX_evt_victarion
+	is_triggered_only = yes
+	trigger = {
+		character = 3107
+		eu_able_trigger = yes
+		is_ruler = no
+	}
+	option = { # vai, e a noiva sera dele
+		name = EVTOPTAcrows_eye.12
+		ai_chance = { factor = 70 }
+		custom_tooltip = { text = TOOLTIPAcrows_eye.12 }
+		hidden_tooltip = {
+			set_character_flag = eu_vic_betrays
+			character_event = { id = crows_eye.21 days = 70 }
+		}
+	}
+	option = { # vai, e obedece
+		name = EVTOPTBcrows_eye.12
+		ai_chance = { factor = 15 }
+		c_2107 = { opinion = { who = ROOT modifier = opinion_grateful years = 10 } }
+		custom_tooltip = { text = TOOLTIPBcrows_eye.12 }
+		hidden_tooltip = {
+			set_character_flag = eu_vic_loyal
+			character_event = { id = crows_eye.21 days = 70 }
+		}
+	}
+	option = { # nao vai
+		name = EVTOPTCcrows_eye.12
+		ai_chance = { factor = 15 }
+		c_2107 = { opinion = { who = ROOT modifier = opinion_angry years = 10 } }
+		custom_tooltip = { text = TOOLTIPCcrows_eye.12 }
+		hidden_tooltip = { set_character_flag = eu_vic_stays }
+	}
+}
+
+# Leyton: velas no Canal dos Murmurios
+character_event = {
+	id = crows_eye.13
+	desc = {
+		text = EVTDESCAcrows_eye.13
+		trigger = { c_5285 = { is_alive = yes } }
+	}
+	desc = {
+		text = EVTDESCBcrows_eye.13
+		trigger = { c_5285 = { is_alive = no } }
+	}
+	picture = GFX_evt_reaving_ship_lost
+	is_triggered_only = yes
+	trigger = {
+		eu_leyton_trigger = yes
+		eu_reach_war_trigger = yes
+	}
+	immediate = { hidden_tooltip = { k_reach = { holder_scope = { character_event = { id = crows_eye.14 days = 8 } } } } }
+	option = { # corrente e galeras
+		name = EVTOPTAcrows_eye.13
+		ai_chance = { factor = 45 }
+		wealth = -200
+		c_oldtown = { location = { add_province_modifier = { name = eu_harbour_chain duration = 730 } } }
+		custom_tooltip = { text = TOOLTIPAcrows_eye.13 }
+		hidden_tooltip = { set_character_flag = eu_chain }
+	}
+	option = { # a vela de vidro
+		name = EVTOPTBcrows_eye.13
+		trigger = { c_5285 = { is_alive = yes } }
+		ai_chance = { factor = 25 }
+		piety = -50
+		add_trait = stressed
+		custom_tooltip = { text = TOOLTIPBcrows_eye.13 }
+		hidden_tooltip = { set_character_flag = eu_candle }
+	}
+	option = { # escreve para Jardim de Cima
+		name = EVTOPTCcrows_eye.13
+		ai_chance = { factor = 30 }
+		prestige = -50
+		custom_tooltip = { text = TOOLTIPCcrows_eye.13 }
+		hidden_tooltip = { set_character_flag = eu_plea }
+	}
+}
+
+# Mace: a frota esta longe
+character_event = {
+	id = crows_eye.14
+	desc = {
+		text = EVTDESCAcrows_eye.14
+		trigger = { c_285 = { has_character_flag = eu_plea } }
+	}
+	desc = {
+		text = EVTDESCBcrows_eye.14
+		trigger = { c_285 = { NOT = { has_character_flag = eu_plea } } }
+	}
+	picture = GFX_evt_council
+	is_triggered_only = yes
+	trigger = {
+		eu_mace_trigger = yes
+		eu_reach_war_trigger = yes
+	}
+	option = { # os Redwyne voltam
+		name = EVTOPTAcrows_eye.14
+		trigger = { c_1288 = { is_alive = yes prisoner = no } }
+		ai_chance = {
+			factor = 35
+			modifier = { factor = 2 c_285 = { has_character_flag = eu_plea } }
+		}
+		wealth = -100
+		custom_tooltip = { text = TOOLTIPAcrows_eye.14 }
+		e_iron_throne = {
+			if = {
+				limit = { has_holder = yes holder_scope = { NOT = { character = ROOT } } }
+				holder_scope = { opinion = { who = ROOT modifier = opinion_angry years = 3 } }
+			}
+		}
+		hidden_tooltip = { set_character_flag = eu_fleet }
+	}
+	option = { # homens pelo Mander
+		name = EVTOPTBcrows_eye.14
+		ai_chance = { factor = 35 }
+		wealth = -75
+		custom_tooltip = { text = TOOLTIPBcrows_eye.14 }
+		hidden_tooltip = { set_character_flag = eu_shield_men }
+	}
+	option = { # Vilavelha tem muros
+		name = EVTOPTCcrows_eye.14
+		ai_chance = {
+			factor = 20
+			modifier = { factor = 0.5 c_285 = { has_character_flag = eu_plea } }
+		}
+		custom_tooltip = { text = TOOLTIPCcrows_eye.14 }
+		c_285 = { opinion = { who = ROOT modifier = opinion_betrayed years = 10 } }
+	}
+	option = { # navios do dragao
+		name = EVTOPTDcrows_eye.14
+		trigger = {
+			c_125009 = { yg_aegon_trigger = yes }
+			yg_reach_trigger = yes
+			c_125009 = { NOT = { war_with = ROOT } }
+		}
+		ai_chance = {
+			factor = 15
+			modifier = { factor = 2 has_character_flag = yg_reach_waits }
+			modifier = { factor = 0.2 has_character_flag = yg_reach_loyal }
+		}
+		custom_tooltip = { text = TOOLTIPDcrows_eye.14 }
+		c_125009 = { opinion = { who = ROOT modifier = opinion_grateful years = 5 } }
+		hidden_tooltip = {
+			set_character_flag = eu_shield_men
+			set_character_flag = yg_reach_waits
+			clr_character_flag = yg_reach_loyal
+		}
+	}
+}
+
+# Euron: a noite antes de Vilavelha
+character_event = {
+	id = crows_eye.15
+	desc = {
+		text = EVTDESCAcrows_eye.15
+		trigger = { c_3107 = { NOT = { has_character_flag = eu_vic_stays } } }
+	}
+	desc = {
+		text = EVTDESCBcrows_eye.15
+		trigger = { c_3107 = { has_character_flag = eu_vic_stays } }
+	}
+	picture = GFX_evt_reavingvillageraid
+	is_triggered_only = yes
+	trigger = {
+		character = 2107
+		eu_reach_war_trigger = yes
+		c_285 = { has_landed_title = c_oldtown }
+	}
+	option = { # sangue na agua
+		name = EVTOPTAcrows_eye.15
+		ai_chance = { factor = 45 }
+		piety = -300
+		custom_tooltip = { text = TOOLTIPAcrows_eye.15 }
+		hidden_tooltip = {
+			set_character_flag = eu_blood
+			eu_drown_aeron_effect = yes
+			any_vassal = {
+				limit = { is_drowned_god_religion_trigger = yes }
+				opinion = { who = ROOT modifier = opinion_disappointed years = 10 }
+			}
+			character_event = { id = crows_eye.16 days = 12 }
+		}
+	}
+	option = { # fogo no porto
+		name = EVTOPTBcrows_eye.15
+		ai_chance = { factor = 40 }
+		custom_tooltip = { text = TOOLTIPBcrows_eye.15 }
+		hidden_tooltip = {
+			set_character_flag = eu_night_raid
+			character_event = { id = crows_eye.16 days = 12 }
+		}
+	}
+	option = { # vinho, nao muros
+		name = EVTOPTCcrows_eye.15
+		ai_chance = { factor = 15 }
+		wealth = 150
+		prestige = -100
+		custom_tooltip = { text = TOOLTIPCcrows_eye.15 }
+		hidden_tooltip = {
+			c_1288 = {
+				if = {
+					limit = { is_alive = yes }
+					opinion = { who = ROOT modifier = opinion_vengeance }
+				}
+			}
+		}
+	}
+}
+
+# O ataque
+character_event = {
+	id = crows_eye.16
+	is_triggered_only = yes
+	hide_window = yes
+	trigger = {
+		character = 2107
+		eu_reach_war_trigger = yes
+		c_285 = { has_landed_title = c_oldtown }
+	}
+	immediate = {
+		random_list = {
+			30 = { # a cidade cai por tres dias
+				modifier = { factor = 1.6 has_character_flag = eu_blood }
+				modifier = { factor = 0.4 has_character_flag = eu_night_raid }
+				modifier = { factor = 1.4 c_3107 = { has_character_flag = eu_vic_stays } }
+				modifier = { factor = 0.6 c_285 = { has_character_flag = eu_chain } }
+				modifier = { factor = 0.7 c_285 = { has_character_flag = eu_candle } }
+				modifier = { factor = 0.4 c_1253 = { has_character_flag = eu_fleet } }
+				modifier = { factor = 0.7 c_1253 = { has_character_flag = eu_shield_men } }
+				set_global_flag = eu_oldtown_sacked
+				wealth = 400
+				c_oldtown = {
+					location = {
+						add_province_modifier = { name = sacked duration = 730 }
+						add_province_modifier = { name = eu_citadel_burned duration = 3650 }
+						remove_province_modifier = eu_harbour_chain
+					}
+				}
+				c_6285 = { # Garth cai na ponte
+					if = {
+						limit = { eu_kin_target_trigger = yes }
+						random = {
+							chance = 40
+							death = {
+								death_reason = death_battle
+								killer = 2107
+							}
+						}
+					}
+				}
+				eu_oldtown_news_effect = yes
+			}
+			35 = { # o porto arde
+				modifier = { factor = 1.6 has_character_flag = eu_night_raid }
+				modifier = { factor = 0.7 c_285 = { has_character_flag = eu_chain } }
+				modifier = { factor = 0.6 c_1253 = { has_character_flag = eu_fleet } }
+				set_global_flag = eu_oldtown_burned
+				wealth = 150
+				c_oldtown = { location = { add_province_modifier = { name = eu_harbour_burned duration = 1095 } } }
+				eu_oldtown_news_effect = yes
+			}
+			35 = { # repelido
+				modifier = { factor = 1.4 c_285 = { has_character_flag = eu_chain } }
+				modifier = { factor = 1.3 c_285 = { has_character_flag = eu_candle } }
+				modifier = { factor = 1.8 c_1253 = { has_character_flag = eu_fleet } }
+				set_global_flag = eu_oldtown_held
+				prestige = -300
+				random = {
+					chance = 25
+					add_trait = wounded
+				}
+				eu_oldtown_news_effect = yes
+			}
+		}
+	}
+}
+
+# Leyton: o que sobrou
+character_event = {
+	id = crows_eye.17
+	desc = {
+		text = EVTDESCAcrows_eye.17
+		trigger = { has_global_flag = eu_oldtown_sacked }
+	}
+	desc = {
+		text = EVTDESCBcrows_eye.17
+		trigger = { has_global_flag = eu_oldtown_burned }
+	}
+	desc = {
+		text = EVTDESCCcrows_eye.17
+		trigger = { has_global_flag = eu_oldtown_held }
+	}
+	picture = GFX_evt_reavingvillageraid
+	is_triggered_only = yes
+	trigger = { character = 285 }
+	option = { # reconstroi
+		name = EVTOPTAcrows_eye.17
+		trigger = { NOT = { has_global_flag = eu_oldtown_held } }
+		ai_chance = { factor = 60 }
+		wealth = -150
+		piety = 100
+		custom_tooltip = { text = TOOLTIPAcrows_eye.17 }
+		hidden_tooltip = {
+			c_oldtown = {
+				location = {
+					remove_province_modifier = sacked
+					remove_province_modifier = eu_harbour_burned
+					add_province_modifier = { name = eu_harbour_burned duration = 365 }
+				}
+			}
+		}
+	}
+	option = { # vinganca
+		name = EVTOPTBcrows_eye.17
+		trigger = { NOT = { has_global_flag = eu_oldtown_held } }
+		ai_chance = { factor = 40 }
+		prestige = 100
+		c_2107 = { opinion = { who = ROOT modifier = opinion_angry years = 10 } }
+		c_2107 = { reverse_opinion = { who = ROOT modifier = opinion_vengeance } } # quem recebe passa a odiar Euron
+	}
+	option = { # a torre ainda brilha
+		name = EVTOPTCcrows_eye.17
+		trigger = { has_global_flag = eu_oldtown_held }
+		prestige = 200
+		piety = 50
+	}
+}
+
+# Euron: a conta dos capitaes
+character_event = {
+	id = crows_eye.18
+	desc = {
+		text = EVTDESCAcrows_eye.18
+		trigger = { has_global_flag = eu_oldtown_sacked }
+	}
+	desc = {
+		text = EVTDESCBcrows_eye.18
+		trigger = { has_global_flag = eu_oldtown_burned }
+	}
+	desc = {
+		text = EVTDESCCcrows_eye.18
+		trigger = { has_global_flag = eu_oldtown_held }
+	}
+	picture = GFX_evt_euron_greyjoy
+	is_triggered_only = yes
+	trigger = { eu_euron_king_trigger = yes }
+	option = { # reparte
+		name = EVTOPTAcrows_eye.18
+		trigger = { NOT = { has_global_flag = eu_oldtown_held } }
+		ai_chance = { factor = 55 }
+		wealth = -100
+		prestige = 200
+		custom_tooltip = { text = TOOLTIPAcrows_eye.18 }
+		hidden_tooltip = { eu_captains_effect = yes }
+	}
+	option = { # os livros da Cidadela
+		name = EVTOPTBcrows_eye.18
+		trigger = { has_global_flag = eu_oldtown_sacked }
+		ai_chance = { factor = 45 }
+		add_character_modifier = { name = eu_black_ships duration = 3650 }
+		custom_tooltip = { text = TOOLTIPBcrows_eye.18 }
+		hidden_tooltip = { eu_captains_mutter_effect = yes }
+	}
+	option = { # culpa alguem
+		name = EVTOPTCcrows_eye.18
+		trigger = { has_global_flag = eu_oldtown_held }
+		ai_chance = { factor = 60 }
+		add_trait = paranoid
+		custom_tooltip = { text = TOOLTIPCcrows_eye.18 }
+	}
+	option = { # paga pelos navios
+		name = EVTOPTDcrows_eye.18
+		trigger = {
+			has_global_flag = eu_oldtown_held
+			wealth = 150
+		}
+		ai_chance = { factor = 40 }
+		wealth = -150
+		custom_tooltip = { text = TOOLTIPDcrows_eye.18 }
+		hidden_tooltip = { set_character_flag = eu_paid_captains }
+	}
+}
+
+# Campina: a noticia de Vilavelha
+character_event = {
+	id = crows_eye.19
+	desc = {
+		text = EVTDESCAcrows_eye.19
+		trigger = { has_global_flag = eu_oldtown_sacked }
+	}
+	desc = {
+		text = EVTDESCBcrows_eye.19
+		trigger = { has_global_flag = eu_oldtown_burned }
+	}
+	desc = {
+		text = EVTDESCCcrows_eye.19
+		trigger = { has_global_flag = eu_oldtown_held }
+	}
+	picture = GFX_evt_courier
+	is_triggered_only = yes
+	trigger = { eu_mace_trigger = yes }
+	option = { # tudo contra o Olho de Corvo
+		name = EVTOPTAcrows_eye.19
+		ai_chance = { factor = 55 }
+		prestige = 50
+		custom_tooltip = { text = TOOLTIPAcrows_eye.19 }
+		c_285 = { opinion = { who = ROOT modifier = opinion_grateful years = 5 } }
+		hidden_tooltip = { set_character_flag = eu_looks_west }
+	}
+	option = { # culpa do Trono
+		name = EVTOPTBcrows_eye.19
+		trigger = {
+			NOT = { has_global_flag = eu_oldtown_held }
+			yg_reach_trigger = yes
+			e_iron_throne = { has_holder = yes }
+		}
+		ai_chance = { factor = 30 }
+		custom_tooltip = { text = TOOLTIPBcrows_eye.19 }
+		c_2107 = { opinion = { who = ROOT modifier = opinion_angry years = 10 } }
+		e_iron_throne = { holder_scope = { reverse_opinion = { who = ROOT modifier = opinion_betrayed years = 10 } } }
+		hidden_tooltip = {
+			set_character_flag = yg_reach_waits
+			clr_character_flag = yg_reach_loyal
+		}
+	}
+	option = { # vinhas crescem de novo
+		name = EVTOPTCcrows_eye.19
+		ai_chance = { factor = 15 }
+		prestige = -100
+		c_285 = { opinion = { who = ROOT modifier = opinion_disappointed years = 10 } }
+	}
+}
+
+# Quem prende Asha: a oferta dela
+character_event = {
+	id = crows_eye.20
+	desc = {
+		text = EVTDESCAcrows_eye.20
+		trigger = { character = 4317 }
+	}
+	desc = {
+		text = EVTDESCBcrows_eye.20
+		trigger = { NOT = { character = 4317 } }
+	}
+	picture = GFX_evt_judged_by_ruler
+	is_triggered_only = yes
+	trigger = {
+		is_ruler = yes
+		NOT = { dynasty = 107 }
+		c_7107 = {
+			is_alive = yes
+			prisoner = yes
+			host = { character = ROOT }
+		}
+		c_2107 = { eu_euron_king_trigger = yes }
+	}
+	option = { # navios em troca de um juramento
+		name = EVTOPTAcrows_eye.20
+		ai_chance = { factor = 45 }
+		prestige = 50
+		custom_tooltip = { text = TOOLTIPAcrows_eye.20 }
+		hidden_tooltip = {
+			c_7107 = {
+				imprison = no
+				remove_character_modifier = house_arrest
+				clr_character_flag = captured_in_battle
+				opinion = { who = ROOT modifier = opinion_grateful years = 20 }
+				eu_asha_to_harlaw_effect = yes
+				character_event = { id = crows_eye.23 days = 60 random = 20 }
+			}
+		}
+	}
+	option = { # continua presa
+		name = EVTOPTBcrows_eye.20
+		ai_chance = { factor = 45 }
+	}
+	option = { # o tio paga
+		name = EVTOPTCcrows_eye.20
+		trigger = { c_7107 = { ai = yes } }
+		ai_chance = {
+			factor = 10
+			modifier = { factor = 0 character = 4317 }
+		}
+		wealth = 150
+		piety = -100
+		custom_tooltip = { text = TOOLTIPCcrows_eye.20 }
+		hidden_tooltip = {
+			c_2107 = { save_event_target_as = eu_jailer }
+			c_7107 = {
+				imprison = event_target:eu_jailer
+				clr_character_flag = captured_in_battle
+			}
+		}
+	}
+}
+
+# Victarion no mar: o berrante no porao
+character_event = {
+	id = crows_eye.21
+	desc = {
+		text = EVTDESCAcrows_eye.21
+		trigger = { religion = rhllor }
+	}
+	desc = {
+		text = EVTDESCBcrows_eye.21
+		trigger = { NOT = { religion = rhllor } }
+	}
+	picture = GFX_evt_dragonhorn
+	is_triggered_only = yes
+	trigger = {
+		character = 3107
+		eu_able_trigger = yes
+		is_ruler = no
+	}
+	option = { # tres escravos
+		name = EVTOPTAcrows_eye.21
+		ai_chance = { factor = 65 }
+		piety = -50
+		custom_tooltip = { text = TOOLTIPAcrows_eye.21 }
+		hidden_tooltip = { set_character_flag = eu_horn_thralls }
+	}
+	option = { # ele mesmo
+		name = EVTOPTBcrows_eye.21
+		ai_chance = {
+			factor = 20
+			modifier = { factor = 0.3 has_character_flag = eu_vic_loyal }
+		}
+		custom_tooltip = { text = TOOLTIPBcrows_eye.21 }
+		hidden_tooltip = { set_character_flag = eu_horn_self }
+	}
+	option = { # ao mar
+		name = EVTOPTCcrows_eye.21
+		ai_chance = {
+			factor = 15
+			modifier = { factor = 0.3 has_character_flag = eu_vic_loyal }
+		}
+		piety = 100
+		custom_tooltip = { text = TOOLTIPCcrows_eye.21 }
+		hidden_tooltip = {
+			set_character_flag = eu_horn_lost
+			c_2107 = {
+				any_artifact = {
+					limit = { artifact_type = dragon_binder }
+					destroy_artifact = yes
+				}
+			}
+		}
+	}
+}
+
+# Victarion: o preco do berrante (chamado por feast_for_crows.5903)
+character_event = {
+	id = crows_eye.22
+	desc = {
+		text = EVTDESCAcrows_eye.22
+		trigger = { has_character_flag = eu_horn_thralls }
+	}
+	desc = {
+		text = EVTDESCBcrows_eye.22
+		trigger = { has_character_flag = eu_horn_self }
+	}
+	picture = GFX_evt_dragonhorn
+	is_triggered_only = yes
+	trigger = { character = 3107 }
+	option = { # tres mortos
+		name = EVTOPTAcrows_eye.22
+		trigger = { has_character_flag = eu_horn_thralls }
+		piety = -200
+	}
+	option = { # os proprios pulmoes
+		name = EVTOPTBcrows_eye.22
+		trigger = { has_character_flag = eu_horn_self }
+		prestige = 300
+		add_character_modifier = { name = eu_burned_lungs duration = -1 }
+		custom_tooltip = { text = TOOLTIPBcrows_eye.22 }
+		hidden_tooltip = {
+			if = {
+				limit = { ai = yes }
+				random = {
+					chance = 70
+					death = { death_reason = death_dragonhorn }
+				}
+			}
+		}
+	}
+}
+
+# Asha: a lei de Torgon, o Retardatario
+character_event = {
+	id = crows_eye.23
+	desc = EVTDESCcrows_eye.23
+	picture = GFX_evt_culture_iron_isles_culture
+	is_triggered_only = yes
+	trigger = {
+		character = 7107
+		eu_able_trigger = yes
+		c_2107 = { eu_euron_king_trigger = yes }
+		NOT = { has_global_flag = eu_second_moot }
+	}
+	option = { # outra assembleia
+		name = EVTOPTAcrows_eye.23
+		ai_chance = {
+			factor = 60
+			modifier = { factor = 1.5 has_global_flag = eu_oldtown_held }
+			modifier = { factor = 0.6 has_global_flag = eu_oldtown_sacked }
+		}
+		custom_tooltip = { text = TOOLTIPAcrows_eye.23 }
+		hidden_tooltip = {
+			set_global_flag = eu_second_moot
+			c_2107 = { character_event = { id = crows_eye.24 days = 7 } }
+		}
+	}
+	option = { # o mar basta
+		name = EVTOPTBcrows_eye.23
+		ai_chance = { factor = 40 }
+		custom_tooltip = { text = TOOLTIPBcrows_eye.23 }
+	}
+}
+
+# Euron: a sobrinha chama os capitaes
+character_event = {
+	id = crows_eye.24
+	desc = {
+		text = EVTDESCAcrows_eye.24
+		trigger = { has_global_flag = eu_oldtown_held }
+	}
+	desc = {
+		text = EVTDESCBcrows_eye.24
+		trigger = { NOT = { has_global_flag = eu_oldtown_held } }
+	}
+	picture = GFX_evt_kraken
+	is_triggered_only = yes
+	trigger = {
+		eu_euron_king_trigger = yes
+		c_7107 = { eu_able_trigger = yes }
+	}
+	option = { # que falem
+		name = EVTOPTAcrows_eye.24
+		trigger = { eu_can_lose_crown_trigger = yes }
+		ai_chance = { factor = 40 }
+		custom_tooltip = { text = TOOLTIPAcrows_eye.24 }
+		hidden_tooltip = {
+			random_list = {
+				60 = {
+					modifier = { factor = 1.5 has_global_flag = eu_oldtown_sacked }
+					modifier = { factor = 1.2 has_character_flag = eu_paid_captains }
+					prestige = 200
+					c_7107 = {
+						imprison = ROOT
+						clr_character_flag = captured_in_battle
+					}
+				}
+				40 = {
+					modifier = { factor = 2 has_global_flag = eu_oldtown_held }
+					modifier = { factor = 1.3 c_3107 = { has_character_flag = eu_vic_stays is_alive = yes } }
+					modifier = { factor = 1.3 has_character_flag = eu_blood }
+					c_7107 = { eu_crown_effect = yes }
+				}
+			}
+		}
+	}
+	option = { # navios antes das palavras
+		name = EVTOPTBcrows_eye.24
+		ai_chance = { factor = 45 }
+		wealth = -100
+		custom_tooltip = { text = TOOLTIPBcrows_eye.24 }
+		hidden_tooltip = {
+			eu_captains_mutter_effect = yes
+			random_list = {
+				50 = {
+					c_7107 = {
+						imprison = ROOT
+						clr_character_flag = captured_in_battle
+					}
+				}
+				50 = {
+					c_122 = { opinion = { who = ROOT modifier = opinion_vengeance } }
+				}
+			}
+		}
+	}
+	option = { # ri
+		name = EVTOPTCcrows_eye.24
+		ai_chance = { factor = 15 }
+		custom_tooltip = { text = TOOLTIPCcrows_eye.24 }
+		hidden_tooltip = {
+			eu_captains_mutter_effect = yes
+			e_iron_isles = { c_7107 = { add_claim = PREV } }
+		}
+	}
+}

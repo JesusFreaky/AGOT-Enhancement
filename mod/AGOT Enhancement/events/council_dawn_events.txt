@@ -1,0 +1,939 @@
+# O Grande Conselho (AGOT Enhancement)
+# Comeca com o fim dos Outros (cold_winds.799), ou depois da guerra de Daenerys se eles nao vierem, ou quando o inverno fica com o Norte
+# As escolhas de todas as cadeias pesam nos votos. Ninguem perde a coroa sem aviso: quem a tem decide ceder ou lutar
+namespace = council_dawn
+
+# Escondido: comeca
+character_event = {
+	id = council_dawn.1
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		NOT = { has_global_flag = council_dawn }
+		OR = { has_global_flag = long_night has_global_flag = second_dance } # so em 8299 e 8300
+		has_game_rule = { name = shattered_realms value = off }
+		e_iron_throne = { has_holder = yes holder_scope = { NOT = { culture_group = winter_group } } }
+	}
+	immediate = {
+		set_global_flag = council_dawn
+		e_iron_throne = {
+			set_variable = { which = cd_v_crown value = 0 }
+			set_variable = { which = cd_v_dany value = 0 }
+			set_variable = { which = cd_v_aegon value = 0 }
+			set_variable = { which = cd_v_jon value = 0 }
+			set_variable = { which = cd_v_lord value = 0 }
+			set_variable = { which = cd_v_apart value = 0 }
+			holder_scope = {
+				character_event = { id = council_dawn.10 days = 10 }
+				cd_later_effect = yes
+			}
+		}
+		d_nightswatch = { if = { limit = { has_holder = yes } holder_scope = { cd_later_effect = yes } } }
+		cd_choose_lord_effect = yes
+		c_126 = { if = { limit = { is_alive = yes } character_event = { id = council_dawn.4 days = 5 } } } # Howland Reed
+		c_1002059 = { if = { limit = { is_alive = yes } character_event = { id = council_dawn.5 days = 25 } } }
+		k_the_most_devout = { if = { limit = { has_holder = yes } holder_scope = { character_event = { id = council_dawn.12 days = 30 } } } }
+		k_riverlands = { if = { limit = { has_holder = yes } holder_scope = { character_event = { id = council_dawn.13 days = 22 } } } }
+		k_vale = { if = { limit = { has_holder = yes } holder_scope = { character_event = { id = council_dawn.14 days = 26 } } } }
+		e_iron_isles = { if = { limit = { has_holder = yes } holder_scope = { character_event = { id = council_dawn.15 days = 28 } } } }
+		k_dorne = { if = { limit = { has_holder = yes } holder_scope = { character_event = { id = council_dawn.16 days = 32 } } } }
+		k_westerlands = { if = { limit = { has_holder = yes } holder_scope = { character_event = { id = council_dawn.17 days = 24 } } } }
+		k_north = { if = { limit = { has_holder = yes } holder_scope = { character_event = { id = council_dawn.18 days = 34 } } } }
+	}
+}
+
+# Escondido, dono de e_rebels: sem Outros nesta partida, o Conselho vem quando ninguem mais luta pelo Trono
+character_event = {
+	id = council_dawn.2
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		NOT = { has_global_flag = council_dawn }
+		has_game_rule = { name = white_walkers value = off }
+	}
+	immediate = {
+		if = {
+			limit = { e_iron_throne = { has_holder = yes holder_scope = { NOT = { any_war = { using_cb = claim_iron_throne_ACOK } } } } }
+			character_event = { id = council_dawn.1 days = 1 }
+		}
+		else = { character_event = { id = council_dawn.2 days = 180 } }
+	}
+}
+
+# Escondido, dono de d_winter: quatro anos depois da queda, o inverno ainda tem o Norte
+character_event = {
+	id = council_dawn.3
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		ln_night_trigger = yes
+		NOT = { has_global_flag = council_dawn }
+		c_winterfell = { has_holder = yes holder_scope = { culture_group = winter_group } }
+	}
+	immediate = {
+		set_global_flag = cd_winter_holds
+		character_event = { id = council_dawn.1 days = 1 }
+	}
+}
+
+# Howland Reed, escondido: conta a Jon, com o evento do AGOT. FROM do evento tem de ser ele
+character_event = {
+	id = council_dawn.4
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		has_character_flag = ToJ_survivor
+		prisoner = no
+		has_game_rule = { name = r_l_j value = on }
+		c_1002059 = { is_alive = yes prisoner = no NOT = { has_character_flag = knows_parentage } }
+	}
+	immediate = { c_1002059 = { narrative_event = { id = tower_of_joy.53 days = 5 } } }
+}
+
+# Escondido: o fecho. Garante que a historia termina mesmo se o eleito morreu no caminho
+character_event = {
+	id = council_dawn.93
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = { has_global_flag = cd_counted NOT = { has_global_flag = cd_closed } }
+	immediate = {
+		set_global_flag = cd_closed
+		cd_end_effect = yes
+		c_1002059 = { if = { limit = { is_alive = yes } character_event = { id = council_dawn.25 days = 15 } } }
+	}
+}
+
+# Escondido: a hora do voto
+character_event = {
+	id = council_dawn.91
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = { has_global_flag = council_dawn NOT = { has_global_flag = cd_voting } }
+	immediate = {
+		set_global_flag = cd_voting
+		k_north = { cd_ballot_effect = yes }
+		k_riverlands = { cd_ballot_effect = yes }
+		k_vale = { cd_ballot_effect = yes }
+		k_westerlands = { cd_ballot_effect = yes }
+		k_stormlands = { cd_ballot_effect = yes }
+		k_reach = { cd_ballot_effect = yes }
+		k_dorne = { cd_ballot_effect = yes }
+		e_iron_isles = { cd_ballot_effect = yes }
+		d_dragonstone = { cd_ballot_effect = yes }
+		d_whiteharbor = { cd_ballot_effect = yes }
+		c_oldtown = { cd_ballot_effect = yes }
+	}
+}
+
+# Escondido: a contagem
+character_event = {
+	id = council_dawn.92
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		has_global_flag = cd_voting
+		NOT = { has_global_flag = cd_counted }
+		e_iron_throne = { has_holder = yes }
+	}
+	immediate = {
+		set_global_flag = cd_counted
+		e_iron_throne = { # quem morreu, foi preso ou ja reina sai da conta
+			if = { limit = { NOT = { cd_dany_trigger = yes } } set_variable = { which = cd_v_dany value = 0 } }
+			if = { limit = { NOT = { cd_aegon_trigger = yes } } set_variable = { which = cd_v_aegon value = 0 } }
+			if = { limit = { NOT = { cd_jon_trigger = yes } } set_variable = { which = cd_v_jon value = 0 } }
+			if = { limit = { NOT = { cd_chosen_trigger = yes } } set_variable = { which = cd_v_lord value = 0 } }
+			if = { # muitos querem sair: nao ha coroa para disputar
+				limit = { check_variable = { which = cd_v_apart value = 5 } }
+				set_global_flag = cd_separate
+				holder_scope = { character_event = { id = council_dawn.24 days = 5 } }
+				break = yes
+			}
+			if = {
+				limit = { cd_dany_wins_trigger = yes }
+				set_global_flag = cd_won_dany
+				c_77041 = { character_event = { id = council_dawn.21 days = 3 } }
+			}
+			else_if = {
+				limit = { cd_aegon_wins_trigger = yes }
+				set_global_flag = cd_won_aegon
+				c_125009 = { character_event = { id = council_dawn.21 days = 3 } }
+			}
+			else_if = {
+				limit = { cd_jon_wins_trigger = yes }
+				set_global_flag = cd_won_jon
+				c_1002059 = { character_event = { id = council_dawn.21 days = 3 } }
+			}
+			else_if = {
+				limit = { cd_lord_wins_trigger = yes }
+				set_global_flag = cd_won_lord
+				any_playable_ruler = { limit = { has_character_flag = cd_chosen } character_event = { id = council_dawn.21 days = 3 } }
+			}
+			else = {
+				set_global_flag = cd_won_crown
+				holder_scope = { character_event = { id = council_dawn.23 days = 3 } }
+			}
+		}
+	}
+}
+
+# Jon: contar ou calar
+character_event = {
+	id = council_dawn.5
+	desc = EVTDESCcouncil_dawn.5
+	picture = GFX_tower_of_joy
+	is_triggered_only = yes
+	trigger = {
+		character = 1002059
+		is_alive = yes
+		prisoner = no
+		has_game_rule = { name = r_l_j value = on }
+		has_character_flag = knows_parentage
+		NOT = { has_character_flag = revealed_parentage }
+	}
+	option = {
+		name = EVTOPTAcouncil_dawn.5
+		ai_chance = {
+			factor = 35
+			modifier = { factor = 2 trait = ambitious }
+			modifier = { factor = 1.5 trait = honest }
+		}
+		custom_tooltip = { text = TOOLTIPAcouncil_dawn.5 }
+		hidden_tooltip = {
+			set_character_flag = revealed_parentage
+			e_iron_throne = { add_pressed_claim = ROOT }
+			any_player = {
+				limit = { ai = no capital_scope = { region = world_westeros } NOT = { character = ROOT } }
+				letter_event = { id = tower_of_joy.54 }
+			}
+		}
+	}
+	option = {
+		name = EVTOPTBcouncil_dawn.5
+		ai_chance = { factor = 65 }
+		prestige = 100
+		custom_tooltip = { text = TOOLTIPBcouncil_dawn.5 }
+	}
+}
+
+# Trono: o reino pede um Conselho
+character_event = {
+	id = council_dawn.10
+	picture = GFX_great_council
+	is_triggered_only = yes
+	desc = {
+		text = EVTDESCAcouncil_dawn.10
+		trigger = { has_global_flag = cd_winter_holds }
+	}
+	desc = {
+		text = EVTDESCBcouncil_dawn.10
+		trigger = { NOT = { has_global_flag = cd_winter_holds } }
+	}
+	trigger = { has_landed_title = e_iron_throne }
+	option = {
+		name = EVTOPTAcouncil_dawn.10
+		ai_chance = {
+			factor = 50
+			modifier = { factor = 1.5 trait = just }
+			modifier = { factor = 0.3 has_global_flag = sd_tyrant }
+		}
+		custom_tooltip = { text = TOOLTIPAcouncil_dawn.10 }
+		prestige = 200
+		cd_vote_crown_effect = yes
+	}
+	option = {
+		name = EVTOPTBcouncil_dawn.10
+		ai_chance = { factor = 30 }
+		custom_tooltip = { text = TOOLTIPBcouncil_dawn.10 }
+		cd_vote_crown_effect = yes
+		cd_vote_crown_effect = yes
+		cd_vote_apart_effect = yes
+		hidden_tooltip = { any_vassal = { limit = { higher_tier_than = COUNT } opinion = { who = ROOT modifier = opinion_disappointed years = 5 } } }
+	}
+	option = {
+		name = EVTOPTCcouncil_dawn.10
+		ai_chance = {
+			factor = 20
+			modifier = { factor = 3 has_global_flag = sd_tyrant }
+			modifier = { factor = 2 trait = proud }
+		}
+		custom_tooltip = { text = TOOLTIPCcouncil_dawn.10 }
+		prestige = -100
+		hidden_tooltip = { set_global_flag = cd_refused }
+	}
+}
+
+# O voto de cada senhor. FROM nao importa: a carta vem de Harrenhal
+letter_event = {
+	id = council_dawn.11
+	desc = EVTDESCcouncil_dawn.11
+	picture = GFX_great_council
+	is_triggered_only = yes
+	trigger = { cd_lord_trigger = yes }
+	immediate = {
+		e_iron_throne = { holder_scope = { save_event_target_as = cd_king } }
+		any_playable_ruler = { limit = { has_character_flag = cd_chosen } save_event_target_as = cd_lord }
+	}
+	option = {
+		name = EVTOPTAcouncil_dawn.11
+		ai_chance = {
+			factor = 12
+			modifier = { factor = 3 has_character_flag = cd_leans_crown }
+			modifier = { factor = 2 has_global_flag = ln_truce }
+			modifier = { factor = 0.3 e_iron_throne = { holder_scope = { has_character_flag = ln_closed } } }
+			modifier = { factor = 0.4 has_global_flag = cd_refused }
+			modifier = { factor = 1.5 reverse_opinion = { who = event_target:cd_king value = 25 } }
+			modifier = { factor = 1.8 cd_dany_reigns_trigger = yes OR = { has_global_flag = sd_pardon has_global_flag = sd_just } }
+			modifier = { factor = 0.2 cd_dany_reigns_trigger = yes has_global_flag = sd_tyrant }
+			modifier = { factor = 0.6 e_iron_throne = { holder_scope = { mother_even_if_dead = { character = 4190 } } } OR = { has_global_flag = purple_wedding has_global_flag = queens_trial } }
+		}
+		custom_tooltip = { text = TOOLTIPAcouncil_dawn.11 }
+		hidden_tooltip = { set_character_flag = cd_for_crown }
+		cd_vote_crown_effect = yes
+	}
+	option = {
+		name = EVTOPTBcouncil_dawn.11
+		ai_chance = {
+			factor = 26
+			modifier = { factor = 2.5 has_global_flag = ln_dany_north }
+			modifier = { factor = 1.5 has_global_flag = sd_let_go }
+			modifier = { factor = 0.3 has_global_flag = sd_burned_captives }
+			modifier = { factor = 0.5 has_global_flag = sd_city_burned }
+			modifier = { factor = 0.4 has_global_flag = sd_burned_counsel }
+			modifier = { factor = 1.5 sd_dragon_trigger = yes }
+			modifier = { factor = 1.5 dynasty = 1 has_global_flag = dornish_plan }
+			modifier = { factor = 2 dynasty = 107 has_global_flag = sd_isles_promised }
+			modifier = { factor = 10 character = 77041 }
+		}
+		trigger = { cd_dany_trigger = yes }
+		custom_tooltip = { text = TOOLTIPBcouncil_dawn.11 }
+		hidden_tooltip = { set_character_flag = cd_for_dany }
+		cd_vote_dany_effect = yes
+	}
+	option = {
+		name = EVTOPTCcouncil_dawn.11
+		ai_chance = {
+			factor = 24
+			modifier = { factor = 3 has_character_flag = supporting_young_griff }
+			modifier = { factor = 2 dynasty = 1 }
+			modifier = { factor = 0.5 has_global_flag = yg_mummer }
+			modifier = { factor = 1.5 has_global_flag = sd_aegon_prince }
+			modifier = { factor = 10 character = 125009 }
+		}
+		trigger = { cd_aegon_trigger = yes }
+		custom_tooltip = { text = TOOLTIPCcouncil_dawn.11 }
+		hidden_tooltip = { set_character_flag = cd_for_aegon }
+		cd_vote_aegon_effect = yes
+	}
+	option = {
+		name = EVTOPTDcouncil_dawn.11
+		ai_chance = {
+			factor = 26
+			modifier = { factor = 3 has_landed_title = k_north }
+			modifier = { factor = 1.5 has_character_flag = ln_helped }
+			modifier = { factor = 1.5 c_1002059 = { has_character_flag = revealed_parentage } }
+			modifier = { factor = 0.6 has_global_flag = ln_free_folk culture = northman }
+			modifier = { factor = 1.5 has_global_flag = nr_will_sent has_landed_title = k_north }
+			modifier = { factor = 1.5 has_global_flag = va_truth has_landed_title = k_vale }
+			modifier = { factor = 0.3 has_character_flag = ln_laughed }
+			modifier = { factor = 10 character = 1002059 }
+		}
+		trigger = { cd_jon_trigger = yes }
+		custom_tooltip = { text = TOOLTIPDcouncil_dawn.11 }
+		hidden_tooltip = { set_character_flag = cd_for_jon }
+		cd_vote_jon_effect = yes
+	}
+	option = {
+		name = EVTOPTEcouncil_dawn.11
+		ai_chance = {
+			factor = 22
+			modifier = { factor = 1.5 NOT = { has_character_flag = ln_closed } }
+			modifier = { factor = 1.5 OR = { trait = just trait = cynical } }
+			modifier = { factor = 1.5 has_global_flag = sd_city_burned }
+			modifier = { factor = 10 has_character_flag = cd_chosen }
+		}
+		trigger = { cd_chosen_trigger = yes }
+		custom_tooltip = { text = TOOLTIPEcouncil_dawn.11 }
+		hidden_tooltip = { set_character_flag = cd_for_lord }
+		cd_vote_lord_effect = yes
+	}
+	option = {
+		name = EVTOPTFcouncil_dawn.11
+		ai_chance = {
+			factor = 6
+			modifier = { factor = 4 OR = { has_landed_title = k_north has_landed_title = e_north } }
+			modifier = { factor = 2.5 dynasty = 1 has_global_flag = dornish_plan }
+			modifier = { factor = 4 dynasty = 107 }
+			modifier = { factor = 2 has_global_flag = sd_isles_promised dynasty = 107 }
+			modifier = { factor = 2 has_global_flag = cd_refused }
+			modifier = { factor = 0.4 has_character_flag = ln_late }
+			modifier = { factor = 5 has_character_flag = cd_wants_out }
+		}
+		custom_tooltip = { text = TOOLTIPFcouncil_dawn.11 }
+		hidden_tooltip = { set_character_flag = cd_for_apart }
+		cd_vote_apart_effect = yes
+	}
+}
+
+# Alto Septao: a bencao
+character_event = {
+	id = council_dawn.12
+	desc = EVTDESCcouncil_dawn.12
+	picture = GFX_evt_greatsept
+	is_triggered_only = yes
+	trigger = { has_landed_title = k_the_most_devout prisoner = no }
+	option = {
+		name = EVTOPTAcouncil_dawn.12
+		ai_chance = { factor = 40 }
+		custom_tooltip = { text = TOOLTIPAcouncil_dawn.12 }
+		wealth = 100
+		cd_vote_crown_effect = yes
+	}
+	option = {
+		name = EVTOPTBcouncil_dawn.12
+		ai_chance = {
+			factor = 25
+			modifier = { factor = 2 c_125009 = { religion = the_seven } }
+		}
+		trigger = { cd_aegon_trigger = yes }
+		custom_tooltip = { text = TOOLTIPBcouncil_dawn.12 }
+		cd_vote_aegon_effect = yes
+	}
+	option = {
+		name = EVTOPTCcouncil_dawn.12
+		ai_chance = { factor = 35 }
+		custom_tooltip = { text = TOOLTIPCcouncil_dawn.12 }
+		piety = 200
+	}
+}
+
+# Rios: a mulher da corda
+character_event = {
+	id = council_dawn.13
+	desc = EVTDESCcouncil_dawn.13
+	picture = GFX_evt_riverrun
+	is_triggered_only = yes
+	trigger = {
+		cd_lord_trigger = yes
+		has_global_flag = ls_started
+		c_250159 = { is_alive = yes }
+	}
+	option = {
+		name = EVTOPTAcouncil_dawn.13
+		ai_chance = {
+			factor = 45
+			modifier = { factor = 1.5 trait = just }
+		}
+		custom_tooltip = { text = TOOLTIPAcouncil_dawn.13 }
+		prestige = 150
+		set_character_flag = cd_leans_crown
+		hidden_tooltip = { set_global_flag = cd_rivers_law }
+	}
+	option = {
+		name = EVTOPTBcouncil_dawn.13
+		ai_chance = { factor = 30 }
+		custom_tooltip = { text = TOOLTIPBcouncil_dawn.13 }
+		set_character_flag = cd_wants_out
+		hidden_tooltip = { k_riverlands = { any_de_jure_vassal_title = { limit = { has_holder = yes holder_scope = { dynasty = 127 } } holder_scope = { opinion = { who = ROOT modifier = opinion_vengeance } } } } }
+	}
+	option = {
+		name = EVTOPTCcouncil_dawn.13
+		ai_chance = { factor = 25 }
+		custom_tooltip = { text = TOOLTIPCcouncil_dawn.13 }
+		piety = 50
+	}
+}
+
+# Vale: o livro de contas
+character_event = {
+	id = council_dawn.14
+	desc = EVTDESCcouncil_dawn.14
+	picture = GFX_evt_theeyrie
+	is_triggered_only = yes
+	trigger = {
+		cd_lord_trigger = yes
+		NOT = { character = 94043 }
+		c_94043 = { is_alive = yes prisoner = no }
+		has_global_flag = va_started
+	}
+	option = {
+		name = EVTOPTAcouncil_dawn.14
+		ai_chance = {
+			factor = 45
+			modifier = { factor = 2 has_global_flag = va_truth }
+		}
+		custom_tooltip = { text = TOOLTIPAcouncil_dawn.14 }
+		prestige = 100
+		hidden_tooltip = {
+			set_global_flag = cd_ledger_burned
+			c_94043 = { opinion = { who = ROOT modifier = opinion_vengeance } prestige = -300 }
+		}
+	}
+	option = {
+		name = EVTOPTBcouncil_dawn.14
+		ai_chance = { factor = 35 }
+		wealth = 200
+		custom_tooltip = { text = TOOLTIPBcouncil_dawn.14 }
+		set_character_flag = cd_leans_crown
+	}
+	option = {
+		name = EVTOPTCcouncil_dawn.14
+		ai_chance = { factor = 20 }
+		set_character_flag = cd_wants_out
+		custom_tooltip = { text = TOOLTIPCcouncil_dawn.14 }
+	}
+}
+
+# Ilhas: o convite
+character_event = {
+	id = council_dawn.15
+	picture = GFX_evt_kraken
+	is_triggered_only = yes
+	desc = {
+		text = EVTDESCAcouncil_dawn.15
+		trigger = { character = 2107 }
+	}
+	desc = {
+		text = EVTDESCBcouncil_dawn.15
+		trigger = { NOT = { character = 2107 } }
+	}
+	trigger = { cd_lord_trigger = yes has_landed_title = e_iron_isles }
+	option = {
+		name = EVTOPTAcouncil_dawn.15
+		ai_chance = { factor = 35 }
+		custom_tooltip = { text = TOOLTIPAcouncil_dawn.15 }
+		set_character_flag = cd_wants_out
+	}
+	option = {
+		name = EVTOPTBcouncil_dawn.15
+		ai_chance = {
+			factor = 35
+			modifier = { factor = 0.4 character = 2107 }
+		}
+		custom_tooltip = { text = TOOLTIPBcouncil_dawn.15 }
+		wealth = 200
+		hidden_tooltip = { if = { limit = { cd_dany_trigger = yes } cd_vote_dany_effect = yes } else = { set_character_flag = cd_leans_crown } }
+	}
+	option = {
+		name = EVTOPTCcouncil_dawn.15
+		ai_chance = {
+			factor = 30
+			modifier = { factor = 0.2 NOT = { character = 2107 } }
+		}
+		wealth = 300
+		prestige = 100
+		custom_tooltip = { text = TOOLTIPCcouncil_dawn.15 }
+		hidden_tooltip = {
+			set_character_flag = cd_leans_crown
+			k_reach = { if = { limit = { has_holder = yes } holder_scope = { opinion = { who = ROOT modifier = opinion_vengeance } } } }
+		}
+	}
+}
+
+# Dorne: a conta antiga
+character_event = {
+	id = council_dawn.16
+	desc = EVTDESCcouncil_dawn.16
+	picture = GFX_evt_culture_dornish
+	is_triggered_only = yes
+	trigger = { cd_lord_trigger = yes has_landed_title = k_dorne dynasty = 1 }
+	option = {
+		name = EVTOPTAcouncil_dawn.16
+		ai_chance = { factor = 40 }
+		trigger = { cd_aegon_trigger = yes }
+		custom_tooltip = { text = TOOLTIPAcouncil_dawn.16 }
+		cd_vote_aegon_effect = yes
+	}
+	option = {
+		name = EVTOPTBcouncil_dawn.16
+		ai_chance = { factor = 30 }
+		custom_tooltip = { text = TOOLTIPBcouncil_dawn.16 }
+		set_character_flag = cd_wants_out
+	}
+	option = {
+		name = EVTOPTCcouncil_dawn.16
+		ai_chance = { factor = 30 }
+		piety = 100
+		prestige = 100
+		custom_tooltip = { text = TOOLTIPCcouncil_dawn.16 }
+		hidden_tooltip = { set_global_flag = cd_elia_rests }
+	}
+}
+
+# Rochedo: a rainha-mae
+character_event = {
+	id = council_dawn.17
+	desc = EVTDESCcouncil_dawn.17
+	picture = GFX_evt_council
+	is_triggered_only = yes
+	trigger = {
+		cd_lord_trigger = yes
+		NOT = { character = 4190 }
+		c_4190 = { is_alive = yes }
+		has_global_flag = queens_trial
+	}
+	option = {
+		name = EVTOPTAcouncil_dawn.17
+		ai_chance = { factor = 40 }
+		wealth = -200
+		custom_tooltip = { text = TOOLTIPAcouncil_dawn.17 }
+		prestige = 100
+		set_character_flag = cd_leans_crown
+	}
+	option = {
+		name = EVTOPTBcouncil_dawn.17
+		ai_chance = { factor = 35 }
+		custom_tooltip = { text = TOOLTIPBcouncil_dawn.17 }
+		hidden_tooltip = { c_4190 = { opinion = { who = ROOT modifier = opinion_betrayed years = 20 } } }
+	}
+	option = {
+		name = EVTOPTCcouncil_dawn.17
+		ai_chance = { factor = 25 }
+		set_character_flag = cd_wants_out
+		prestige = 50
+		custom_tooltip = { text = TOOLTIPCcouncil_dawn.17 }
+	}
+}
+
+# Norte: quem fala pelo Norte
+character_event = {
+	id = council_dawn.18
+	picture = GFX_evt_winterfell
+	is_triggered_only = yes
+	desc = {
+		text = EVTDESCAcouncil_dawn.18
+		trigger = { dynasty = 87 }
+	}
+	desc = {
+		text = EVTDESCBcouncil_dawn.18
+		trigger = { NOT = { dynasty = 87 } }
+	}
+	trigger = { cd_lord_trigger = yes has_landed_title = k_north }
+	option = {
+		name = EVTOPTAcouncil_dawn.18
+		ai_chance = { factor = 40 }
+		custom_tooltip = { text = TOOLTIPAcouncil_dawn.18 }
+		hidden_tooltip = {
+			if = { limit = { cd_jon_trigger = yes } cd_vote_jon_effect = yes }
+			else_if = { limit = { cd_dany_trigger = yes has_global_flag = ln_dany_north } cd_vote_dany_effect = yes }
+			else = { cd_vote_lord_effect = yes }
+		}
+	}
+	option = {
+		name = EVTOPTBcouncil_dawn.18
+		ai_chance = { factor = 40 }
+		custom_tooltip = { text = TOOLTIPBcouncil_dawn.18 }
+		set_character_flag = cd_wants_out
+	}
+	option = {
+		name = EVTOPTCcouncil_dawn.18
+		ai_chance = { factor = 20 }
+		wealth = 150
+		custom_tooltip = { text = TOOLTIPCcouncil_dawn.18 }
+		set_character_flag = cd_leans_crown
+	}
+}
+
+# O eleito
+character_event = {
+	id = council_dawn.21
+	picture = GFX_great_council
+	is_triggered_only = yes
+	desc = {
+		text = EVTDESCAcouncil_dawn.21
+		trigger = { character = 1002059 }
+	}
+	desc = {
+		text = EVTDESCBcouncil_dawn.21
+		trigger = { character = 77041 }
+	}
+	desc = {
+		text = EVTDESCCcouncil_dawn.21
+		trigger = { character = 125009 }
+	}
+	desc = {
+		text = EVTDESCDcouncil_dawn.21
+		trigger = { NOT = { character = 1002059 } NOT = { character = 77041 } NOT = { character = 125009 } }
+	}
+	trigger = { cd_fit_trigger = yes }
+	option = {
+		name = EVTOPTAcouncil_dawn.21
+		ai_chance = {
+			factor = 80
+			modifier = { factor = 0.4 character = 1002059 }
+		}
+		custom_tooltip = { text = TOOLTIPAcouncil_dawn.21 }
+		hidden_tooltip = { e_iron_throne = { holder_scope = { character_event = { id = council_dawn.22 days = 3 } } } }
+	}
+	option = {
+		name = EVTOPTBcouncil_dawn.21
+		ai_chance = {
+			factor = 20
+			modifier = { factor = 3 character = 1002059 }
+		}
+		prestige = 500
+		custom_tooltip = { text = TOOLTIPBcouncil_dawn.21 }
+		hidden_tooltip = {
+			clr_global_flag = cd_won_dany
+			clr_global_flag = cd_won_aegon
+			clr_global_flag = cd_won_jon
+			clr_global_flag = cd_won_lord
+			set_global_flag = cd_won_crown
+			set_global_flag = cd_declined
+			e_iron_throne = { holder_scope = { character_event = { id = council_dawn.23 days = 5 } } }
+		}
+	}
+}
+
+# Quem tem o Trono: ceder ou lutar. FROM = eleito
+character_event = {
+	id = council_dawn.22
+	desc = EVTDESCcouncil_dawn.22
+	picture = GFX_evt_ironthrone
+	is_triggered_only = yes
+	trigger = { has_landed_title = e_iron_throne FROM = { cd_fit_trigger = yes } }
+	option = {
+		name = EVTOPTAcouncil_dawn.22
+		ai_chance = {
+			factor = 65
+			modifier = { factor = 0.3 has_global_flag = sd_tyrant character = 77041 }
+			modifier = { factor = 0.5 trait = proud }
+			modifier = { factor = 1.5 OR = { trait = just trait = content } }
+		}
+		trigger = { OR = { ai = yes num_of_count_titles = 2 } }
+		custom_tooltip = { text = TOOLTIPAcouncil_dawn.22 }
+		prestige = 300
+		hidden_tooltip = { FROM = { cd_crown_effect = yes character_event = { id = council_dawn.27 days = 2 } } }
+	}
+	option = {
+		name = EVTOPTBcouncil_dawn.22
+		ai_chance = {
+			factor = 35
+			modifier = { factor = 2 has_global_flag = sd_tyrant character = 77041 }
+		}
+		custom_tooltip = { text = TOOLTIPBcouncil_dawn.22 }
+		hidden_tooltip = {
+			set_global_flag = cd_fought
+			FROM = { sd_claim_war_effect = yes character_event = { id = council_dawn.28 days = 2 } }
+			cd_end_effect = yes
+		}
+	}
+}
+
+# Quem tem o Trono: confirmado
+character_event = {
+	id = council_dawn.23
+	picture = GFX_evt_throne_room
+	is_triggered_only = yes
+	desc = {
+		text = EVTDESCAcouncil_dawn.23
+		trigger = { has_global_flag = sd_tyrant character = 77041 }
+	}
+	desc = {
+		text = EVTDESCBcouncil_dawn.23
+		trigger = { has_global_flag = cd_declined NOT = { AND = { has_global_flag = sd_tyrant character = 77041 } } }
+	}
+	desc = {
+		text = EVTDESCCcouncil_dawn.23
+		trigger = { NOT = { has_global_flag = cd_declined } NOT = { AND = { has_global_flag = sd_tyrant character = 77041 } } }
+	}
+	trigger = { has_landed_title = e_iron_throne }
+	immediate = { hidden_tooltip = { cd_swear_effect = yes cd_end_effect = yes } }
+	option = {
+		name = EVTOPTAcouncil_dawn.23
+		ai_chance = { factor = 50 }
+		custom_tooltip = { text = TOOLTIPAcouncil_dawn.23 }
+		add_character_modifier = { name = cd_chosen_ruler duration = 3650 }
+		hidden_tooltip = { any_vassal = { limit = { higher_tier_than = COUNT } opinion = { who = ROOT modifier = opinion_grateful years = 5 } } }
+	}
+	option = {
+		name = EVTOPTBcouncil_dawn.23
+		ai_chance = { factor = 50 }
+		custom_tooltip = { text = TOOLTIPBcouncil_dawn.23 }
+		prestige = 200
+		add_character_modifier = { name = cd_kept_stones duration = 3650 }
+	}
+}
+
+# Trono: quem quer partir
+character_event = {
+	id = council_dawn.24
+	picture = GFX_evt_map
+	is_triggered_only = yes
+	desc = {
+		text = EVTDESCAcouncil_dawn.24
+		trigger = { has_global_flag = cd_separate }
+	}
+	desc = {
+		text = EVTDESCBcouncil_dawn.24
+		trigger = { NOT = { has_global_flag = cd_separate } }
+	}
+	trigger = {
+		has_landed_title = e_iron_throne
+		any_vassal = { has_character_flag = cd_for_apart }
+	}
+	option = {
+		name = EVTOPTAcouncil_dawn.24
+		ai_chance = {
+			factor = 40
+			modifier = { factor = 5 has_global_flag = cd_separate }
+			modifier = { factor = 0.4 trait = ambitious }
+		}
+		custom_tooltip = { text = TOOLTIPAcouncil_dawn.24 }
+		hidden_tooltip = {
+			set_global_flag = cd_let_go
+			any_vassal = {
+				limit = { has_character_flag = cd_for_apart }
+				set_defacto_liege = THIS
+				opinion = { who = ROOT modifier = opinion_very_grateful years = 20 }
+			}
+		}
+	}
+	option = {
+		name = EVTOPTBcouncil_dawn.24
+		ai_chance = { factor = 40 }
+		trigger = { NOT = { has_global_flag = cd_separate } }
+		wealth = -200
+		custom_tooltip = { text = TOOLTIPBcouncil_dawn.24 }
+		hidden_tooltip = { any_vassal = { limit = { has_character_flag = cd_for_apart } opinion = { who = ROOT modifier = opinion_grateful years = 20 } } }
+	}
+	option = {
+		name = EVTOPTCcouncil_dawn.24
+		ai_chance = {
+			factor = 20
+			modifier = { factor = 3 has_global_flag = sd_tyrant character = 77041 }
+		}
+		custom_tooltip = { text = TOOLTIPCcouncil_dawn.24 }
+		prestige = 100
+		hidden_tooltip = { any_vassal = { limit = { has_character_flag = cd_for_apart } opinion = { who = ROOT modifier = opinion_vengeance } } }
+	}
+}
+
+# Jon, se nao e rei: para onde ir
+character_event = {
+	id = council_dawn.25
+	desc = EVTDESCcouncil_dawn.25
+	picture = GFX_evt_the_wall
+	is_triggered_only = yes
+	trigger = {
+		character = 1002059
+		is_alive = yes
+		prisoner = no
+		NOT = { has_landed_title = e_iron_throne }
+	}
+	option = {
+		name = EVTOPTAcouncil_dawn.25
+		ai_chance = { factor = 45 }
+		trigger = { ai = yes }
+		custom_tooltip = { text = TOOLTIPAcouncil_dawn.25 }
+		prestige = 300
+		hidden_tooltip = { set_global_flag = cd_jon_north }
+		if = {
+			limit = { NOT = { trait = nightswatch } }
+			hidden_tooltip = {
+				if = {
+					limit = { is_ruler = yes }
+					abdicate = yes
+				}
+				add_trait = nightswatch
+				d_nightswatch = { if = { limit = { has_holder = yes } holder_scope = { c_1002059 = { move_character = PREV } } } }
+			}
+		}
+	}
+	option = {
+		name = EVTOPTBcouncil_dawn.25
+		ai_chance = { factor = 45 }
+		trigger = { ai = no }
+		prestige = 300
+		custom_tooltip = { text = TOOLTIPBcouncil_dawn.25 }
+		hidden_tooltip = { set_global_flag = cd_jon_north }
+	}
+	option = {
+		name = EVTOPTCcouncil_dawn.25
+		ai_chance = { factor = 55 }
+		custom_tooltip = { text = TOOLTIPCcouncil_dawn.25 }
+		piety = 100
+		hidden_tooltip = { set_global_flag = cd_jon_home }
+	}
+}
+
+# O fim, para cada jogador em Westeros
+character_event = {
+	id = council_dawn.26
+	picture = GFX_great_council
+	is_triggered_only = yes
+	desc = {
+		text = EVTDESCAcouncil_dawn.26
+		trigger = { has_global_flag = cd_winter_holds }
+	}
+	desc = {
+		text = EVTDESCBcouncil_dawn.26
+		trigger = { has_global_flag = cd_separate NOT = { has_global_flag = cd_winter_holds } }
+	}
+	desc = {
+		text = EVTDESCCcouncil_dawn.26
+		trigger = { has_global_flag = cd_fought NOT = { has_global_flag = cd_separate } NOT = { has_global_flag = cd_winter_holds } }
+	}
+	desc = {
+		text = EVTDESCDcouncil_dawn.26
+		trigger = { cd_dany_reigns_trigger = yes has_global_flag = sd_tyrant NOT = { has_global_flag = cd_fought } NOT = { has_global_flag = cd_separate } NOT = { has_global_flag = cd_winter_holds } }
+	}
+	desc = {
+		text = EVTDESCEcouncil_dawn.26
+		trigger = { NOT = { AND = { cd_dany_reigns_trigger = yes has_global_flag = sd_tyrant } } NOT = { has_global_flag = cd_fought } NOT = { has_global_flag = cd_separate } NOT = { has_global_flag = cd_winter_holds } }
+	}
+	immediate = { e_iron_throne = { if = { limit = { has_holder = yes } holder_scope = { save_event_target_as = cd_king } } } }
+	option = {
+		name = EVTOPTAcouncil_dawn.26
+		ai_chance = { factor = 50 }
+		prestige = 100
+	}
+	option = {
+		name = EVTOPTBcouncil_dawn.26
+		ai_chance = { factor = 50 }
+		piety = 100
+	}
+}
+
+# Quem recebeu a coroa. O primeiro dia
+character_event = {
+	id = council_dawn.27
+	desc = EVTDESCcouncil_dawn.27
+	picture = GFX_evt_ironthrone
+	is_triggered_only = yes
+	trigger = { has_landed_title = e_iron_throne }
+	immediate = { hidden_tooltip = { cd_end_effect = yes } }
+	option = {
+		name = EVTOPTAcouncil_dawn.27
+		ai_chance = { factor = 60 }
+		custom_tooltip = { text = TOOLTIPAcouncil_dawn.27 }
+		add_character_modifier = { name = cd_chosen_ruler duration = 3650 }
+	}
+	option = {
+		name = EVTOPTBcouncil_dawn.27
+		ai_chance = { factor = 40 }
+		custom_tooltip = { text = TOOLTIPBcouncil_dawn.27 }
+		wealth = 200
+		add_character_modifier = { name = cd_careful_ruler duration = 3650 }
+	}
+}
+
+# O eleito que tem de lutar
+character_event = {
+	id = council_dawn.28
+	desc = EVTDESCcouncil_dawn.28
+	picture = GFX_evt_war_planning
+	is_triggered_only = yes
+	trigger = { cd_fit_trigger = yes }
+	option = {
+		name = EVTOPTAcouncil_dawn.28
+		ai_chance = { factor = 60 }
+		custom_tooltip = { text = TOOLTIPAcouncil_dawn.28 }
+		prestige = 300
+	}
+	option = {
+		name = EVTOPTBcouncil_dawn.28
+		ai_chance = { factor = 40 }
+		wealth = 200
+		custom_tooltip = { text = TOOLTIPBcouncil_dawn.28 }
+	}
+}

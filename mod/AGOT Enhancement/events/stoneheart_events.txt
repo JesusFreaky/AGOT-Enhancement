@@ -1,0 +1,683 @@
+# Coracao de Pedra (AGOT Enhancement)
+# So na historia que comeca em 8300: stoneheart.1, 25 dias depois do inicio (history/characters/riverlands.txt)
+# A guerra e os cercos da Irmandade continuam os do AGOT. Nada roda por pulso.
+namespace = stoneheart
+
+# Coracao de Pedra: um Frey na estrada
+character_event = {
+	id = stoneheart.1
+	desc = EVTDESCstoneheart.1
+	picture = GFX_evt_mysterious_forest
+	is_triggered_only = yes
+	trigger = {
+		ls_lady_trigger = yes
+		has_game_rule = { name = shattered_realms value = off }
+		NOT = { has_global_flag = ls_started }
+	}
+	immediate = {
+		set_global_flag = ls_started
+		hidden_tooltip = {
+			d_thecrossing = {
+				if = {
+					limit = { has_holder = yes }
+					holder_scope = { character_event = { id = stoneheart.2 days = 20 } }
+				}
+			}
+			character_event = { id = stoneheart.3 days = 45 }
+			character_event = { id = stoneheart.10 days = 230 }
+		}
+	}
+	option = { # todos os Frey
+		name = EVTOPTAstoneheart.1
+		ai_chance = { factor = 65 }
+		prestige = 50
+		piety = -50
+		custom_tooltip = { text = TOOLTIPAstoneheart.1 }
+		hidden_tooltip = {
+			set_character_flag = ls_cruel
+			ls_freys_hate_effect = yes
+		}
+	}
+	option = { # so quem esteve la
+		name = EVTOPTBstoneheart.1
+		ai_chance = { factor = 25 }
+		piety = 50
+		custom_tooltip = { text = TOOLTIPBstoneheart.1 }
+		hidden_tooltip = { set_character_flag = ls_mercy }
+	}
+	option = { # resgate
+		name = EVTOPTCstoneheart.1
+		ai_chance = { factor = 10 }
+		wealth = 50
+		prestige = -50
+		custom_tooltip = { text = TOOLTIPCstoneheart.1 }
+	}
+}
+
+# Walder: cavalos sem cavaleiro
+character_event = {
+	id = stoneheart.2
+	desc = {
+		text = EVTDESCAstoneheart.2
+		trigger = { c_250159 = { has_character_flag = ls_cruel } }
+	}
+	desc = {
+		text = EVTDESCBstoneheart.2
+		trigger = { c_250159 = { NOT = { has_character_flag = ls_cruel } } }
+	}
+	picture = GFX_evt_bandits
+	is_triggered_only = yes
+	trigger = {
+		ls_walder_trigger = yes
+		c_250159 = { ls_lady_trigger = yes }
+	}
+	option = { # patrulhas
+		name = EVTOPTAstoneheart.2
+		ai_chance = { factor = 40 }
+		wealth = -75
+		custom_tooltip = { text = TOOLTIPAstoneheart.2 }
+		hidden_tooltip = { set_character_flag = ls_patrols }
+	}
+	option = { # enforca aldeoes
+		name = EVTOPTBstoneheart.2
+		ai_chance = { factor = 40 }
+		piety = -100
+		custom_tooltip = { text = TOOLTIPBstoneheart.2 }
+		hidden_tooltip = { set_character_flag = ls_reprisals }
+	}
+	option = { # quem viajou era tolo
+		name = EVTOPTCstoneheart.2
+		ai_chance = { factor = 20 }
+		prestige = -50
+	}
+}
+
+# Coracao de Pedra: a mulher com a espada do leao
+character_event = {
+	id = stoneheart.3
+	desc = EVTDESCstoneheart.3
+	picture = GFX_evt_judged_by_ruler
+	is_triggered_only = yes
+	trigger = {
+		ls_lady_trigger = yes
+		c_206054 = { ls_brienne_trigger = yes }
+	}
+	immediate = {
+		hidden_tooltip = {
+			c_206054 = { # a mordida, como o AGOT poe em 8300.5.3
+				if = {
+					limit = { has_dlc = "Reapers" NOT = { trait = disfigured } }
+					add_trait = disfigured
+				}
+				if = {
+					limit = { NOT = { has_dlc = "Reapers" } NOT = { trait = disfigured_AGOT } }
+					add_trait = disfigured_AGOT
+				}
+			}
+		}
+	}
+	option = { # espada ou corda
+		name = EVTOPTAstoneheart.3
+		trigger = { c_3190 = { ls_jaime_trigger = yes } }
+		ai_chance = {
+			factor = 65
+			modifier = { factor = 1.3 has_character_flag = ls_cruel }
+		}
+		custom_tooltip = { text = TOOLTIPAstoneheart.3 }
+		hidden_tooltip = { c_206054 = { character_event = { id = stoneheart.4 days = 2 } } }
+	}
+	option = { # deixa falar
+		name = EVTOPTBstoneheart.3
+		ai_chance = {
+			factor = 20
+			modifier = { factor = 2 has_character_flag = ls_mercy }
+		}
+		piety = 50
+		custom_tooltip = { text = TOOLTIPBstoneheart.3 }
+		c_206054 = { opinion = { who = ROOT modifier = opinion_grateful years = 20 } }
+		hidden_tooltip = { c_206054 = { set_character_flag = ls_searching } }
+	}
+	option = { # corda
+		name = EVTOPTCstoneheart.3
+		trigger = { c_206054 = { ai = yes } }
+		ai_chance = {
+			factor = 15
+			modifier = { factor = 0.3 has_character_flag = ls_mercy }
+		}
+		piety = -100
+		c_206054 = { ls_hang_effect = yes }
+		hidden_tooltip = { set_character_flag = ls_cruel }
+	}
+}
+
+# Brienne: espada ou corda
+character_event = {
+	id = stoneheart.4
+	desc = EVTDESCstoneheart.4
+	picture = GFX_evt_accused
+	is_triggered_only = yes
+	trigger = {
+		ls_brienne_trigger = yes
+		c_250159 = { ls_lady_trigger = yes }
+		c_3190 = { ls_jaime_trigger = yes }
+	}
+	option = { # jura, por Podrick
+		name = EVTOPTAstoneheart.4
+		ai_chance = { factor = 50 }
+		add_trait = stressed
+		custom_tooltip = { text = TOOLTIPAstoneheart.4 }
+		hidden_tooltip = {
+			set_character_flag = ls_sworn
+			c_3190 = { character_event = { id = stoneheart.5 days = 28 } }
+		}
+	}
+	option = { # jura, e pretende avisar
+		name = EVTOPTBstoneheart.4
+		ai_chance = { factor = 35 }
+		custom_tooltip = { text = TOOLTIPBstoneheart.4 }
+		hidden_tooltip = {
+			set_character_flag = ls_sworn
+			set_character_flag = ls_will_warn
+			c_3190 = { character_event = { id = stoneheart.5 days = 28 } }
+		}
+	}
+	option = { # recusa
+		name = EVTOPTCstoneheart.4
+		trigger = { ai = yes }
+		ai_chance = { factor = 15 }
+		custom_tooltip = { text = TOOLTIPCstoneheart.4 }
+		hidden_tooltip = {
+			random_list = {
+				50 = {
+					modifier = { factor = 0.5 c_250159 = { has_character_flag = ls_mercy } }
+					ls_hang_effect = yes
+				}
+				50 = { # Thoros corta a corda
+					set_character_flag = ls_searching
+				}
+			}
+		}
+	}
+}
+
+# Jaime: ela nao olha para ele
+character_event = {
+	id = stoneheart.5
+	desc = {
+		text = EVTDESCAstoneheart.5
+		trigger = { c_206054 = { NOT = { has_character_flag = ls_will_warn } } }
+	}
+	desc = {
+		text = EVTDESCBstoneheart.5
+		trigger = { c_206054 = { has_character_flag = ls_will_warn } }
+	}
+	picture = GFX_evt_courier
+	is_triggered_only = yes
+	trigger = {
+		ls_jaime_trigger = yes
+		c_206054 = { ls_brienne_trigger = yes }
+		c_250159 = { ls_lady_trigger = yes }
+	}
+	option = { # sozinho
+		name = EVTOPTAstoneheart.5
+		ai_chance = {
+			factor = 65
+			modifier = { factor = 0.5 c_206054 = { has_character_flag = ls_will_warn } }
+		}
+		custom_tooltip = { text = TOOLTIPAstoneheart.5 }
+		hidden_tooltip = { character_event = { id = stoneheart.6 days = 5 } }
+	}
+	option = { # cinquenta homens atras
+		name = EVTOPTBstoneheart.5
+		ai_chance = { factor = 15 }
+		custom_tooltip = { text = TOOLTIPBstoneheart.5 }
+		c_206054 = { opinion = { who = ROOT modifier = opinion_disappointed years = 10 } }
+		hidden_tooltip = {
+			c_250159 = {
+				prestige = -100
+				set_character_flag = ls_cruel
+				clr_character_flag = ls_mercy
+			}
+			c_4208 = { # Podrick paga
+				if = {
+					limit = { ls_frey_target_trigger = yes }
+					random = {
+						chance = 50
+						ls_hang_effect = yes
+					}
+				}
+			}
+		}
+	}
+	option = { # pergunta o que ela nao diz
+		name = EVTOPTCstoneheart.5
+		ai_chance = {
+			factor = 20
+			modifier = { factor = 2 c_206054 = { has_character_flag = ls_will_warn } }
+		}
+		c_206054 = { opinion = { who = ROOT modifier = opinion_grateful years = 20 } }
+		custom_tooltip = { text = TOOLTIPCstoneheart.5 }
+		hidden_tooltip = {
+			set_character_flag = ls_walked_in
+			character_event = { id = stoneheart.6 days = 5 }
+		}
+	}
+}
+
+# Jaime: a gruta
+character_event = {
+	id = stoneheart.6
+	desc = {
+		text = EVTDESCAstoneheart.6
+		trigger = { NOT = { has_character_flag = ls_walked_in } }
+	}
+	desc = {
+		text = EVTDESCBstoneheart.6
+		trigger = { has_character_flag = ls_walked_in }
+	}
+	picture = GFX_evt_into_the_dungeon
+	is_triggered_only = yes
+	trigger = {
+		ls_jaime_trigger = yes
+		c_250159 = { ls_lady_trigger = yes }
+	}
+	option = { # conta de Aerys
+		name = EVTOPTAstoneheart.6
+		ai_chance = { factor = 40 }
+		custom_tooltip = { text = TOOLTIPAstoneheart.6 }
+		hidden_tooltip = {
+			set_character_flag = ls_told_truth
+			c_250159 = { character_event = { id = stoneheart.7 days = 1 } }
+		}
+	}
+	option = { # oferece os Frey
+		name = EVTOPTBstoneheart.6
+		ai_chance = { factor = 35 }
+		prestige = -100
+		custom_tooltip = { text = TOOLTIPBstoneheart.6 }
+		hidden_tooltip = {
+			set_character_flag = ls_offered_freys
+			c_250159 = { character_event = { id = stoneheart.7 days = 1 } }
+		}
+	}
+	option = { # julgamento por combate
+		name = EVTOPTCstoneheart.6
+		ai_chance = { factor = 25 }
+		custom_tooltip = { text = TOOLTIPCstoneheart.6 }
+		hidden_tooltip = {
+			set_character_flag = ls_asked_combat
+			c_250159 = { character_event = { id = stoneheart.7 days = 1 } }
+		}
+	}
+}
+
+# Coracao de Pedra: a sentenca
+character_event = {
+	id = stoneheart.7
+	desc = {
+		text = EVTDESCAstoneheart.7
+		trigger = { c_3190 = { has_character_flag = ls_told_truth } }
+	}
+	desc = {
+		text = EVTDESCBstoneheart.7
+		trigger = { c_3190 = { has_character_flag = ls_offered_freys } }
+	}
+	desc = {
+		text = EVTDESCCstoneheart.7
+		trigger = { c_3190 = { has_character_flag = ls_asked_combat } }
+	}
+	picture = GFX_evt_judged_by_ruler
+	is_triggered_only = yes
+	trigger = {
+		ls_lady_trigger = yes
+		c_3190 = { ls_jaime_trigger = yes }
+	}
+	option = { # corda
+		name = EVTOPTAstoneheart.7
+		trigger = { c_3190 = { ai = yes } }
+		ai_chance = {
+			factor = 45
+			modifier = { factor = 1.5 has_character_flag = ls_cruel }
+			modifier = { factor = 0.5 has_character_flag = ls_mercy }
+			modifier = { factor = 0.6 c_3190 = { has_character_flag = ls_walked_in } }
+		}
+		prestige = 200
+		piety = -100
+		c_206054 = { opinion = { who = ROOT modifier = opinion_betrayed years = 20 } }
+		c_3190 = {
+			death = {
+				death_reason = death_execution_hanging
+				killer = ROOT
+			}
+		}
+		hidden_tooltip = { set_character_flag = ls_cruel }
+	}
+	option = { # um juramento que doi
+		name = EVTOPTBstoneheart.7
+		ai_chance = {
+			factor = 35
+			modifier = { factor = 1.5 c_3190 = { has_character_flag = ls_offered_freys } }
+			modifier = { factor = 1.5 c_3190 = { has_character_flag = ls_told_truth } }
+		}
+		custom_tooltip = { text = TOOLTIPBstoneheart.7 }
+		c_206054 = { opinion = { who = ROOT modifier = opinion_grateful years = 10 } }
+		hidden_tooltip = {
+			c_3190 = { set_character_flag = ls_oath }
+			c_206054 = { set_character_flag = ls_searching }
+		}
+	}
+	option = { # Brienne luta por ele
+		name = EVTOPTCstoneheart.7
+		trigger = {
+			c_206054 = { ls_brienne_trigger = yes ai = yes }
+			c_3190 = { ai = yes }
+		}
+		ai_chance = {
+			factor = 10
+			modifier = { factor = 5 c_3190 = { has_character_flag = ls_asked_combat } }
+		}
+		custom_tooltip = { text = TOOLTIPCstoneheart.7 }
+		hidden_tooltip = {
+			random_list = {
+				65 = { # ela vence
+					c_100130377 = { ls_hang_lem_effect = yes }
+					c_206054 = {
+						add_trait = wounded
+						set_character_flag = ls_searching
+					}
+					c_3190 = { set_character_flag = ls_spared }
+				}
+				35 = { # ela cai, e ele com ela
+					c_206054 = {
+						death = {
+							death_reason = death_duel_trial_by_combat
+							killer = 100130377
+						}
+					}
+					c_3190 = {
+						death = {
+							death_reason = death_execution_hanging
+							killer = ROOT
+						}
+					}
+				}
+			}
+		}
+	}
+	after = {
+		hidden_tooltip = {
+			e_iron_throne = {
+				if = {
+					limit = { has_holder = yes }
+					holder_scope = { character_event = { id = stoneheart.8 days = 10 } }
+				}
+			}
+			c_3190 = { if = { limit = { is_alive = yes } character_event = { id = stoneheart.9 days = 5 } } }
+		}
+	}
+}
+
+# Trono: o que voltou das Terras Fluviais
+character_event = {
+	id = stoneheart.8
+	desc = {
+		text = EVTDESCAstoneheart.8
+		trigger = { c_3190 = { is_alive = no } }
+	}
+	desc = {
+		text = EVTDESCBstoneheart.8
+		trigger = { c_3190 = { is_alive = yes } }
+	}
+	picture = GFX_evt_throne_room
+	is_triggered_only = yes
+	trigger = {
+		has_landed_title = e_iron_throne
+		ae_crown_family_trigger = yes
+		NOT = { character = 3190 }
+	}
+	option = { # queima as matas
+		name = EVTOPTAstoneheart.8
+		trigger = { c_3190 = { is_alive = no } }
+		ai_chance = { factor = 50 }
+		wealth = -100
+		custom_tooltip = { text = TOOLTIPAstoneheart.8 }
+		c_250159 = { opinion = { who = ROOT modifier = opinion_vengeance } }
+		c_250159 = { reverse_opinion = { who = ROOT modifier = opinion_vengeance } }
+		c_250159 = { prestige = -150 }
+	}
+	option = { # luto
+		name = EVTOPTBstoneheart.8
+		trigger = { c_3190 = { is_alive = no } }
+		ai_chance = { factor = 50 }
+		piety = 50
+		prestige = -50
+	}
+	option = { # pergunta
+		name = EVTOPTCstoneheart.8
+		trigger = { c_3190 = { is_alive = yes } }
+		ai_chance = { factor = 40 }
+		custom_tooltip = { text = TOOLTIPCstoneheart.8 }
+		c_3190 = { opinion = { who = ROOT modifier = opinion_disappointed years = 3 } }
+	}
+	option = { # nao pergunta
+		name = EVTOPTDstoneheart.8
+		trigger = { c_3190 = { is_alive = yes } }
+		ai_chance = { factor = 60 }
+	}
+}
+
+# Jaime: o preco da vida
+character_event = {
+	id = stoneheart.9
+	desc = {
+		text = EVTDESCAstoneheart.9
+		trigger = { has_character_flag = ls_oath }
+	}
+	desc = {
+		text = EVTDESCBstoneheart.9
+		trigger = { NOT = { has_character_flag = ls_oath } }
+	}
+	picture = GFX_evt_stressed_ruler
+	is_triggered_only = yes
+	trigger = { ls_jaime_trigger = yes }
+	option = { # cumpre
+		name = EVTOPTAstoneheart.9
+		ai_chance = { factor = 65 }
+		custom_tooltip = { text = TOOLTIPAstoneheart.9 }
+		c_4190 = { opinion = { who = ROOT modifier = opinion_betrayed years = 10 } }
+		c_206054 = { opinion = { who = ROOT modifier = opinion_very_grateful years = 20 } }
+		hidden_tooltip = { set_character_flag = ls_keeps_oath }
+	}
+	option = { # palavras ditas com a corda no pescoco
+		name = EVTOPTBstoneheart.9
+		ai_chance = { factor = 35 }
+		prestige = -100
+		add_trait = stressed
+		c_206054 = { opinion = { who = ROOT modifier = opinion_betrayed years = 10 } }
+	}
+}
+
+# Coracao de Pedra: um casamento em Correrrio
+character_event = {
+	id = stoneheart.10
+	desc = {
+		text = EVTDESCAstoneheart.10
+		trigger = { c_3190 = { is_alive = yes has_character_flag = ls_keeps_oath } }
+	}
+	desc = {
+		text = EVTDESCBstoneheart.10
+		trigger = { NOT = { c_3190 = { is_alive = yes has_character_flag = ls_keeps_oath } } }
+	}
+	picture = GFX_evt_fancy_feast
+	is_triggered_only = yes
+	trigger = {
+		ls_lady_trigger = yes
+		d_thecrossing = { has_holder = yes holder_scope = { ls_walder_trigger = yes } }
+	}
+	immediate = { hidden_tooltip = { d_thecrossing = { holder_scope = { character_event = { id = stoneheart.11 days = 5 } } } } }
+	option = { # sob o teto, como eles fizeram
+		name = EVTOPTAstoneheart.10
+		ai_chance = {
+			factor = 35
+			modifier = { factor = 2 has_character_flag = ls_cruel }
+			modifier = { factor = 0.4 has_character_flag = ls_mercy }
+		}
+		prestige = -200
+		piety = -200
+		custom_tooltip = { text = TOOLTIPAstoneheart.10 }
+		hidden_tooltip = {
+			set_character_flag = ls_wedding
+			set_character_flag = ls_cruel
+		}
+	}
+	option = { # na estrada, depois
+		name = EVTOPTBstoneheart.10
+		ai_chance = { factor = 45 }
+		custom_tooltip = { text = TOOLTIPBstoneheart.10 }
+		hidden_tooltip = { set_character_flag = ls_road }
+	}
+	option = { # chega
+		name = EVTOPTCstoneheart.10
+		ai_chance = {
+			factor = 10
+			modifier = { factor = 3 has_character_flag = ls_mercy }
+		}
+		piety = 100
+		custom_tooltip = { text = TOOLTIPCstoneheart.10 }
+	}
+	after = { hidden_tooltip = { character_event = { id = stoneheart.13 days = 60 } } }
+}
+
+# Walder: os musicos
+character_event = {
+	id = stoneheart.11
+	desc = EVTDESCstoneheart.11
+	picture = GFX_evt_feast
+	is_triggered_only = yes
+	trigger = { ls_walder_trigger = yes }
+	option = { # revista todos
+		name = EVTOPTAstoneheart.11
+		ai_chance = {
+			factor = 30
+			modifier = { factor = 2 has_character_flag = ls_patrols }
+		}
+		prestige = -50
+		custom_tooltip = { text = TOOLTIPAstoneheart.11 }
+		hidden_tooltip = {
+			set_character_flag = ls_warned
+			character_event = { id = stoneheart.12 days = 5 }
+		}
+	}
+	option = { # que toquem
+		name = EVTOPTBstoneheart.11
+		ai_chance = { factor = 60 }
+		custom_tooltip = { text = TOOLTIPBstoneheart.11 }
+		hidden_tooltip = { character_event = { id = stoneheart.12 days = 5 } }
+	}
+	option = { # adia
+		name = EVTOPTCstoneheart.11
+		ai_chance = { factor = 10 }
+		prestige = -150
+		custom_tooltip = { text = TOOLTIPCstoneheart.11 }
+	}
+}
+
+# Walder: a conta
+character_event = {
+	id = stoneheart.12
+	desc = {
+		text = EVTDESCAstoneheart.12
+		trigger = { has_character_flag = ls_hit }
+	}
+	desc = {
+		text = EVTDESCBstoneheart.12
+		trigger = { NOT = { has_character_flag = ls_hit } }
+	}
+	picture = GFX_evt_feud_ambush
+	is_triggered_only = yes
+	trigger = { ls_walder_trigger = yes }
+	immediate = {
+		hidden_tooltip = {
+			if = {
+				limit = { c_250159 = { ls_lady_trigger = yes has_character_flag = ls_wedding } }
+				random_list = {
+					70 = {
+						modifier = { factor = 0.4 has_character_flag = ls_warned }
+						modifier = { factor = 1.3 has_character_flag = ls_reprisals }
+						modifier = { factor = 1.5 c_3190 = { is_alive = yes has_character_flag = ls_keeps_oath } }
+						set_character_flag = ls_hit
+						c_5177 = { ls_hang_effect = yes }
+						c_6177 = { ls_hang_effect = yes }
+						c_4129 = { ls_hang_effect = yes }
+					}
+					30 = { c_250159 = { prestige = -100 } }
+				}
+			}
+			if = {
+				limit = { c_250159 = { ls_lady_trigger = yes has_character_flag = ls_road } }
+				random_list = {
+					60 = {
+						modifier = { factor = 0.5 has_character_flag = ls_patrols }
+						modifier = { factor = 1.3 has_character_flag = ls_reprisals }
+						set_character_flag = ls_hit
+						c_6177 = { ls_hang_effect = yes }
+					}
+					40 = { }
+				}
+			}
+		}
+	}
+	option = { # vinganca
+		name = EVTOPTAstoneheart.12
+		trigger = { has_character_flag = ls_hit }
+		ai_chance = { factor = 60 }
+		prestige = -100
+		c_250159 = { reverse_opinion = { who = ROOT modifier = opinion_vengeance } }
+	}
+	option = { # quem dormiria aqui
+		name = EVTOPTBstoneheart.12
+		trigger = { has_character_flag = ls_hit }
+		ai_chance = { factor = 40 }
+		piety = 50
+		prestige = -200
+	}
+	option = {
+		name = EVTOPTCstoneheart.12
+		trigger = { NOT = { has_character_flag = ls_hit } }
+	}
+}
+
+# Coracao de Pedra: a ultima brasa
+character_event = {
+	id = stoneheart.13
+	desc = {
+		text = EVTDESCAstoneheart.13
+		trigger = { has_character_flag = ls_wedding }
+	}
+	desc = {
+		text = EVTDESCBstoneheart.13
+		trigger = { NOT = { has_character_flag = ls_wedding } }
+	}
+	picture = GFX_evt_shadow
+	is_triggered_only = yes
+	trigger = { ls_lady_trigger = yes }
+	option = { # mais uma corda
+		name = EVTOPTAstoneheart.13
+		ai_chance = {
+			factor = 60
+			modifier = { factor = 0.6 has_character_flag = ls_mercy }
+		}
+		custom_tooltip = { text = TOOLTIPAstoneheart.13 }
+	}
+	option = { # deixa o fogo apagar
+		name = EVTOPTBstoneheart.13
+		ai_chance = {
+			factor = 25
+			modifier = { factor = 2 has_character_flag = ls_mercy }
+			modifier = { factor = 1.5 c_9266059 = { is_alive = yes dynasty = 59 } }
+		}
+		custom_tooltip = { text = TOOLTIPBstoneheart.13 }
+		piety = 200
+		death = { death_reason = death_natural }
+	}
+}

@@ -55,7 +55,7 @@ Em um jogador. Pausar antes de cada comando e salvar antes do passo 4.
 1. Começar em 8299 com Robb (2059) e escolher casar com Jeyne ou outra aliança.
 2. Console: `event clash_of_kings.70 127` e depois `play 127`. Escolher o corvo aos Lannister.
 3. `play 190` e, em 5 dias, aceitar. `play 87` e, em 5 dias, aceitar. `play 127`: aceitar os avisos e "A fine season for weddings".
-4. `play 2059`: em 5 dias chega o convite. Ir confiante. Em 21 dias chega a cena das Gêmeas, e no dia seguinte o Casamento Vermelho.
+4. `play 2059`: em 5 dias chega o convite. Ir confiante. Em 26 dias chega a cena das Gêmeas, e no dia seguinte o Casamento Vermelho.
 5. Carregar o save do passo 4 e testar recusar, ir com guarda, ir embora e se render.
 
 O passo 2 dispara o evento antes dos 20 dias. Se o evento 70 aparecer de novo, escolher a última opção.
