@@ -34,6 +34,8 @@ Um limite nosso: em 8300, entre 10.550 vivos, só cerca de 20 têm animal ou vis
 
 Nome no jogo: **The Weirwood Circle**. Uma só, porque só existe além da Muralha. Fica ao lado do Povo Livre: quem quer guerra vai para um, quem quer os deuses vai para o outro. Fonte única: `ferramentas/fontes/circulo.txt`; `python -B ferramentas/compila.py circulo` gera os nove arquivos do mod.
 
+**Quem entra (teste-26).** Só quem segue os Deuses Antigos: povo livre, Norte e cranogmanos. A IA de fora do Norte só entra com o dom ou se for mística. O jogador entra com os Deuses Antigos ou com o dom. Selvagem entra mesmo sem terra, até duque. Outra fé e outros sacerdotes, não. Em 8300 há 119 candidatos do povo livre, 101 do Norte e 22 cranogmanos; dos 15 do começo, a conta dá 7, 7 e 1. Depois, a cada 2 anos, 65% dos convites vão para o povo livre e 35% para o Norte. Membro cortesão da IA pode ganhar a primeira pele: 6% para selvagem, 2% para os outros, a cada 2 anos. Conta: `ferramentas/mede_circulo.py`.
+
 **Quem entra:** adulto do povo livre ou da fé de além da Muralha; seguidor dos deuses antigos, só com visão verde ou animal. Quem tem o dom entra direto; os outros passam pela noite na neve, que pode dar uma visão, doença ou nada. Ficam fora Guarda Real, Patrulha e meistres. A IA só entra com motivo e nenhum duque ou rei da IA entra sozinho.
 
 | Posto | Vagas | Poder | Preço |

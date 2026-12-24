@@ -2,7 +2,18 @@
 
 ## Em develop
 
-- **Teste-25, publicada em 24/12/2026. Exige campanha nova. Não foi testada em jogo.** Teste-24 mais o conserto da queda abaixo, que ainda não foi confirmado em jogo.
+- **Teste-27. Exige campanha nova. Não foi testada em jogo.** Teste-26 mais os quatro itens abaixo.
+- **Casamentos Roxo e Vermelho mais prováveis com a IA.** Pela simulação, Joffrey morre em 75% das festas (eram 52%) e Robb em 49% das campanhas de 8299 (eram 11%). Só mudaram pesos da IA; contra um Robb ou um Joffrey jogador, os outros decidem como antes.
+- **Os Outros arrasam os povoados novos.** Ao tomar uma província além da Muralha, os 34 povoados da teste-26 somem, e a tropa deles por conquista volta a ser a da teste-25. As condições de tamanho voltaram aos números do AGOT.
+- **Longa Noite:** estar em guerra pesa menos quando a IA responde à carta da Patrulha.
+- **Consertos pequenos:** a educação militar dava traço de comando mesmo a quem já tinha, porque a condição não existe no jogo; o Grande Septo não fica mais dois meses com dono morto em 8300.
+- **Teste-26, só local, sem teste em jogo. Exige campanha nova.** Teste-25 mais os cinco itens abaixo.
+- **Além da Muralha povoado (sem teste em jogo).** Exige campanha nova. De 22 para 56 povoados: 24 acampamentos e 10 bosques sagrados novos, e mais slots. As condições dos Outros que contam povoados subiram junto. Tabela em `auditoria/ALEM-DA-MURALHA.md`.
+- **O Círculo é do Norte e dos selvagens (sem teste em jogo).** Exige campanha nova. Só entra quem segue os Deuses Antigos, ou o jogador com o dom. Detalhes em `auditoria/SOCIEDADES.md`.
+- **IA gasta mais e preenche cargos (sem teste em jogo).** Não exige campanha nova. Triagens mais baixas para obras e conselho. Números em `auditoria/IA.md`.
+- **Sociedades cheias (depois da teste-25, sem teste em jogo).** Exige campanha nova. Na partida de 8299 a 8311 o Círculo do Represeiro teve um membro só e a ordem de cavalaria encolheu de 34 para 22. O Círculo agora nasce com gente que pode ser dele, e nas duas a IA recruta a cada 2 anos. Relato em `auditoria/PARTIDA-8299-T25.md`.
+- **Dicas do motim e do julgamento de Cersei (depois da teste-25, sem teste em jogo).** Cada opção mostra só o que vale naquele caso; antes a dica certa e a errada apareciam juntas. Não exige campanha nova.
+- **Teste-25, publicada em 24/12/2026. Exige campanha nova. Só uma partida em observador, sem jogador.** Teste-24 mais o conserto da queda abaixo, confirmado depois em observador, de 8299 a 8311.
 - **Conserto: o jogo fechava uns dois meses depois do início (defeito da teste-23 e da teste-24).** A ambição "Learn to Command" usava uma condição que o CK2 não conhece. O jogo a descartava, a ambição ficava sem objetivo e a conta do progresso dividia por zero assim que alguém a escolhia. Agora ela olha a lista de traços de comando. `ferramentas/confere_ambicoes.py` procura o mesmo defeito nas outras ambições, planos e facções: nenhum outro caso.
 - **Teste-24, publicada em 24/12/2026. Exige campanha nova. Não foi testada em jogo.** Teste-23 mais os torneios da ordem e os ícones próprios.
 - **Ícones próprios (depois da teste-23, sem teste em jogo).** 56 ícones desenhados por nós, no molde de cada família do AGOT: traços, marcas do Ruler Designer, decisões, ações de foco, ambições, linhagens e símbolos das duas sociedades. As telas das sociedades usam fundos do AGOT. Não exige campanha nova em relação à teste-23. Lista em `auditoria/icones/INVENTARIO.md`.

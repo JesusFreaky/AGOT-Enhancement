@@ -37,8 +37,8 @@ ae_weirwood_circle = {
 	show_society = {
 		OR = {
 			wildling_culture_trigger = yes
-			religion_group = wildling_religion
-			AND = { is_old_gods_religion_trigger = yes wc_gifted_trigger = yes }
+			is_old_gods_religion_trigger = yes
+			wc_gifted_trigger = yes
 			society_member_of = ae_weirwood_circle
 		}
 	}
@@ -115,6 +115,7 @@ ae_weirwood_circle = {
 	member_score = {
 		value = 10
 		modifier = { factor = 4 wc_gifted_trigger = yes }
+		modifier = { factor = 1.5 wildling_culture_trigger = yes }
 		modifier = { factor = 2 trait = mystic }
 		modifier = { factor = 1.5 trait = zealous }
 		modifier = { factor = 1.5 learning = 10 }
@@ -123,6 +124,10 @@ ae_weirwood_circle = {
 	startup_populate = {
 		trigger = {
 			age = 16
+			prisoner = no
+			is_incapable = no
+			NOT_mythical_creature_trigger = yes
+			wc_eligible_trigger = yes # sem isto o jogo escolhe os mais sabios do mundo e depois expulsa todos
 			wc_ai_joins_trigger = yes
 		}
 	}
@@ -171,6 +176,14 @@ wc_three_animals_trigger = {
 		trait = ae_mammoth
 	}
 }
+wc_north_culture_trigger = {
+	OR = {
+		culture = northman
+		culture = crannogman
+		culture = hill_clansman
+		culture = skagosi
+	}
+}
 wc_eligible_trigger = {
 	custom_tooltip = {
 		text = wc_eligible_tt
@@ -180,27 +193,42 @@ wc_eligible_trigger = {
 			NOT = { trait = maester }
 			NOT = { trait = archmaester }
 			OR = {
-				wildling_culture_trigger = yes
-				religion_group = wildling_religion
-				AND = { is_old_gods_religion_trigger = yes wc_gifted_trigger = yes }
+				is_old_gods_religion_trigger = yes
+				AND = {
+					ai = no
+					wc_gifted_trigger = yes
+				}
 			}
 		}
 	}
 }
-# A IA so entra com motivo, e nenhum duque ou rei (Mance e outros nomes das cadeias) entra sozinho
+# A IA so entra com motivo. Povo livre: ate duque. Nortenhos: ate conde. Outros (Blackwood, clas da lua): so com o dom ou misticos
 wc_ai_joins_trigger = {
 	OR = {
 		ai = no
 		AND = {
-			NOT = { higher_tier_than = COUNT }
+			OR = {
+				NOT = { higher_tier_than = COUNT }
+				AND = { wildling_culture_trigger = yes NOT = { higher_tier_than = DUKE } }
+			}
 			NOT = { trait = cynical }
 			NOT = { has_character_flag = brandon_stark }
 			NOT = { character = 2126 } # Jojen
 			OR = {
 				wc_gifted_trigger = yes
 				trait = mystic
-				trait = zealous
-				learning = 8
+				AND = {
+					wildling_culture_trigger = yes
+					OR = { trait = zealous is_theocracy = yes learning = 6 }
+				}
+				AND = {
+					wc_north_culture_trigger = yes
+					OR = {
+						is_theocracy = yes
+						learning = 10
+						AND = { trait = zealous learning = 7 }
+					}
+				}
 			}
 		}
 	}
@@ -377,6 +405,16 @@ wc_become_skinchanger_effect = {
 		limit = { NOT = { trait = ae_skinchanger } }
 		add_trait = ae_skinchanger
 	}
+}
+wc_first_skin_effect = { # so para a IA, sem janela
+	random_list = {
+		30 = { add_trait = crow }
+		25 = { add_trait = wolf }
+		20 = { add_trait = eagle }
+		15 = { add_trait = shadowcat }
+		10 = { add_trait = boar }
+	}
+	wc_become_skinchanger_effect = yes
 }
 # O nome do lobo-gigante, do mesmo jeito que o AGOT faz (skinchanger.12)
 wc_name_direwolf_effect = {
@@ -811,7 +849,7 @@ society_decisions = {
 
 @file events/weirwood_circle_events.txt
 # O Circulo do Represeiro (AGOT Enhancement): gerado de ferramentas/fontes/circulo.txt
-# .1 a .6 entrada; .20 a .45 poderes; .50 sorteio de missao; .60 a .62 a Fera; .70 Longa Noite; .100 a .142 missoes
+# .1 a .6 entrada; .20 a .45 poderes; .50 sorteio de missao; .51 recrutamento da IA; .60 a .62 a Fera; .70 Longa Noite; .100 a .142 missoes
 namespace = circle
 
 # Escondido: o jogador pediu para entrar (on_character_ask_to_join_society). FROM: a sociedade
@@ -1422,6 +1460,83 @@ character_event = {
 	option = { name = <<Keep the children inside>> }
 }
 
+# Escondido, a cada 2 anos (on_society_bi_yearly_pulse): a IA nao pede para entrar sozinha, entao um membro traz alguem
+character_event = {
+	id = circle.51
+	hide_window = yes
+	is_triggered_only = yes
+	is_in_society = yes
+	prisoner = no
+	capable_only = yes
+	trigger = {
+		society_member_of = ae_weirwood_circle
+		NOT = { is_society_rank_full = { society = ae_weirwood_circle rank = 1 } }
+		NOT = { any_society_member = { same_society_as = ROOT count = 20 } }
+	}
+	immediate = {
+		random = {
+			chance = 40
+			random_list = {
+				65 = { # povo livre, de qualquer cla
+					random_independent_ruler = {
+						limit = {
+							wildling_culture_trigger = yes
+							any_realm_character = {
+								ai = yes
+								is_adult = yes
+								is_in_society = no
+								wc_eligible_trigger = yes
+								wc_ai_joins_trigger = yes
+							}
+						}
+						random_realm_character = {
+							limit = {
+								ai = yes
+								is_adult = yes
+								prisoner = no
+								is_incapable = no
+								is_in_society = no
+								NOT_mythical_creature_trigger = yes
+								NOT = { has_character_flag = society_join_block }
+								wc_eligible_trigger = yes
+								wc_ai_joins_trigger = yes
+								wildling_culture_trigger = yes
+							}
+							join_society = ae_weirwood_circle
+						}
+					}
+				}
+				35 = { # o Norte e os cranogmanos
+					k_north = {
+						if = {
+							limit = { has_holder = yes }
+							holder_scope = {
+								top_liege = {
+									random_realm_character = {
+										limit = {
+											ai = yes
+											is_adult = yes
+											prisoner = no
+											is_incapable = no
+											is_in_society = no
+											NOT_mythical_creature_trigger = yes
+											NOT = { has_character_flag = society_join_block }
+											wc_eligible_trigger = yes
+											wc_ai_joins_trigger = yes
+											wc_north_culture_trigger = yes
+										}
+										join_society = ae_weirwood_circle
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
 # Escondido, a cada 2 anos (on_society_bi_yearly_pulse): sorteia uma missao
 character_event = {
 	id = circle.50
@@ -1441,6 +1556,14 @@ character_event = {
 		if = { # cortesao da IA: sem janela nem alvo, so o aprendizado
 			limit = { ai = yes is_ruler = no }
 			random = { chance = 50 change_society_currency = 150 }
+			if = { # a segunda pele chega mais facil a quem vive com os bichos
+				limit = { wc_gifted_trigger = no wildling_culture_trigger = yes }
+				random = { chance = 6 wc_first_skin_effect = yes }
+			}
+			else_if = {
+				limit = { wc_gifted_trigger = no }
+				random = { chance = 2 wc_first_skin_effect = yes }
+			}
 		}
 		else_if = {
 			limit = {
@@ -2392,7 +2515,7 @@ spriteTypes = {
 @loc ae_weirwood_circle_powers_rank_3;Can wear the skin of the animal, and every time the Beast grows. Can call wolves, bears and shadowcats. Can enter the tree for a season.
 @loc ae_weirwood_circle_powers_rank_4;Can go out to a great beast, call the woods to war, become a greenseer, and at the end of the road be given to the tree.
 @loc currency_name_ae_whispers;Whispers
-@loc wc_eligible_tt;Is of the free folk or keeps their gods, or keeps the old gods and was born with the gift. Is not sworn to the Night's Watch, the Kingsguard or the Citadel.
+@loc wc_eligible_tt;Keeps the old gods, or was born with the gift. Is not sworn to the Night's Watch, the Kingsguard or the Citadel.
 @loc wc_refused_tt;Was not turned away, and did not turn away, in the last few years
 @loc wc_feed_1_tt;The §YBeast§! in you grows a little.
 @loc wc_feed_2_tt;The §YBeast§! in you grows.

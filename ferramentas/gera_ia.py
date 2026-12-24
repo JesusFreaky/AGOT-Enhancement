@@ -56,8 +56,8 @@ for j,a in JOBS:
     fraco='job_%s = {\n%%sNOT = { %s = 8 }\n%%sis_ruler = no\n%%sNOT = { is_close_relative = ROOT }\n%%sNOT = { is_friend = ROOT }\n%%sNOT = { has_character_modifier = negotiated_council_postion }\n%%s}'%(j,a)
     T+='ae_ai_weak_%s_trigger = {\n\t%s\n}\n'%(j,fraco%(('\t\t',)*5+('\t',)))
     esc='\t\trandom_courtier = {\n\t\t\tlimit = {\n%s\t\t\t}\n\t\t\tpreferred_limit = { %s = 18 }\n\t\t\tpreferred_limit = { %s = 14 }\n'
-    E_+='\t# '+j+'\n\tif = {\n\t\tlimit = {\n\t\t\tNOT = { job_%s = { always = yes } }\n\t\t\tany_courtier = {\n%s\t\t\t}\n\t\t}\n'%(j,cand(j,a,8,'\t\t\t\t'))
-    E_+=esc%(cand(j,a,8,'\t\t\t\t'),a,a)+'\t\t\tgive_job_title = job_%s\n\t\t}\n\t}\n'%j
+    E_+='\t# '+j+'\n\tif = {\n\t\tlimit = {\n\t\t\tNOT = { job_%s = { always = yes } }\n\t\t\tany_courtier = {\n%s\t\t\t}\n\t\t}\n'%(j,cand(j,a,5,'\t\t\t\t'))
+    E_+=esc%(cand(j,a,5,'\t\t\t\t'),a,a)+'\t\t\tgive_job_title = job_%s\n\t\t}\n\t}\n'%j
     E_+='\telse_if = {\n\t\tlimit = {\n\t\t\tae_ai_weak_%s_trigger = yes\n\t\t\tany_courtier = {\n%s\t\t\t}\n\t\t}\n'%(j,cand(j,a,13,'\t\t\t\t'))
     E_+=esc%(cand(j,a,13,'\t\t\t\t'),a,a)+'\t\t\tsave_event_target_as = ae_new_councillor\n\t\t}\n\t\tjob_%s = { remove_title = job_%s }\n\t\tevent_target:ae_new_councillor = { give_job_title = job_%s }\n\t}\n'%(j,j,j)
 E_+='}\n'

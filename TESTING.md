@@ -70,11 +70,12 @@ Registrar: commit, versão do jogo, DLCs, data de início, tempos, resultado e l
 | T46 | Motim da Patrulha, parte C de `auditoria/TESTE-CADEIAS.md` (as partes A e B resumem T44 e T45) | Jon recebe avisos antes; com Melisandre na Muralha ele sempre volta; sem ela, morre e há outro comandante |
 | T11 | Partida em rede do zero até o dia 5, sem salvar, em duas datas | Sem desync. Se houver, copiar logs e OOS de cada pessoa antes de reabrir o jogo |
 
-## Teste-20 a teste-25 (campanha nova obrigatória, nenhum caso executado)
+## Teste-20 a teste-25 (campanha nova obrigatória, só o T-30A executado)
 
 | Caso | Procedimento | Aceitação |
 |---|---|---|
-| T-30A | Campanha nova em 3/3/8299, modo observador, até o fim de 8299 | O jogo passa de maio sem fechar (a teste-24 caiu em 11/5/8299) |
+| T-30A | Campanha nova em 3/3/8299, modo observador, até o fim de 8299 | **Passou em 24/12/2026 (teste-25, até 8311).** O jogo passa de maio sem fechar |
+| T-31A | Campanha nova em 8299, observador, 10 anos; medir com `mede_partida.py` | Círculo com 8 ou mais membros, todos de além da Muralha ou dos deuses antigos; ordem de cavalaria com 30 ou mais |
 | T-30B | Personagem com terra, marcial 6 ou mais e sem traço de comando: escolher "Learn to Command" e depois ganhar um traço de comando | A ambição se cumpre e abre a janela do prêmio; quem já tem o traço não a vê na lista |
 | T-29A | Pôr os cinco traços pelo Ruler Designer e olhar a tela do personagem | Ícones do mesmo tamanho e estilo dos do AGOT, sem borda cortada |
 | T-29B | Abrir as decisões, a lista de ambições e a tela das duas sociedades | Cada ícone no seu lugar; o símbolo apagado aparece só onde o AGOT também apaga; a parede da cavalaria sem mancha no meio |
@@ -86,12 +87,17 @@ Registrar: commit, versão do jogo, DLCs, data de início, tempos, resultado e l
 | T-27C | `event ko.23` e mandar o rival para a prisão antes de 2 dias | Nenhum duelo; 100 de fama de volta |
 | T-27D | `event af.201` com menos de 20 de ouro | A opção de 20 de ouro não aparece |
 | T-27E | Roteiro de `auditoria/TESTE-1-HORA-T23.md` | Cada parte passa em "O que olhar" |
+| T-27A | Observar 8299 por 2 anos, mais de uma vez | Joffrey morre na maioria das festas; Robb cai em perto de metade das partidas; depois abrem Cersei e o Norte contra os Bolton |
+| T-27B | Regra dos Outros ligada: olhar uma província além da Muralha logo depois que eles a tomam | Somem só os acampamentos e bosques novos; a capital e os povoados antigos ficam; o jogo não fecha |
 | T-26A | Ruler Designer: marcar traços bons, atributos altos, filhos | A idade não sobe; só as marcas de idade a mudam |
 | T-26B | Marcar +10 e +5 e começar | O personagem tem 31 anos e as marcas somem no segundo dia |
 | T-26C | Marcar "More Options" | No segundo dia abre o menu; ouro, fama e tropas chegam; ao fechar, não volta |
 | T-26D | Em MP, dois jogadores criam personagem com "More Options" | Cada um vê só o seu menu e não há dessincronização |
 | T-25A | `play` num conde, escolher o foco de governo; usar "Hear Petitions" | Um caso com janela em 1 dia; o botão volta em 2 anos |
 | T-25B | Foco de negócios, 100 de ouro, "Send a Ship East" com grão | Em meio ano a capital tem a reserva de inverno |
+| T-26E | 8300: olhar os condados além da Muralha, e repetir em 7898 | Acampamentos e bosques com dono selvagem dos Deuses Antigos; slots livres como na tabela; nenhum barão de outra fé |
+| T-26F | Abrir o Círculo do Represeiro em 8300, e de novo depois de 6 anos | Perto de 15 membros, só Deuses Antigos, com nortenhos e selvagens; ninguém de outra fé entra |
+| T-26G | Observar 10 anos com a regra dos Outros ligada e medir com `ferramentas/mede_ia.py` | Selvagens não tomam a Muralha sozinhos; os Outros avançam no ritmo de antes; menos cargos vagos e ouro parado |
 | T-25C | Abrir a lista de ambições | As novas aparecem com ícone, texto e condição legível |
 | T-25D | Escolher "Owe Nobody" com dívida e pagar | A ambição termina e a janela dá duas escolhas |
 | T-24A | 8300, `play` num duque cavaleiro dos Sete Reinos, abrir sociedades, pedir entrada na ordem | A pergunta do velho chega em 5 dias; dá para entrar; fundo e símbolo aparecem |

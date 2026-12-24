@@ -40,6 +40,14 @@ wc_three_animals_trigger = {
 		trait = ae_mammoth
 	}
 }
+wc_north_culture_trigger = {
+	OR = {
+		culture = northman
+		culture = crannogman
+		culture = hill_clansman
+		culture = skagosi
+	}
+}
 wc_eligible_trigger = {
 	custom_tooltip = {
 		text = wc_eligible_tt
@@ -49,27 +57,42 @@ wc_eligible_trigger = {
 			NOT = { trait = maester }
 			NOT = { trait = archmaester }
 			OR = {
-				wildling_culture_trigger = yes
-				religion_group = wildling_religion
-				AND = { is_old_gods_religion_trigger = yes wc_gifted_trigger = yes }
+				is_old_gods_religion_trigger = yes
+				AND = {
+					ai = no
+					wc_gifted_trigger = yes
+				}
 			}
 		}
 	}
 }
-# A IA so entra com motivo, e nenhum duque ou rei (Mance e outros nomes das cadeias) entra sozinho
+# A IA so entra com motivo. Povo livre: ate duque. Nortenhos: ate conde. Outros (Blackwood, clas da lua): so com o dom ou misticos
 wc_ai_joins_trigger = {
 	OR = {
 		ai = no
 		AND = {
-			NOT = { higher_tier_than = COUNT }
+			OR = {
+				NOT = { higher_tier_than = COUNT }
+				AND = { wildling_culture_trigger = yes NOT = { higher_tier_than = DUKE } }
+			}
 			NOT = { trait = cynical }
 			NOT = { has_character_flag = brandon_stark }
 			NOT = { character = 2126 } # Jojen
 			OR = {
 				wc_gifted_trigger = yes
 				trait = mystic
-				trait = zealous
-				learning = 8
+				AND = {
+					wildling_culture_trigger = yes
+					OR = { trait = zealous is_theocracy = yes learning = 6 }
+				}
+				AND = {
+					wc_north_culture_trigger = yes
+					OR = {
+						is_theocracy = yes
+						learning = 10
+						AND = { trait = zealous learning = 7 }
+					}
+				}
 			}
 		}
 	}

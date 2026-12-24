@@ -27,20 +27,20 @@ class P:
 # ---------- Casamento Vermelho
 def rw500(p):
     p.j('Robb')
-    if esc(cumpre=1, jeyne=1, livre=1) != 'cumpre': p.em(20, rw70)          # sem ai_chance no AGOT: um terco cada
+    if esc(cumpre=5, jeyne=80, livre=15) != 'cumpre': p.em(20, rw70)       # no AGOT, um terco cada
 def rw70(p):
-    p.j('Walder'); e = esc(tywin=65, casa=25, rancor=10)
+    p.j('Walder'); e = esc(tywin=65 * 1.3 * 5, casa=25, rancor=10)
     if e == 'tywin': p.em(5, rw71)
     if e == 'casa': p.em(5, rw78, False, False)
 def rw71(p):
     p.j('Tywin')
-    if esc(sim=80 * 1.5, nao=20) == 'nao': return p.em(5, rw73)
+    if esc(sim=80 * 1.5 * 3, nao=20) == 'nao': return p.em(5, rw73)
     p.em(5, rw74)
 def rw73(p):
     p.j('Walder')
     if esc(a=60, b=40) == 'a': p.em(5, rw78, False, False)
 def rw74(p):
-    p.j('Roose'); e = esc(sim=60, nao=30, avisa=10)
+    p.j('Roose'); e = esc(sim=60 * 2, nao=30, avisa=10)
     if e == 'sim': p.f.add('roose'); p.em(5, rw75)
     else:
         if e == 'avisa': p.f.add('avisado'); p.em(3, lambda q: q.j('Robb'))
@@ -48,21 +48,21 @@ def rw74(p):
 def rw75(p): p.j('Tywin'); p.em(3, rw77)
 def rw76(p): p.j('Tywin'); p.em(3, rw72)
 def rw77(p): p.j('Walder'); p.em(1, rw72)
-def rw72(p): p.j('Walder'); p.em(5, rw78, esc(a=95, b=5) == 'a', False)
+def rw72(p): p.j('Walder'); p.em(5, rw78, esc(a=95 * 3, b=5) == 'a', False)
 def rw78(p, trap, _):
     p.j('Robb'); av = 'avisado' in p.f
-    e = esc(fe=0 if av else 55, guarda=25 * (.4 if av else 1), nao=15 * 1.5 * (3 if av else 1))
+    e = esc(fe=0 if av else 85, guarda=10 * (.4 if av else 1), nao=4 * 1.5 * (3 if av else 1))
     if e != 'nao': p.em(25, rw84 if trap else rw82, trap, e == 'guarda')
 def rw84(p, trap, g):
     p.j('Walder')
-    p.em(1, rw82, esc(a=90 * (.6 if g else 1), b=10) == 'a', g)
+    p.em(1, rw82, esc(a=90 * 4 * (.6 if g else 1), b=10) == 'a', g)
 def rw82(p, trap, g):
-    p.j('Robb'); av = 3 if 'avisado' in p.f else 1; e = esc(fica=75, guarda=15 * av, vai=10 * av)
+    p.j('Robb'); av = 3 if 'avisado' in p.f else 1; e = esc(fica=92, guarda=6 * av, vai=2 * av)
     if e == 'vai': return
     p.em(1, rw80 if trap else (lambda q, *_: q.j('Robb')), trap, g or e == 'guarda')
 def rw80(p, _, g):
     p.j('Robb')
-    if esc(luta=85, rende=15) == 'rende': p.f.add('robb_preso')
+    if esc(luta=95, rende=5) == 'rende': p.f.add('robb_preso')
     elif R() < (.55 if g else .20): return p.em(1, lambda q: [q.j(x) for x in ('Walder', 'Tywin', 'Roose')])
     else: p.f.add('robb_morto')
     p.em(1, lambda q: [q.j(x) for x in ('Walder', 'Tywin', 'Roose')])
@@ -76,12 +76,12 @@ def pw21(p):
     p.j('Trono')
     if R() < .95: p.em(200 + 60 * R(), pw600)
 def pw600(p):
-    p.j('Trono'); e = esc(anoes=90, honra=10, prova=30); p.em(15, pw601, e)
+    p.f.add('roxo_festa'); p.j('Trono'); e = esc(anoes=75 * 1.5, honra=10, prova=8 * 2); p.em(15, pw601, e)
 def pw601(p, e):
-    a = 60 * 1.5 * {'anoes': 1.2, 'honra': .4, 'prova': .7}[e]
-    p.em(15, pw603 if esc(v=a, n=35) == 'v' else (lambda q, _: q.j('Trono')), e)
+    a = 60 * 2.2 * 1.5 * {'anoes': 1.2, 'honra': .4, 'prova': .7}[e]
+    p.em(15, pw603 if esc(v=a, n=35 * .4) == 'v' else (lambda q, _: q.j('Trono')), e)
 def pw603(p, e):
-    p.j('Trono'); c = esc(bebe=40, copeiro=75, larga=5)
+    p.j('Trono'); c = esc(bebe=40, copeiro=75, larga=2)
     if c != 'larga' and R() < (.35 if e == 'prova' else .88):
         p.f.add('joffrey_morto'); p.em(3, pw606); p.em(40, pw616)
     else: p.em(1, pw605)

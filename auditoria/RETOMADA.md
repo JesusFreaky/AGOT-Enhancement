@@ -6,11 +6,12 @@ Para continuar sem memória da conversa anterior. Detalhes no `CHANGELOG.md` e n
 
 | Onde | Versão |
 |---|---|
-| Instalada no CK2 do Arthur | teste-24, tag local `teste-24` (364c3d0), conferida por hash. Exige campanha nova. Sem teste em jogo |
+| Instalada no CK2 do Arthur | teste-25, tag local `teste-25` (5bafb03), conferida por hash. Exige campanha nova. Sem teste em jogo |
 | `main` no GitHub e ramo local `publicado` | teste-25, publicada em 24/12/2026 a pedido do Arthur, mesmo conteúdo de `mod/` da tag |
 | O que ela traz | A teste-23 mais os torneios da ordem e os ícones próprios. A teste-23 é a teste-21 mais a IA, as duas sociedades, escudeiros, focos, ambições, Ruler Designer e a revisão (`REVISAO-T23.md`). Roteiro: `TESTE-1-HORA-T23.md`. Instalada e publicada em 24/12/2026, a pedido do Arthur |
-| Versão atual | teste-25: teste-24 mais o conserto da queda de 11/5/8299 (ambição Learn to Command). O Arthur já pediu a instalação; só trocar com o CK2 fechado |
-| Tags locais | teste-13 a teste-25 (a 22 tem só a IA), e v0.1.0 (base, não mexer) |
+| Versão atual | teste-25: teste-24 mais o conserto da queda de 11/5/8299 (ambição Learn to Command). Instalada e publicada em 24/12/2026, a pedido do Arthur |
+| Tags locais | teste-13 a teste-27 (a 22 tem só a IA), e v0.1.0 (base, não mexer) |
+| Versão atual do projeto | teste-27: teste-26 mais casamentos mais prováveis com a IA, Outros que arrasam os povoados novos e consertos pequenos. Aprovada para instalar e publicar em 24/12/2026. Sem teste em jogo. Exige campanha nova |
 | `develop` | Tudo o que é novo. **Nunca dar push do develop**: os commits têm e-mail pessoal |
 | Outros ramos locais | `teste-sem-inicio` e `regras-ck2`, só de estudo; não juntar |
 

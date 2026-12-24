@@ -33,7 +33,7 @@ Quando o Trono aceita Margaery (`clash_of_kings.21`, opção A), se o rei é Jof
 
 - **Veneno na taça:** mata em 88% das vezes, 35% com provadores.
 - **Combate:** 30% Oberyn vence, 25% os dois morrem, 45% só Oberyn morre.
-- **Tudo na IA, conta pelos pesos e com todos disponíveis:** Joffrey morre em cerca de 40% das partidas de 8299.
+- **Tudo na IA, conta pelos pesos e com todos disponíveis:** Joffrey morre em 75% das festas, ou 60% das partidas de 8299, porque em 20% delas o noivado não sai (até a teste-26, 52% e 42%). Se Joffrey é de um jogador, Olenna usa os pesos antigos. Cersei e o Alto Pardal abrem depois, se os Tyrell mantêm o pacto.
 
 ## Limites
 

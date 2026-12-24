@@ -1,6 +1,6 @@
 # A ordem de cavalaria e os escudeiros (AGOT Enhancement): gerado de ferramentas/fontes/cavaleiros.txt
 # .1 a .5 entrada; .20 a .29 esgrima e rival; .30 torneio; .40 armas; .50 indicacoes; .60 a .68 os caminhos
-# .80 sorteio; .100 a .143 casos; .200 a .245 escudeiros
+# .80 sorteio; .81 recrutamento da IA; .100 a .143 casos; .200 a .245 escudeiros
 namespace = ko
 
 # Escondido: o jogador pediu para entrar (on_character_ask_to_join_society). FROM: a sociedade
@@ -745,6 +745,42 @@ character_event = {
 		name = EVTOPTAko.68
 		add_character_modifier = { name = ko_stained_name years = 10 }
 		prestige = 100
+	}
+}
+
+# Escondido, a cada 2 anos (on_society_bi_yearly_pulse): a IA nao pede para entrar sozinha, entao um membro traz alguem
+character_event = {
+	id = ko.81
+	hide_window = yes
+	is_triggered_only = yes
+	is_in_society = yes
+	prisoner = no
+	capable_only = yes
+	trigger = {
+		society_member_of = ae_unbroken_oath
+		NOT = { is_society_rank_full = { society = ae_unbroken_oath rank = 1 } }
+		NOT = { any_society_member = { same_society_as = ROOT count = 45 } }
+	}
+	immediate = {
+		random = {
+			chance = 40
+			top_liege = {
+				random_realm_character = {
+					limit = {
+						ai = yes
+						is_adult = yes
+						prisoner = no
+						is_incapable = no
+						is_in_society = no
+						NOT_mythical_creature_trigger = yes
+						NOT = { has_character_flag = society_join_block }
+						ko_eligible_trigger = yes
+						ko_ai_joins_trigger = yes
+					}
+					join_society = ae_unbroken_oath
+				}
+			}
+		}
 	}
 }
 

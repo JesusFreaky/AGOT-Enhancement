@@ -12,7 +12,7 @@ Pedido do Arthur: levar ao AGOT as melhorias de IA do Mythological e do Vanilla 
 | 7900 a 7950 | 5.203 | 1.397 reforços de muralha em cidade, 1.397 muralhas de cidade e castelo, 497 guardas, 420 mercados, 116 vilas |
 
 - Em 7950, 45% dos reis tinham 250 de ouro ou mais, e 29% tinham 600 ou mais.
-- Em 8310, 411 de 731 governantes de condado para cima não tinham chanceler. Em até 222 cortes havia cortesão com 12 ou mais de diplomacia. É um teto: a conta não aplica as regras de cada cargo.
+- Em 8310, na teste-11, 16% dos governantes com conselho não tinham chanceler. (O número antigo, 411 de 731, estava errado: contava como vago o cargo ocupado por vassalo com terra.)
 - Leitura: com pouco ouro, a IA compra o que cabe no bolso. Reforço de muralha custa 75 e mercado custa 150, então o mercado nunca chegava.
 
 ## O que mudou
@@ -31,13 +31,15 @@ Pedido do Arthur: levar ao AGOT as melhorias de IA do Mythological e do Vanilla 
 
 ### Revisão anual
 - Uma checagem por governante da IA, de conde para cima, espalhada pelo ano.
-- Reserva que não é gasta: 75 para conde, 150 para duque, 300 para rei; mais 400 em guerra; mais 75 se for avarento ou paranoico.
+- Começa com 190 de ouro (conde), 250 (duque) ou 350 (rei); até a teste-25 eram 225 para todos.
+- Reserva que não é gasta: 40 para conde, 100 para duque, 200 para rei (eram 75, 150 e 300); mais 400 em guerra; mais 75 se for avarento ou paranoico.
 - Paga 1,5 vez o preço do arquivo, como o jogador, e a obra leva o tempo normal. Quem está com empréstimo não constrói.
 - Ordem: renda, depois muralha na fronteira com outro reino, depois quartéis. Quem é bom de guerra e fraco de contas às vezes arma antes.
 - Se o prédio já existir quando a obra acabar, o ouro volta.
 - Ficam de fora: selvagens (os prédios deles usam prestígio), nômades, ruínas, Outros, Patrulha e Guarda Real.
 
 ### Conselho
+- Teste-26: o cargo é revisto com 10 de ouro e renda 0,7 (eram 25 e 2), e cargo vago aceita cortesão com 5 ou mais (eram 8).
 - Cargo vago: cortesão com 8 ou mais. Troca: só cortesão com menos de 8, por outro com 13 ou mais. Vassalo, parente próximo e amigo ficam.
 - Conde com renda menor que 2 não contrata, porque conselheiro recebe salário.
 

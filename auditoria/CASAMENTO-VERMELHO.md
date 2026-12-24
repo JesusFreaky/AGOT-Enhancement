@@ -8,7 +8,7 @@
 | Casar com Jeyne | Separa de Roslin, -50 prestígio, +30 piedade, o Crag fica neutro, Raynald vira guarda-costas; os Frey se ofendem e tiram as tropas da guerra |
 | Outra aliança | Separa de Roslin, -50 prestígio; os Frey se ofendem e tiram as tropas |
 
-Nenhuma opção tem peso para a IA, então as três têm a mesma chance.
+No AGOT as três tinham a mesma chance para a IA. Desde a teste-27: cumprir 5, Jeyne 80, outra aliança 15.
 
 ## Como era no AGOT
 
@@ -44,7 +44,9 @@ Só começa se Robb quebra a promessa, 20 dias depois. Para sozinha se Robb, Wal
 - Nos dois casos: Catelyn, Smalljon e Dacey morrem se estiverem com ele e forem da IA (se forem de um jogador, são presos); Greatjon e o noivo viram reféns. Um noivo que já seja rei não é preso por Walder.
 - Direito de hóspede: -40 de opinião por 50 anos dos senhores de Robb, desonra (30 para Walder, 20 para Roose) e pedido de vingança dos Stark.
 
-**Chance com tudo na IA** (simulação com os traços de 8299): Robb morre em 12%, se rende em 3% e escapa em 6% das partidas. Entre as partidas em que ele quebra a promessa, cai em cerca de 1 em 4.
+**Chance com tudo na IA** (`ferramentas/simula_cadeias.py`): Robb morre em 49% e se rende em 3% das partidas de 8299 (até a teste-26, 11% e 3%). Mortes e guerras fora da cadeia não entram, então em jogo deve ficar perto de 45%. Se Robb é de um jogador, Walder, Tywin e Roose usam os pesos antigos. A sorte da luta não mudou.
+
+**O que abre depois:** o Norte contra os Bolton, se Roose participou (42% das partidas). Coração de Pedra continua só em 8300.
 
 Não feito: Correrrio para os Frey e Arya para Ramsay, que os textos antigos prometiam. As promessas foram tiradas dos textos.
 
